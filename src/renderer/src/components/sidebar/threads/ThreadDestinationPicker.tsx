@@ -54,7 +54,7 @@ type Props = {
 
 export function NewThreadButton({ busy, launch }: Pick<Props, 'busy' | 'launch'>) {
   const t = useTranslate()
-  const label = t('threads.new', 'New thread')
+  const label = t('threads.new', 'New conversation')
   if (isWebClientLocation()) {
     return null
   }
@@ -121,7 +121,7 @@ export function ThreadDestinationPicker({ store, busy, isBot, launch }: Props) {
   // Set while open; taken once so background work can't move rows under the pointer.
   const [stamps, setStamps] = useState<WorkspaceActivityStampSlots | null>(null)
   const open = stamps !== null
-  const label = t('threads.location', 'New thread in…')
+  const label = t('threads.location', 'New conversation in\u2026')
   const list = useRef<HTMLDivElement>(null)
   const current = useAppStoreKey('activeWorktreeId')
   const currentHost = useAppStoreKey('activeWorkspaceExecutionHostId')
@@ -254,11 +254,11 @@ export function ThreadDestinationPicker({ store, busy, isBot, launch }: Props) {
               {!isWebClientLocation() && (
                 <CommandItem
                   value="home"
-                  keywords={[t('threads.home', 'Home')]}
+                  keywords={[t('threads.home', 'Standalone conversations')]}
                   onSelect={() => select(null)}
                 >
                   <House className="size-4" />
-                  {t('threads.home', 'Home')}
+                  {t('threads.home', 'Standalone conversations')}
                 </CommandItem>
               )}
               {destinations.map(({ workspace, hostId, hostName, repo, title, current }) => {

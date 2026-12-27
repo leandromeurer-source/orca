@@ -24,6 +24,7 @@ export function SectionHeaderActions({
   projectGroupHostId,
   folderBackedProjectGroup,
   folderPathStatus,
+  alwaysVisible = false,
   children
 }: {
   ctx: SectionHeaderRowContext
@@ -34,10 +35,11 @@ export function SectionHeaderActions({
   projectGroupHostId: ExecutionHostId | undefined
   folderBackedProjectGroup: ProjectGroup | null
   folderPathStatus: FolderWorkspacePathStatus | null
+  alwaysVisible?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   return (
-    <ProjectHeaderActions>
+    <ProjectHeaderActions alwaysVisible={alwaysVisible}>
       {children}
 
       {projectGroupId ? (

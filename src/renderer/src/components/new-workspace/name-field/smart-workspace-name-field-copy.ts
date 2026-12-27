@@ -108,7 +108,7 @@ export function getSmartWorkspaceNameFieldCopy(
                   )
                 : t(
                     'auto.components.new.workspace.SmartWorkspaceNameField.workspaceName',
-                    'Workspace name'
+                    'Work name'
                   )
 
   return {

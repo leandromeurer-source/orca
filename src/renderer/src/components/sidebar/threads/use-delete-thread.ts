@@ -63,7 +63,9 @@ async function confirmAndDeleteThread(
       return
     }
     const confirmed = await confirm({
-      title: t('threads.deleteTitle', 'Delete thread “{{title}}”?', { title: thread.paneTitle }),
+      title: t('threads.deleteTitle', 'Delete conversation “{{title}}”?', {
+        title: thread.paneTitle
+      }),
       description: historyOnly
         ? t(
             'threads.deleteClosed',
@@ -73,7 +75,7 @@ async function confirmAndDeleteThread(
             'threads.deleteOpen',
             'This closes the pane, stops any running agent, and removes the thread from the sidebar. Saved sessions and workspace files are kept.'
           ),
-      confirmLabel: t('threads.delete', 'Delete thread'),
+      confirmLabel: t('threads.delete', 'Delete conversation'),
       confirmVariant: 'destructive'
     })
     if (!confirmed) {

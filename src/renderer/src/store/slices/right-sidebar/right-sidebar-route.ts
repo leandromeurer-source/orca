@@ -42,6 +42,9 @@ export function normalizeRightSidebarRoute(
     return { rightSidebarTab: tab, rightSidebarExplorerView: 'files' }
   }
   if (
+    tab === 'conversation' ||
+    tab === 'conversation-activity' ||
+    tab === 'conversation-terminal' ||
     tab === 'explorer' ||
     tab === 'vault' ||
     tab === 'workspaces' ||
@@ -61,5 +64,5 @@ export function normalizeRightSidebarRoute(
       rightSidebarExplorerView: 'files'
     }
   }
-  return { rightSidebarTab: 'explorer', rightSidebarExplorerView: 'files' }
+  return { rightSidebarTab: 'conversation', rightSidebarExplorerView: 'files' }
 }

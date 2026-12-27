@@ -14,12 +14,17 @@ export const PROJECT_HEADER_ACTIONS_CLASS_NAME = cn(
 
 export function ProjectHeaderActions({
   className,
+  alwaysVisible = false,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element {
+}: React.HTMLAttributes<HTMLDivElement> & { alwaysVisible?: boolean }): React.JSX.Element {
   return (
     <div
       data-repo-header-actions=""
-      className={cn(PROJECT_HEADER_ACTIONS_CLASS_NAME, className)}
+      className={cn(
+        PROJECT_HEADER_ACTIONS_CLASS_NAME,
+        alwaysVisible && 'can-hover:pointer-events-auto can-hover:opacity-100',
+        className
+      )}
       {...props}
     />
   )

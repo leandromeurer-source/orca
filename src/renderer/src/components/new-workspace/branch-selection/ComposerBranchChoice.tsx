@@ -32,10 +32,10 @@ export function ComposerBranchChoice({
   return (
     <fieldset className="min-w-0 space-y-2" disabled={disabled}>
       <legend className="text-xs font-medium text-muted-foreground">
-        {t('workspace.branchChoice.title', 'Branch for this worktree')}
+        {t('workspace.branchChoice.title', 'Branch (optional)')}
       </legend>
       <RadioGroup
-        aria-label={t('workspace.branchChoice.title', 'Branch for this worktree')}
+        aria-label={t('workspace.branchChoice.title', 'Branch (optional)')}
         value={reuseSelectedBranch ? 'existing' : 'new'}
         onValueChange={(value) => onReuseSelectedBranchChange(value === 'existing')}
         disabled={disabled}

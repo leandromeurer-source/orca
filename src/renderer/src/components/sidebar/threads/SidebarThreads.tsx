@@ -30,6 +30,7 @@ import { appStoreActions } from '@/store/actions'
 import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { useDeleteThread } from './use-delete-thread'
 import { ThreadList } from './ThreadList'
+import { ArchivedThreadsDialog } from './ArchivedThreadsDialog'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import {
   useAppStoreEntry,
@@ -143,7 +144,7 @@ export default function SidebarThreads({
       sidebarThreads(
         { allThreads, storeData },
         names,
-        t('threads.untitled', 'New thread'),
+        t('threads.untitled', 'New conversation'),
         isBotWorkspace
       ),
     [allThreads, storeData, names, t, isBotWorkspace]
@@ -186,6 +187,7 @@ export default function SidebarThreads({
     unacknowledgeAgents: storeData.unacknowledgeAgents
   })
   const [busy, setBusy] = useState(false)
+  const [archiveOpen, setArchiveOpen] = useState(false)
   const pending = useRef<AbortController | null>(null)
   const cancelLaunch = useCallback(() => {
     pending.current?.abort()
@@ -310,7 +312,7 @@ export default function SidebarThreads({
     >
       <SidebarSectionHeader
         customizeSection="threads"
-        title={t('threads.title', 'Threads')}
+        title={t('threads.title', 'Standalone conversations')}
         sectionId="threads"
         reorderable={!standalone}
         fold={
@@ -319,8 +321,8 @@ export default function SidebarThreads({
             : {
                 collapsed: folded,
                 label: folded
-                  ? t('threads.expand', 'Expand threads')
-                  : t('threads.collapse', 'Collapse threads'),
+                  ? t('threads.expand', 'Expand conversations')
+                  : t('threads.collapse', 'Collapse conversations'),
                 onToggle: toggle
               }
         }
@@ -339,6 +341,7 @@ export default function SidebarThreads({
           threads={threads}
           doneThreads={doneThreads}
           selectedKey={selectedKey}
+          onOpenArchive={() => setArchiveOpen(true)}
           renderRow={(thread) => {
             const record = history.records.get(thread.paneKey)
             const groupId = projectGroupIdFromRepoId(thread.worktree.repoId)
@@ -367,6 +370,16 @@ export default function SidebarThreads({
           }}
         />
       )}
+      <ArchivedThreadsDialog
+        open={archiveOpen}
+        onOpenChange={setArchiveOpen}
+        threads={[...doneThreads, ...(history.closed?.doneThreads ?? [])]}
+        deleting={deleting}
+        onReopen={(thread) => {
+          void setDone(thread.paneKey, false)
+        }}
+        onDelete={(thread) => void deleteRow(thread)}
+      />
     </SidebarSectionSplit>
   )
 }

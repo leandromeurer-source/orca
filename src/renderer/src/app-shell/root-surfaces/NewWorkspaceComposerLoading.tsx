@@ -35,7 +35,7 @@ export function NewWorkspaceComposerLoading({
         <div className="flex items-center gap-2">
           <LoadingSpinner className="size-4" />
           <DialogTitle>
-            {t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Create workspace')}
+            {t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Open work')}
           </DialogTitle>
         </div>
       </DialogContent>

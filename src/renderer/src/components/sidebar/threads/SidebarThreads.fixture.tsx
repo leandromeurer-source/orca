@@ -74,7 +74,12 @@ export const rows = defineFixture({
           </>
         }
       />
-      <ThreadList threads={[home, first, ...rest]} doneThreads={completed} renderRow={sampleRow} />
+      <ThreadList
+        threads={[home, first, ...rest]}
+        doneThreads={completed}
+        renderRow={sampleRow}
+        onOpenArchive={() => {}}
+      />
     </div>
   )
 })
@@ -87,6 +92,7 @@ function limitedHeight(count: number) {
       <div className="flex h-60 flex-col bg-worktree-sidebar pb-2">
         <SidebarSectionHeader title="Threads" sectionId="threads" actions={null} />
         <ThreadList
+          onOpenArchive={() => {}}
           threads={longList}
           doneThreads={completed.slice(0, count)}
           renderRow={sampleRow}
@@ -108,6 +114,7 @@ function singleThread(doneCount: number, expand = false) {
       <div className="flex h-60 flex-col bg-worktree-sidebar pb-2">
         <SidebarSectionHeader title="Threads" sectionId="threads" actions={null} />
         <ThreadList
+          onOpenArchive={() => {}}
           threads={[home]}
           doneThreads={completed.slice(0, doneCount)}
           renderRow={sampleRow}

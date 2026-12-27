@@ -320,10 +320,10 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
       <TooltipTrigger asChild>
         {createState?.disabled ? (
           <span
-            className="inline-flex size-5 shrink-0 cursor-not-allowed"
+            className="inline-flex shrink-0 cursor-not-allowed items-center opacity-60"
             data-repo-header-action=""
             tabIndex={0}
-            aria-label={createState.ariaLabel}
+            aria-label={t('threads.openWork', 'Open work')}
             onKeyDown={stopRepoHeaderKeyboardToggle}
             onClick={(event) => event.stopPropagation()}
             onPointerDown={handleRepoHeaderActionPointerDown}
@@ -331,22 +331,20 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
             <Button
               type="button"
               variant="ghost"
-              size="icon-xs"
-              className="pointer-events-none size-5 shrink-0 rounded-md text-muted-foreground transition-opacity opacity-60"
+              size="xs"
               aria-label={createState.ariaLabel}
               disabled
             >
               <Plus className="size-3" />
+              <span className="text-2xs font-medium">{t('threads.openWork', 'Open work')}</span>
             </Button>
           </span>
         ) : (
           <Button
             type="button"
             variant="ghost"
-            size="icon-xs"
-            className={REPO_HEADER_ACTION_BUTTON_CLASS}
+            size="xs"
             data-repo-header-action=""
-            aria-label={createState?.ariaLabel ?? fallbackLabel}
             {...keepPaneFocusPressProps}
             onKeyDown={stopRepoHeaderKeyboardToggle}
             onPointerDown={handleRepoHeaderActionPointerDown}
@@ -357,6 +355,7 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
             }}
           >
             <Plus className="size-3" />
+            <span className="text-2xs font-medium">{t('threads.openWork', 'Open work')}</span>
           </Button>
         )}
       </TooltipTrigger>

@@ -89,7 +89,7 @@ export function RowLabel({
           i18n={i18n}
           defaults={t(
             'auto.components.new.workspace.SmartWorkspaceNameField.useAsWorkspaceName',
-            'Use <name>"{{name}}"</name> as workspace name'
+            'Use <name>"{{name}}"</name> as the work name'
           )}
           values={{ name: row.name }}
           components={{ name: <span className="font-medium text-foreground" /> }}

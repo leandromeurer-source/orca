@@ -5,8 +5,12 @@ type SavedOrder = { sidebarProjectsFirst: boolean; sidebarThreadsPosition: numbe
 const THREADS_LAST = 2
 
 /** How many sections sit above Threads; anything unusable keeps it last. */
+/** New profiles start with conversations on top; an older explicit position still wins. */
 export function normalizeSidebarThreadsPosition(value: unknown): number {
-  return value === 0 || value === 1 ? value : THREADS_LAST
+  if (value === 0 || value === 1) {
+    return value
+  }
+  return value === undefined ? 0 : THREADS_LAST
 }
 
 export function sidebarSectionOrder(saved: SavedOrder): SidebarSection[] {

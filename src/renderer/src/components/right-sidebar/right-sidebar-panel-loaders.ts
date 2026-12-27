@@ -2,6 +2,9 @@ import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chrome-types'
 
 export const rightSidebarPanelLoaders = {
+  conversation: () => import('./conversation/ConversationSidebarPanel'),
+  conversationActivity: () => import('./conversation/ConversationActivityPanel'),
+  conversationTerminal: () => import('./conversation/ConversationTerminalPanel'),
   explorer: () => import('./file-explorer/panel/FileExplorer'),
   folderSourceControl: () => import('./folder-workspaces/FolderWorkspaceSourceControlPanel'),
   sourceControl: () => import('./source-control/panel/SourceControl'),
@@ -25,6 +28,15 @@ export function preloadRightSidebarPanel(
 ): void {
   const ignore = (): void => undefined
   switch (tab) {
+    case 'conversation':
+      void rightSidebarPanelLoaders.conversation().catch(ignore)
+      break
+    case 'conversation-activity':
+      void rightSidebarPanelLoaders.conversationActivity().catch(ignore)
+      break
+    case 'conversation-terminal':
+      void rightSidebarPanelLoaders.conversationTerminal().catch(ignore)
+      break
     case 'explorer':
       FileExplorer.preload()
       break

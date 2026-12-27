@@ -1,7 +1,7 @@
 const sections = [
   ['showProjectsSection', true],
-  ['showBotsSection', true],
-  ['showThreadsSection', false]
+  ['showBotsSection', false],
+  ['showThreadsSection', true]
 ] as const
 
 type SectionKey = (typeof sections)[number][0]

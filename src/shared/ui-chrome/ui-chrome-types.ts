@@ -96,6 +96,9 @@ export type TaskResumeState = {
 }
 
 export const STATIC_RIGHT_SIDEBAR_TABS = [
+  'conversation',
+  'conversation-activity',
+  'conversation-terminal',
   'explorer',
   'search',
   'vault',

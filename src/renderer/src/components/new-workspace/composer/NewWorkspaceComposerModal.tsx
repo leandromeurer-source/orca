@@ -301,8 +301,8 @@ function QuickTabBody({
   const primaryActionLabel = isFolderWorkspaceTarget
     ? getFolderWorkspacePrimaryActionLabel(t)
     : cardProps.selectedRepoIsGit
-      ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Create worktree')
-      : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Create workspace')
+      ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Open work')
+      : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Open work')
 
   // Let Radix own Escape for the topmost layer. This dialog auto-focuses input, so page-style blur-first handling swallowed its first Escape.
   const nestedDialogOpen =
@@ -331,7 +331,7 @@ function QuickTabBody({
         <DialogDescription className="sr-only">
           {t(
             'components.newWorkspace.createDescription',
-            'Choose the project and workspace name. Select an agent if you want to start one.'
+            'The work runs in a separate copy of the project. The original stays untouched.'
           )}
         </DialogDescription>
       </DialogHeader>

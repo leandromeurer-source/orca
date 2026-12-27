@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useQueuedMessageEditTransport } from '../../queue/editing/use-queued-message-edit-transport'
 import { useNativeChatViewGuardRef } from '../../pane/ownership/native-chat-view-memory'
 import type { StructuredAgentSessionViewArgs } from './structured-agent-session-view-contract'
@@ -10,15 +11,15 @@ import { structuredAgentSessionSendQueues } from '../../queue/structured-agent-s
 import {
   nativeChatQueueFollowUps,
   nativeChatSendFollowUp
-} from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+} from '#shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useStructuredLegacyLaunchStop } from '@/lib/agent-session/launch/structured-agent-session-legacy-launch-stop'
 import {
   useStructuredAgentSessionHostQueuesCommands,
   useStructuredAgentSessionHostQueuesMessagesState
 } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
-import { structuredAgentSessionStopControl } from '../../../../../../shared/agent-session/view/structured-agent-session-stop-control'
-import type { AgentSessionPromptResponse } from '../../../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
+import { structuredAgentSessionStopControl } from '#shared/agent-session/view/structured-agent-session-stop-control'
+import type { AgentSessionPromptResponse } from '#shared/agent-session/requests/prompts/agent-session-question-answer'
 import {
   respondToStructuredAgentSessionPrompt,
   cancelStructuredAgentSessionPrompt
@@ -26,7 +27,7 @@ import {
 import {
   pendingStructuredSessionPrompts,
   type StructuredPromptItem
-} from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
+} from '#shared/agent-session/view/structured-agent-session-message-projection'
 import { useStructuredAgentSessionTransportState } from './use-structured-agent-session-transport-state'
 import {
   stopStructuredAgentSessionBackgroundTask,
@@ -36,11 +37,13 @@ import { useStructuredAgentSessionTransport } from './use-structured-agent-sessi
 import { useStructuredAgentSessionOptions } from '../options/structured/use-structured-agent-session-options'
 import { useStructuredAgentSessionThreadGoal } from '../goals/use-structured-agent-session-thread-goal'
 import { useStructuredAgentSessionContextUsage } from '../../usage/use-structured-agent-session-context-usage'
+import { sumConversationTokenUsage } from '#shared/agent-usage/pricing/conversation-cost'
+import { conversationActivitySteps } from '#shared/agent-session/activity/conversation-activity-steps'
 import { useStructuredAgentSessionRailOutline } from '../../viewport/rail/use-structured-agent-session-rail-outline'
 import { useStructuredAgentSessionQueuedMessages } from '../../queue/use-structured-agent-session-queued-messages'
 import { structuredConversationCommandRunner } from './writes/structured-conversation-command-send'
 import { useSharedBotHeldMessages } from './delivery/shared-bot-held-messages'
-import { hostStatesTurnScopes } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-membership'
+import { hostStatesTurnScopes } from '#shared/native-chat/transcript/turns/native-chat-turn-membership'
 import { useStructuredAgentSessionRewind } from '../../messages/actions/use-structured-agent-session-rewind'
 import { useStructuredAgentSessionTranscript } from './use-structured-agent-session-transcript'
 
@@ -149,6 +152,20 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     state.epoch
   )
 
+  const sessionUsageTotals = useMemo(
+    () => (transportEnabled ? sumConversationTokenUsage(state.items) : null),
+    [transportEnabled, state.items]
+  )
+  const sessionActivitySteps = useMemo(
+    () => (transportEnabled ? conversationActivitySteps(state.items) : null),
+    [transportEnabled, state.items]
+  )
+  const sessionModel = useMemo(() => {
+    const model = options.optionSnapshot.find((option) => option.category === 'model')
+    return model?.kind.type === 'select'
+      ? (model.kind.currentValue ?? model.kind.reportedValue ?? null)
+      : null
+  }, [options.optionSnapshot])
   const contextFloor = options.contextUsage?.contextFloor ?? options.threadGoal?.contextFloor
   const railOutline = useStructuredAgentSessionRailOutline({
     sessionId,
@@ -328,6 +345,9 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     unavailable: options.unavailable,
     threadGoal,
     contextUsage: usage,
+    sessionUsageTotals,
+    sessionModel,
+    sessionActivitySteps,
     /** Whether this session takes images, by its options report; undefined until it answers. */
     ...options.sessionSupport
   }

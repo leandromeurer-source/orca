@@ -224,8 +224,8 @@ export default function Landing(): React.JSX.Element {
 
   const createActionLabel =
     repos.length > 0 && repos.every((repo) => isGitRepoKind(repo))
-      ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Create worktree')
-      : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Create workspace')
+      ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Open work')
+      : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Open work')
   const moveUpLabel = t('auto.components.Landing.moveUpWorkspace', 'Move up workspace')
   const moveDownLabel = t('auto.components.Landing.moveDownWorkspace', 'Move down workspace')
   const hasProjects = repos.length > 0

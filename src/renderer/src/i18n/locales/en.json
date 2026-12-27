@@ -3754,7 +3754,7 @@
       "df1d56bf87": "The workspace shell hit an error.",
       "9e0b441a91": "Toggle right sidebar",
       "e81217c1b7": "Hide App Name",
-      "5096cbbc86": "Orca",
+      "5096cbbc86": "onça",
       "8b0b8eb54f": "Application menu",
       "caea5b51b9": "Restart now",
       "0a9e810705": "Changes won't be saved until restart. Your previous tabs are safe on disk.",
@@ -5396,8 +5396,8 @@
       },
       "Landing": {
         "f9eaa9e12d": "Add project",
-        "6ca6ff404e": "ORCA",
-        "520304a067": "Orca logo",
+        "6ca6ff404e": "onça",
+        "520304a067": "Onça logo",
         "c1cf168479": "Hide",
         "00cee697c1": "Run \"gh auth login\" in a terminal to connect your GitHub account.",
         "9f96d018b7": "GitHub CLI is not authenticated",
@@ -5525,7 +5525,7 @@
         "openExistingWorkspace": "Open existing workspace",
         "createMultiple": "Create more",
         "f8728aa4f9": "Note",
-        "0ee17638fe": "Workspace name",
+        "0ee17638fe": "Work name",
         "2688050e4b": "Name",
         "f0470c7383": "Advanced",
         "ba64270bdb": "Configure agents",
@@ -5608,8 +5608,8 @@
         "unsavedPresetCreateHint": "Unsaved preset changes. Save or cancel in Advanced to create."
       },
       "NewWorkspaceComposerModal": {
-        "createWorktree": "Create worktree",
-        "createWorkspace": "Create workspace"
+        "createWorktree": "Open work",
+        "createWorkspace": "Open work"
       },
       "PullRequestConfirmation": {
         "addedToMergeQueue": "Pull request added to the merge queue",
@@ -18002,7 +18002,10 @@
             "ports": "Ports",
             "vault": "AI Vault",
             "workspaces": "Workspaces",
-            "prChecks": "PR Checks"
+            "prChecks": "PR Checks",
+            "conversation": "Conversation",
+            "conversationActivity": "Activity",
+            "conversationTerminal": "Terminal"
           },
           "right": {
             "panel": {
@@ -18839,9 +18842,9 @@
           "90b5d2e363": "macOS is not delivering Orca notifications"
         },
         "OnboardingFlow": {
-          "1b5e182e9f": "Welcome to Orca",
+          "1b5e182e9f": "Welcome to Onça",
           "adaa0aa627": "Go to onboarding step {{value0}}: {{value1}}",
-          "a249f81538": "Orca",
+          "a249f81538": "onça",
           "277ba45540": "Orca onboarding",
           "97c42cda00": "Install the GitHub CLI to:",
           "ae3b00ca82": "Set up GitHub tasks",
@@ -18986,7 +18989,7 @@
             "searchGitLab": "Search GitLab MRs and issues",
             "searchBranches": "Search branches",
             "searchLinear": "Search Linear issues",
-            "workspaceName": "Workspace name",
+            "workspaceName": "Work name",
             "loadingJira": "Loading Jira issue…",
             "jiraDisconnected": "Connect Jira in Settings to link this issue",
             "jiraDisconnectedRelayedWsl": "Connect Jira for this project’s WSL host in Orca on {{machine}} to link this issue",
@@ -19008,7 +19011,7 @@
             "switchToRepo": "Switch to {{name}}",
             "crossRepoDifferentTaskSource": "The GitHub URL points to {{repo}}, which is different from the selected task source.",
             "crossRepoDifferentProject": "The GitHub URL points to {{repo}}, which is different from the selected project.",
-            "useAsWorkspaceName": "Use <name>\"{{name}}\"</name> as workspace name",
+            "useAsWorkspaceName": "Use <name>\"{{name}}\"</name> as the work name",
             "createNewBranchNamed": "Create new branch <name>{{name}}</name>"
           },
           "ProjectCombobox": {
@@ -26926,7 +26929,7 @@
     },
     "newWorkspace": {
       "agentOptional": "Agent [Optional]",
-      "createDescription": "Choose the project and workspace name. Select an agent if you want to start one.",
+      "createDescription": "The work runs in a separate copy of the project. The original stays untouched.",
       "setupCheckFailed": "Could not check setup configuration. Try again.",
       "directSetup": {
         "run": "Run setup",
@@ -29215,7 +29218,7 @@
       "failed": "Could not search {{value0}}."
     },
     "branchChoice": {
-      "title": "Branch for this worktree",
+      "title": "Branch (optional)",
       "existing": "Existing branch",
       "existingHint": "New commits go on this branch.",
       "new": "New branch",
@@ -36643,7 +36646,123 @@
   },
   "rightSidebar": {
     "loadingNamedPanel": "Loading {{panel}}…",
-    "loadingPanel": "Loading panel…"
+    "loadingPanel": "Loading panel…",
+    "conversation": {
+      "emptyTitle": "No conversation open",
+      "emptyDescription": "Open a conversation to see its context, cost and the keep awake switch.",
+      "contextTitle": "Context",
+      "contextPercentageOnly": "This conversation is using {{percentage}}% of the window.",
+      "contextUsed": "{{used}} of {{window}} used",
+      "contextPending": "Context appears after the first reply.",
+      "estimated": "estimate",
+      "compact": "Compact conversation",
+      "compacting": "Compacting…",
+      "compactHelp": "Summarizes the conversation and frees space. The history stays here.",
+      "compactRefused": "Could not compact right now.",
+      "compactFailed": "Could not compact the conversation.",
+      "costTitle": "Cost of this conversation",
+      "estimateLabel": "estimate",
+      "costDetail": "{{tokens}} tokens used · sum of loaded turns",
+      "costUnpriced": "No price for this model · {{tokens}} tokens used",
+      "costPending": "Appears after the first turns.",
+      "keepAwakeTitle": "Keep awake",
+      "keepAwakeBlocked": "Turned off by your team policy.",
+      "keepAwakeHelp": "Stops the computer from sleeping while it works.",
+      "footerNote": "These numbers belong to this conversation. Compacting does not erase the history."
+    },
+    "activity": {
+      "emptyTitle": "No conversation open",
+      "emptyDescription": "Open a conversation to follow the commands and what is happening, in plain words.",
+      "workingNow": "Working now",
+      "idleNow": "Nothing running",
+      "failed": "Something failed",
+      "needsYou": "Needs you",
+      "answered": "You answered",
+      "noSteps": "Steps and commands for this conversation appear here as it works.",
+      "noFilteredSteps": "No steps in this filter.",
+      "filters": {
+        "all": "All",
+        "running": "Working",
+        "attention": "Needs you",
+        "done": "Done"
+      },
+      "state": {
+        "failed": "Error",
+        "waiting": "Waiting for you",
+        "working": "Working",
+        "done": "Done"
+      },
+      "running": {
+        "command": "Running a command",
+        "read": "Reading a file",
+        "edit": "Editing a file",
+        "search": "Searching the project",
+        "other": "Using a tool"
+      },
+      "done": {
+        "command": "Ran a command",
+        "read": "Read a file",
+        "edit": "Changed a file",
+        "search": "Searched the project",
+        "other": "Used a tool"
+      },
+      "legend": {
+        "reading": "reading",
+        "running": "running",
+        "done": "done",
+        "waiting": "waits for you",
+        "failed": "error"
+      },
+      "commandKinds": {
+        "tests": "Runs the tests: checks that the calculations still work after the change.",
+        "install": "Installs the pieces the project needs.",
+        "build": "Builds the project.",
+        "lint": "Checks the code style.",
+        "typecheck": "Checks the code types.",
+        "dev": "Starts the project in development mode.",
+        "gitStatus": "Shows what changed in the project.",
+        "gitDiff": "Shows the code differences.",
+        "gitLog": "Shows the project history.",
+        "listFiles": "Lists the files in a folder.",
+        "readFile": "Reads a file.",
+        "search": "Searches inside the project.",
+        "deleteFiles": "Deletes files.",
+        "other": "Runs a terminal command."
+      }
+    },
+    "terminal": {
+      "emptyTitle": "No conversation open",
+      "emptyDescription": "Open a conversation to see the commands it ran, explained in plain words.",
+      "working": "Working",
+      "idle": "Nothing running",
+      "agora": "Now:",
+      "agoraIdle": "Now:",
+      "thinking": "it is thinking about the next step",
+      "allDone": "nothing running right now",
+      "noCommands": "No command has run in this conversation yet. When one runs, it appears here with the explanation beside it.",
+      "failedNote": "It failed. Check the reason in the terminal.",
+      "legendCommand": "Gray and sand: the original command",
+      "legendOk": "worked",
+      "legendError": "failed",
+      "legendRunning": "running now",
+      "kinds": {
+        "tests": "Runs the project tests",
+        "install": "Installs dependencies",
+        "build": "Builds the project",
+        "lint": "Checks the code style",
+        "typecheck": "Checks the code types",
+        "dev": "Starts development mode",
+        "gitStatus": "Shows what changed in the project",
+        "gitDiff": "Shows the code differences",
+        "gitLog": "Shows the project history",
+        "listFiles": "Lists files in a folder",
+        "readFile": "Reads a file",
+        "search": "Searches inside the project",
+        "deleteFiles": "Deletes files",
+        "other": "Runs a terminal command"
+      },
+      "prompt": "you ›"
+    }
   },
   "projectSetup": {
     "absolutePath": "Project path must be an absolute path",
@@ -36665,19 +36784,19 @@
     "port": "Enter a port from 1 to 65535."
   },
   "threads": {
-    "untitled": "New thread",
+    "untitled": "New conversation",
     "error": "Could not start thread",
     "reopenError": "Could not reopen thread",
-    "new": "New thread",
-    "title": "Threads",
-    "expand": "Expand threads",
-    "collapse": "Collapse threads",
-    "reopen": "Reopen thread",
-    "moveToDone": "Move to Done",
+    "new": "New conversation",
+    "title": "Standalone conversations",
+    "expand": "Expand conversations",
+    "collapse": "Collapse conversations",
+    "reopen": "Reopen conversation",
+    "moveToDone": "Archive conversation",
     "finished": "Agent finished",
     "finishedUnread": "Agent finished · Unread",
-    "delete": "Delete thread",
-    "deleteTitle": "Delete thread “{{title}}”?",
+    "delete": "Delete conversation",
+    "deleteTitle": "Delete conversation “{{title}}”?",
     "deleteClosed": "This removes the thread from the sidebar. Saved sessions and workspace files are kept.",
     "deleteOpen": "This closes the pane, stops any running agent, and removes the thread from the sidebar. Saved sessions and workspace files are kept.",
     "changed": "The thread changed. Try again.",
@@ -36687,11 +36806,11 @@
     "doneError": "Could not save the thread status.",
     "closed": "Closed",
     "open": "Open",
-    "done": "Done",
-    "location": "New thread in…",
+    "done": "Archived conversations",
+    "location": "New conversation in…",
     "search": "Search workspaces…",
     "noMatch": "No matching workspaces",
-    "home": "Home",
+    "home": "Standalone conversations",
     "currentLabel": "Current",
     "noResume": "This terminal agent did not provide a resumable conversation.",
     "findOlder": "Search all session history?",
@@ -36704,13 +36823,19 @@
     "homeError": "Could not open Home.",
     "noAgent": "Choose an available default agent in Settings to start a thread.",
     "moved": "Workspace host changed. Try again.",
-    "display": "Thread display",
+    "display": "Conversation display",
     "projectBadge": "Project badge",
     "workspaceName": "Workspace name",
     "projectName": "Project name",
     "agentIcon": "Agent icon",
     "timestamp": "Last activity time",
-    "status": "Status indicator"
+    "status": "Status indicator",
+    "archivedTitle": "Archived conversations",
+    "archivedDescription": "Archiving only removes the conversation from the list. Reopening puts it back; nothing is deleted.",
+    "archivedSearch": "Search archived conversations",
+    "archivedEmpty": "No archived conversations",
+    "archivedNoMatch": "No conversations found",
+    "openWork": "Open work"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",

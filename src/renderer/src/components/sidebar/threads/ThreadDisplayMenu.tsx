@@ -55,7 +55,7 @@ export function RowDisplayItems({
 export function ThreadDisplayMenu() {
   const t = useTranslate()
   const display = useThreadDisplay()
-  const label = t('threads.display', 'Thread display')
+  const label = t('threads.display', 'Conversation display')
   return (
     <DropdownMenu>
       <Tooltip>

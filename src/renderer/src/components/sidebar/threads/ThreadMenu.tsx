@@ -43,7 +43,7 @@ export function ThreadMenu({
         )}
         <ContextMenuItem disabled={disabled} variant="destructive" onSelect={onDelete}>
           <Trash2 />
-          {t('threads.delete', 'Delete thread')}
+          {t('threads.delete', 'Delete conversation')}
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>

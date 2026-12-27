@@ -40,7 +40,7 @@ export const WORKSPACE_ROW_FILTER_KEYS = Object.keys(
 export const NO_WORKSPACE_ROW_FILTERS: WorkspaceRowFilters = {
   hideSleepingWorkspaces: false,
   alwaysShowDefaultBranchWorkspace: true,
-  hideDefaultBranchWorkspace: false,
+  hideDefaultBranchWorkspace: true,
   hideAutomationGeneratedWorkspaces: false,
   hideCliCreatedWorkspaces: false,
   hideDetachedHeadWorkspaces: false,

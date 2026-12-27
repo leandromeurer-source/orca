@@ -4628,7 +4628,7 @@
       "df1d56bf87": "A visualização do espaço de trabalho encontrou um erro.",
       "9e0b441a91": "Alternar barra lateral direita",
       "e81217c1b7": "Ocultar Nome do Aplicativo",
-      "5096cbbc86": "Orca",
+      "5096cbbc86": "onça",
       "8b0b8eb54f": "Menu do aplicativo",
       "caea5b51b9": "Reiniciar agora",
       "0a9e810705": "As alterações não serão salvas até reiniciar. Suas abas anteriores estão salvas no disco.",
@@ -6165,9 +6165,9 @@
           "90b5d2e363": "O macOS não está entregando as notificações do Orca"
         },
         "OnboardingFlow": {
-          "1b5e182e9f": "Bem-vindo ao Orca",
+          "1b5e182e9f": "Bem-vindo ao Onça",
           "adaa0aa627": "Ir para a etapa {{value0}} da introdução: {{value1}}",
-          "a249f81538": "Orca",
+          "a249f81538": "onça",
           "277ba45540": "Introdução do Orca",
           "97c42cda00": "Instale a CLI do GitHub para:",
           "ae3b00ca82": "Configurar tarefas do GitHub",
@@ -14724,7 +14724,10 @@
             "ports": "Portas",
             "vault": "AI Vault",
             "workspaces": "Espaços de trabalho",
-            "prChecks": "Verificações de PR"
+            "prChecks": "Verificações de PR",
+            "conversation": "Conversa",
+            "conversationActivity": "Atividade",
+            "conversationTerminal": "Terminal"
           },
           "GitHubPRStackMap": {
             "3511405914": "fechado",
@@ -21848,7 +21851,7 @@
         "openExistingWorkspace": "Abrir espaço de trabalho existente",
         "createMultiple": "Criar mais",
         "f8728aa4f9": "Nota",
-        "0ee17638fe": "Nome do espaço de trabalho",
+        "0ee17638fe": "Nome do trabalho",
         "2688050e4b": "Nome",
         "f0470c7383": "Avançado",
         "ba64270bdb": "Configurar agentes",
@@ -21975,7 +21978,7 @@
             "searchGitLab": "Buscar MRs e issues do GitLab",
             "searchBranches": "Buscar branches",
             "searchLinear": "Buscar issues do Linear",
-            "workspaceName": "Nome do espaço de trabalho",
+            "workspaceName": "Nome do trabalho",
             "loadingJira": "Carregando issue do Jira…",
             "jiraDisconnected": "Conecte o Jira em Configurações para vincular esta issue",
             "jiraDisconnectedRelayedWsl": "Conecte o Jira para o host WSL deste projeto no Orca em {{machine}} para vincular esta issue",
@@ -21997,7 +22000,7 @@
             "switchToRepo": "Mudar para {{name}}",
             "crossRepoDifferentTaskSource": "A URL do GitHub aponta para {{repo}}, que é diferente da origem de tarefas selecionada.",
             "crossRepoDifferentProject": "A URL do GitHub aponta para {{repo}}, que é diferente do projeto selecionado.",
-            "useAsWorkspaceName": "Usar <name>“{{name}}”</name> como nome do espaço de trabalho",
+            "useAsWorkspaceName": "Use <name>\"{{name}}\"</name> como nome do trabalho",
             "createNewBranchNamed": "Criar nova branch <name>{{name}}</name>"
           },
           "ProjectCombobox": {
@@ -23099,8 +23102,8 @@
       },
       "Landing": {
         "f9eaa9e12d": "Adicionar projeto",
-        "6ca6ff404e": "ORCA",
-        "520304a067": "Logo do Orca",
+        "6ca6ff404e": "onça",
+        "520304a067": "Logo do Onça",
         "c1cf168479": "Ocultar",
         "00cee697c1": "Execute \"gh auth login\" em um terminal para conectar sua conta do GitHub.",
         "9f96d018b7": "A CLI do GitHub não está autenticada",
@@ -23772,8 +23775,8 @@
         "streamBrowserUnavailable": "O navegador remoto está indisponível. Verifique sua configuração no servidor."
       },
       "NewWorkspaceComposerModal": {
-        "createWorktree": "Criar worktree",
-        "createWorkspace": "Criar espaço de trabalho"
+        "createWorktree": "Abrir trabalho",
+        "createWorkspace": "Abrir trabalho"
       },
       "pet": {
         "pet": {
@@ -28047,7 +28050,7 @@
     },
     "newWorkspace": {
       "agentOptional": "Agente [Opcional]",
-      "createDescription": "Escolha o projeto e o nome do espaço de trabalho. Selecione um agente se quiser iniciar um.",
+      "createDescription": "O trabalho roda numa cópia separada do projeto. O original fica intocado.",
       "directSetup": {
         "run": "Executar configuração",
         "skip": "Pular configuração",
@@ -29515,7 +29518,7 @@
       "failed": "Não foi possível pesquisar em {{value0}}."
     },
     "branchChoice": {
-      "title": "Branch para esta árvore de trabalho",
+      "title": "Branch (opcional)",
       "existing": "Branch existente",
       "existingHint": "Novos commits são adicionados a esta branch.",
       "new": "Nova branch",
@@ -37039,7 +37042,123 @@
   },
   "rightSidebar": {
     "loadingNamedPanel": "Carregando {{panel}}…",
-    "loadingPanel": "Carregando painel…"
+    "loadingPanel": "Carregando painel…",
+    "conversation": {
+      "emptyTitle": "Nenhuma conversa aberta",
+      "emptyDescription": "Abra uma conversa para ver contexto, custo e o botão de manter ligado.",
+      "contextTitle": "Contexto",
+      "contextPercentageOnly": "A conversa está usando {{percentage}}% da janela.",
+      "contextUsed": "{{used}} de {{window}} usados",
+      "contextPending": "O contexto aparece depois da primeira resposta.",
+      "estimated": "estimativa",
+      "compact": "Compactar conversa",
+      "compacting": "Compactando…",
+      "compactHelp": "Resume a conversa e libera espaço. O histórico continua aqui.",
+      "compactRefused": "Não foi possível compactar agora.",
+      "compactFailed": "Não foi possível compactar a conversa.",
+      "costTitle": "Custo desta conversa",
+      "estimateLabel": "estimativa",
+      "costDetail": "{{tokens}} tokens usados · soma dos turnos carregados",
+      "costUnpriced": "Sem preço para este modelo · {{tokens}} tokens usados",
+      "costPending": "Aparece depois dos primeiros turnos.",
+      "keepAwakeTitle": "Manter ligado",
+      "keepAwakeBlocked": "Desligado pela política da sua equipe.",
+      "keepAwakeHelp": "Impede o computador de dormir enquanto ela trabalha.",
+      "footerNote": "Estes números são desta conversa. Compactar não apaga o histórico."
+    },
+    "activity": {
+      "emptyTitle": "Nenhuma conversa aberta",
+      "emptyDescription": "Abra uma conversa para acompanhar os comandos e o que está sendo feito, em português.",
+      "workingNow": "Trabalhando agora",
+      "idleNow": "Sem nada rodando",
+      "failed": "Deu erro",
+      "needsYou": "Precisa de você",
+      "answered": "Você respondeu",
+      "noSteps": "Os passos e comandos desta conversa aparecem aqui conforme ela trabalha.",
+      "noFilteredSteps": "Nenhum passo neste filtro.",
+      "filters": {
+        "all": "Tudo",
+        "running": "Trabalhando",
+        "attention": "Precisa de você",
+        "done": "Concluído"
+      },
+      "state": {
+        "failed": "Erro",
+        "waiting": "Aguardando você",
+        "working": "Trabalhando",
+        "done": "Concluído"
+      },
+      "running": {
+        "command": "Rodando um comando",
+        "read": "Lendo um arquivo",
+        "edit": "Alterando um arquivo",
+        "search": "Procurando no projeto",
+        "other": "Usando uma ferramenta"
+      },
+      "done": {
+        "command": "Rodou um comando",
+        "read": "Leu um arquivo",
+        "edit": "Alterou um arquivo",
+        "search": "Procurou no projeto",
+        "other": "Usou uma ferramenta"
+      },
+      "legend": {
+        "reading": "lendo",
+        "running": "rodando",
+        "done": "feito",
+        "waiting": "espera você",
+        "failed": "erro"
+      },
+      "commandKinds": {
+        "tests": "Roda os testes: confere se os cálculos continuam certos depois da mudança.",
+        "install": "Instala as peças que o projeto precisa.",
+        "build": "Monta o projeto.",
+        "lint": "Confere o estilo do código.",
+        "typecheck": "Confere os tipos do código.",
+        "dev": "Inicia o projeto em modo de desenvolvimento.",
+        "gitStatus": "Mostra o que mudou no projeto.",
+        "gitDiff": "Mostra as diferenças do código.",
+        "gitLog": "Mostra o histórico do projeto.",
+        "listFiles": "Lista os arquivos de uma pasta.",
+        "readFile": "Lê um arquivo.",
+        "search": "Procura dentro do projeto.",
+        "deleteFiles": "Apaga arquivos.",
+        "other": "Roda um comando do terminal."
+      }
+    },
+    "terminal": {
+      "emptyTitle": "Nenhuma conversa aberta",
+      "emptyDescription": "Abra uma conversa para ver os comandos que ela rodou, com a explicação em português.",
+      "working": "Trabalhando",
+      "idle": "Sem nada rodando",
+      "agora": "Agora:",
+      "agoraIdle": "Agora:",
+      "thinking": "ela está pensando no próximo passo",
+      "allDone": "nada rodando neste momento",
+      "noCommands": "Nenhum comando rodou nesta conversa ainda. Quando rodar, ele aparece aqui com a explicação do lado.",
+      "failedNote": "Deu errado. Olhe o motivo no terminal.",
+      "legendCommand": "Cinza e areia: o comando original",
+      "legendOk": "deu certo",
+      "legendError": "deu errado",
+      "legendRunning": "rodando agora",
+      "kinds": {
+        "tests": "Roda os testes do projeto",
+        "install": "Instala as dependências",
+        "build": "Monta o projeto",
+        "lint": "Confere o estilo do código",
+        "typecheck": "Confere os tipos do código",
+        "dev": "Inicia o modo de desenvolvimento",
+        "gitStatus": "Mostra o que mudou no projeto",
+        "gitDiff": "Mostra as diferenças do código",
+        "gitLog": "Mostra o histórico do projeto",
+        "listFiles": "Lista arquivos de uma pasta",
+        "readFile": "Lê um arquivo",
+        "search": "Procura dentro do projeto",
+        "deleteFiles": "Apaga arquivos",
+        "other": "Roda um comando do terminal"
+      },
+      "prompt": "você ›"
+    }
   },
   "projectSetup": {
     "absolutePath": "O caminho do projeto deve ser um caminho absoluto",
@@ -37061,21 +37180,21 @@
     "port": "Insira uma porta entre 1 e 65535."
   },
   "threads": {
-    "untitled": "Nova thread",
+    "untitled": "Nova conversa",
     "error": "Não foi possível iniciar a thread",
     "reopenError": "Não foi possível reabrir a thread",
-    "new": "Nova thread",
-    "title": "Threads",
-    "expand": "Expandir threads",
-    "collapse": "Recolher threads",
-    "reopen": "Reabrir thread",
-    "moveToDone": "Mover para Concluídas",
+    "new": "Nova conversa",
+    "title": "Conversas avulsas",
+    "expand": "Expandir conversas",
+    "collapse": "Recolher conversas",
+    "reopen": "Reabrir conversa",
+    "moveToDone": "Arquivar conversa",
     "finished": "Agente concluído",
     "finishedUnread": "Agente concluído · Não lido",
-    "delete": "Excluir thread",
-    "deleteTitle": "Excluir a thread “{{title}}”?",
-    "deleteClosed": "A thread será removida da barra lateral. As sessões salvas e os arquivos do espaço de trabalho serão mantidos.",
-    "deleteOpen": "O painel será fechado, os agentes em execução serão interrompidos e a thread será removida da barra lateral. As sessões salvas e os arquivos do espaço de trabalho serão mantidos.",
+    "delete": "Apagar conversa",
+    "deleteTitle": "Apagar a conversa “{{title}}”?",
+    "deleteClosed": "A conversa sai da lista. As sessões salvas e os arquivos do projeto continuam guardados.",
+    "deleteOpen": "O painel fecha, o agente em execução para e a conversa sai da lista. As sessões salvas e os arquivos do projeto continuam guardados.",
     "changed": "A thread mudou. Tente novamente.",
     "stopUnconfirmed": "Não foi possível confirmar se o agente parou. Tente excluir a conversa novamente.",
     "closeError": "Não foi possível fechar a thread.",
@@ -37083,11 +37202,11 @@
     "doneError": "Não foi possível salvar o status da thread.",
     "closed": "Fechada",
     "open": "Aberta",
-    "done": "Concluídas",
-    "location": "Nova thread em…",
+    "done": "Conversas arquivadas",
+    "location": "Nova conversa em…",
     "search": "Buscar espaços de trabalho…",
     "noMatch": "Nenhum espaço de trabalho correspondente",
-    "home": "Início",
+    "home": "Conversas avulsas",
     "currentLabel": "Atual",
     "noResume": "Este agente do terminal não forneceu uma conversa que possa ser retomada.",
     "findOlder": "Pesquisar em todo o histórico de sessões?",
@@ -37100,13 +37219,19 @@
     "homeError": "Não foi possível abrir o Início.",
     "noAgent": "Para iniciar uma thread, escolha um agente padrão disponível nas Configurações.",
     "moved": "O host do espaço de trabalho mudou. Tente novamente.",
-    "display": "Exibição de threads",
+    "display": "Exibição das conversas",
     "projectBadge": "Emblema do projeto",
     "workspaceName": "Nome do espaço de trabalho",
     "projectName": "Nome do projeto",
     "agentIcon": "Ícone do agente",
     "timestamp": "Horário da última atividade",
-    "status": "Indicador de status"
+    "status": "Indicador de status",
+    "archivedTitle": "Conversas arquivadas",
+    "archivedDescription": "Arquivar só tira a conversa da lista. Reabrir devolve para o lugar de antes; nada é apagado.",
+    "archivedSearch": "Buscar nas arquivadas",
+    "archivedEmpty": "Nenhuma conversa arquivada",
+    "archivedNoMatch": "Nenhuma conversa encontrada",
+    "openWork": "Abrir trabalho"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "A distribuição WSL '{{distro}}' não está em execução.",

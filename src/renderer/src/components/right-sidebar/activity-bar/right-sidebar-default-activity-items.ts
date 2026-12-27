@@ -1,5 +1,6 @@
 import {
   Activity,
+  Terminal,
   Files,
   GitBranch,
   House,
@@ -38,6 +39,24 @@ export function getDefaultRightSidebarActivityItems({
   showsPeopleTab?: boolean
 }): ActivityBarItem[] {
   return [
+    {
+      id: 'conversation',
+      icon: MessagesSquare,
+      title: t('auto.components.right.sidebar.index.conversation', 'Conversation'),
+      shortcut: ''
+    },
+    {
+      id: 'conversation-activity',
+      icon: Activity,
+      title: t('auto.components.right.sidebar.index.conversationActivity', 'Activity'),
+      shortcut: ''
+    },
+    {
+      id: 'conversation-terminal',
+      icon: Terminal,
+      title: t('auto.components.right.sidebar.index.conversationTerminal', 'Terminal'),
+      shortcut: ''
+    },
     {
       id: 'explorer',
       icon: Files,

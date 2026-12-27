@@ -31,6 +31,7 @@ import { useNativeChatComposerSubmit } from './submit/use-native-chat-composer-s
 import { useNativeChatComposerCommandPicker } from './pickers/use-native-chat-composer-command-picker'
 import { useUploadNotices as useUp } from '../attachments/uploads/native-chat-upload-refusal-copy'
 import type * as C from './native-chat-composer-types'
+import { ConversationInfoBridge } from '@/components/right-sidebar/conversation/ConversationInfoBridge'
 import type { NativeChatComposerHandle as ComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 
 /** Send through the chat’s structured transport or verified PTY route, with agent-aware autocomplete and image handling. */
@@ -380,6 +381,12 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
         data-native-chat-composer-scope={draftScopeKey}
         data-composer-has-notices={hasNotices ? '' : undefined}
       >
+        <ConversationInfoBridge
+          transport={structuredTransport}
+          agent={agent}
+          working={isWorking}
+          contextUsage={contextUsage}
+        />
         <NativeChatComposerRoomProvider mentions={mentions} uploadCtx={up.uploadCtx}>
           <NativeChatComposerField
             {...{ draftScopeKey, textareaRef, sideChat, draft, disabled, hasPty, canSend }}

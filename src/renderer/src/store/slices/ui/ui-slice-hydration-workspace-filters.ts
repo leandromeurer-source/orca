@@ -44,7 +44,8 @@ export function hydrateWorkspaceFilters(
     manualRepoOrder,
     // Why: apply the desktop-owned overlay immediately since UI state can arrive after a catalog or from another client.
     repos: orderedRepos,
-    hideDefaultBranchWorkspace: ui.hideDefaultBranchWorkspace ?? false,
+    // Onça: the project's main checkout stays out of the sidebar so it can't be edited by accident.
+    hideDefaultBranchWorkspace: true,
     hideAutomationGeneratedWorkspaces: ui.hideAutomationGeneratedWorkspaces === true,
     hideCliCreatedWorkspaces: ui.hideCliCreatedWorkspaces === true,
     hideDetachedHeadWorkspaces: ui.hideDetachedHeadWorkspaces === true,

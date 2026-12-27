@@ -216,7 +216,9 @@ export function renderWorktreeSectionHeaderRow(
               className={cn(
                 'flex min-w-0 flex-1 items-center gap-1.5 self-stretch',
                 // Reserve the actions' width only while they overlay the host label.
+                isRepoHeader && 'can-hover:pr-36',
                 hostContext &&
+                  !isRepoHeader &&
                   'can-hover:group-hover:pr-18 can-hover:group-has-[:focus-visible]:pr-18 can-hover:group-has-[button[aria-expanded=true]]:pr-18',
                 drag.isDraggable && 'cursor-grab active:cursor-grabbing'
               )}
@@ -260,6 +262,7 @@ export function renderWorktreeSectionHeaderRow(
                 projectGroupHostId={projectGroupHostId}
                 folderBackedProjectGroup={folderBackedProjectGroup}
                 folderPathStatus={projectGroupPathStatus}
+                alwaysVisible={isRepoHeader}
               >
                 {collapseAffordance}
               </SectionHeaderActions>

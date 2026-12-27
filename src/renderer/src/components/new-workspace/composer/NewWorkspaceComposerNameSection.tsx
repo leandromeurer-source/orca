@@ -112,7 +112,7 @@ export function NewWorkspaceComposerNameSection({
         >
           {selectedRepoIsGit
             ? t('auto.components.NewWorkspaceComposerCard.ac3748dcda', 'Create From')
-            : t('auto.components.NewWorkspaceComposerCard.0ee17638fe', 'Workspace name')}{' '}
+            : t('auto.components.NewWorkspaceComposerCard.0ee17638fe', 'Work name')}{' '}
           <span className="text-muted-foreground/70">
             {t('auto.components.NewWorkspaceComposerCard.0c5d6a479c', '[Optional]')}
           </span>

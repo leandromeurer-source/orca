@@ -230,7 +230,7 @@ export function NewWorkspaceComposerAdvancedSection({
                     onChange={(event) => onNameValueChange(event.target.value)}
                     placeholder={t(
                       'auto.components.NewWorkspaceComposerCard.0ee17638fe',
-                      'Workspace name'
+                      'Work name'
                     )}
                     className={PROPERTY_INPUT_CLASS}
                   />

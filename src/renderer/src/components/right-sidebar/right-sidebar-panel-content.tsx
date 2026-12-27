@@ -9,6 +9,21 @@ import { FileExplorer, rightSidebarPanelLoaders } from './right-sidebar-panel-lo
 import { RightSidebarPanelLoadingState } from './RightSidebarPanelLoadingState'
 
 const LinkedFolderList = lazy(() => import('./file-explorer/panel/LinkedFolderList'))
+const ConversationSidebarPanel = lazy(() =>
+  import('./conversation/ConversationSidebarPanel').then((module) => ({
+    default: module.ConversationSidebarPanel
+  }))
+)
+const ConversationActivityPanel = lazy(() =>
+  import('./conversation/ConversationActivityPanel').then((module) => ({
+    default: module.ConversationActivityPanel
+  }))
+)
+const ConversationTerminalPanel = lazy(() =>
+  import('./conversation/ConversationTerminalPanel').then((module) => ({
+    default: module.ConversationTerminalPanel
+  }))
+)
 const FolderWorkspaceSourceControl = lazy(rightSidebarPanelLoaders.folderSourceControl)
 const SourceControl = lazy(rightSidebarPanelLoaders.sourceControl)
 const ChecksPanel = lazy(rightSidebarPanelLoaders.checks)
@@ -99,6 +114,13 @@ export function RightSidebarPanelContent({
       // Bot panel rows open their hover cards outside this rect's left edge, covering nothing in it.
       data-right-sidebar-panel=""
     >
+      {effectiveTab === 'conversation' && <ConversationSidebarPanel.WithFallback {...loading} />}
+      {effectiveTab === 'conversation-activity' && (
+        <ConversationActivityPanel.WithFallback {...loading} />
+      )}
+      {effectiveTab === 'conversation-terminal' && (
+        <ConversationTerminalPanel.WithFallback {...loading} />
+      )}
       {effectiveTab === 'explorer' && <ExplorerPanel {...loading} />}
       {effectiveTab === 'source-control' &&
         (isFolderWorkspace ? (

@@ -8,6 +8,12 @@ export function getRightSidebarTabLabel(
   t: ReturnType<typeof useTranslate>
 ): string {
   switch (tab) {
+    case 'conversation':
+      return t('auto.components.right.sidebar.index.conversation', 'Conversation')
+    case 'conversation-activity':
+      return t('auto.components.right.sidebar.index.conversationActivity', 'Activity')
+    case 'conversation-terminal':
+      return t('auto.components.right.sidebar.index.conversationTerminal', 'Terminal')
     case 'explorer':
       return t('auto.components.right.sidebar.index.explorer', 'Explorer')
     case 'source-control':

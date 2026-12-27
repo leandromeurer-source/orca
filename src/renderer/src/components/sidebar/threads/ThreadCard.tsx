@@ -88,10 +88,10 @@ export const ThreadCard = memo(function ThreadCard({
   )
   const project = thread.repo?.displayName
   const workspace = home
-    ? t('threads.home', 'Home')
+    ? t('threads.home', 'Standalone conversations')
     : thread.worktree.displayName?.trim() || thread.worktree.branch?.trim()
   const taskTitle =
-    thread.paneTitle.trim() || workspace || project || t('threads.untitled', 'New thread')
+    thread.paneTitle.trim() || workspace || project || t('threads.untitled', 'New conversation')
   const location = [project, workspace !== project && workspace].filter(Boolean).join(' · ')
   const badgeRepo = display.projectBadge && thread.repo
   const showProject = display.projectName || (display.workspaceName && !workspace)
@@ -224,30 +224,18 @@ export const ThreadCard = memo(function ThreadCard({
   )
 })
 
-export function DoneHeader({
-  expanded,
-  count,
-  onToggle
-}: {
-  expanded: boolean
-  count: number
-  onToggle: () => void
-}) {
+export function DoneHeader({ count, onOpen }: { count: number; onOpen: () => void }) {
   const t = useTranslate()
   return (
     <button
       type="button"
       data-thread-target=""
-      disabled={count === 0}
-      aria-expanded={expanded}
-      onClick={onToggle}
-      className="enabled:hover:bg-worktree-sidebar-accent flex h-7 w-full items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground enabled:hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
+      onClick={onOpen}
+      className="hover:bg-worktree-sidebar-accent flex h-7 w-full items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
     >
-      {t('threads.done', 'Done')}
+      {t('threads.done', 'Archived conversations')}
       <span className="text-2xs font-normal tabular-nums">{count}</span>
-      {count > 0 && (
-        <ChevronRight className={cn('ml-auto size-3.5 shrink-0', expanded && 'rotate-90')} />
-      )}
+      <ChevronRight className="ml-auto size-3.5 shrink-0" />
     </button>
   )
 }

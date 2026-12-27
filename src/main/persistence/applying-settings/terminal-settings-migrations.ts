@@ -144,7 +144,7 @@ export function stripRetiredGlobalSettings(
     experimentalAccountSwitching: retiredAccountSwitchingExperiment,
     botsOnboardingCardHidden: _retiredBotsOnboardingCardHidden,
     experimentalTerminalAttention: _retiredTerminalAttentionExperiment,
-    experimentalThreadsView,
+    experimentalThreadsView: _experimentalThreadsView,
     experimentalRustTerminalHost: _retiredRustTerminalHostExperiment,
     ...rest
   } = (settings ?? {}) as Partial<GlobalSettings> & RetiredGlobalSettings
@@ -167,12 +167,8 @@ export function stripRetiredGlobalSettings(
   void _retiredBotsOnboardingCardHidden
   void _retiredTerminalAttentionExperiment
   void _retiredRustTerminalHostExperiment
-  // The old section was visible only when the experiment was on and the section wasn't hidden.
-  if (experimentalThreadsView === true) {
-    rest.showThreadsSection ??= true
-  } else if (experimentalThreadsView === false && rest.showThreadsSection === true) {
-    rest.showThreadsSection = false
-  }
+  // Onça: conversations are a first-class section and stay on; the old experiment flag no longer hides them.
+  rest.showThreadsSection ??= true
   // Keep auto-switching off for profiles where the retired experiment had been turned back off,
   // and migrate legacy { acceptedAt } / null records to booleans.
   if (

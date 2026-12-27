@@ -47,7 +47,7 @@ export function useSidebarSectionControls(
     },
     threads: {
       icon: MessagesSquare,
-      label: t('threads.title', 'Threads'),
+      label: t('threads.title', 'Standalone conversations'),
       badge: t('terminal.attentionDeprecated.badge', 'Experimental'),
       description: undefined,
       checked: threads,
