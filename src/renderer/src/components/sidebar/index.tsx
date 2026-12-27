@@ -28,17 +28,15 @@ import { useWorkspaceBoardPanel } from './workspace-board/surface/useWorkspaceBo
 import { useWorkspaceRevealBodyRedirect } from './worktree-list/navigation/use-workspace-reveal-body-redirect'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { AgentDashboardSidebarHost, MainSidebarBotsSection } from './sidebar-lazy-sections'
-import { LoadingMarker, SidebarLoadingBoundary } from './SidebarLoadingStatus'
+import { AgentDashboardSidebarHost } from './sidebar-lazy-sections'
 import { SidebarActivityBody, ThreadsSection } from './sidebar-activity-body'
 import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchainScanBanner'
 import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
 import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/StalledTerminalDaemonBanner'
 import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
-import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
+import { SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
-import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { sidebarSectionVisibility } from './sidebar-section-visibility'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
@@ -144,15 +142,11 @@ function Sidebar({
   const botsEnabled = useAppStoreFields(['settings', 'orcaProfileAuthStatus'], selectBotsEnabled)
   const sectionsVisible = sidebarSectionVisibility(settings, botsEnabled)
   const mainList = !setScoped && sidebarBody !== 'agents'
-  const botsShown = mainList && sectionsVisible.bots
+  const botsEntryShown = mainList && sectionsVisible.bots
   const threadsEnabled = !setScoped && sectionsVisible.threads
   const threadsShown = mainList && sectionsVisible.threads
   const projectsHidden = mainList && !sectionsVisible.projects
-  const projectsCollapsed = useAppStoreKey(
-    'collapsedGroups',
-    (groups) => projectsHidden || (botsShown && groups.has(PROJECTS_SECTION_GROUP_KEY))
-  )
-  const botsOnly = projectsHidden && !threadsShown
+  const projectsCollapsed = projectsHidden
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node
@@ -162,27 +156,6 @@ function Sidebar({
     [containerRef, dropOwnerRef, setScoped, sidebarOpen]
   )
 
-  const botsSection =
-    botsShown && (sidebarOpen || MainSidebarBotsSection.isLoaded()) ? (
-      <SidebarBotsSplit
-        key="bots"
-        projectsCollapsed={projectsCollapsed}
-        projectsHidden={projectsHidden}
-        standalone={botsOnly}
-        projectsFirst={sidebarProjectsFirst}
-      >
-        <SidebarLoadingBoundary section="bots">
-          <MainSidebarBotsSection.WithFallback
-            recoveryEnabled={sidebarOpen}
-            sidebarOpen={sidebarOpen}
-            fallback={<LoadingMarker active={sidebarOpen} />}
-            onOpenBot={closeWorkspaceBoard}
-            reorderable={!botsOnly}
-            standalone={botsOnly}
-          />
-        </SidebarLoadingBoundary>
-      </SidebarBotsSplit>
-    ) : null
   const bellBySearch = !setScoped && !sectionsVisible.projects && !activityInbox
   const header = (
     <SidebarHeader
@@ -193,8 +166,8 @@ function Sidebar({
       onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
       activityOptionsTarget={setAgentOptionsTarget}
       activityCountTarget={setActivityCountTarget}
-      collapsible={botsShown}
-      reorderable={botsShown || threadsShown}
+      collapsible={false}
+      reorderable={threadsShown}
       projectsCollapseTarget={setCollapseTarget}
       projectScoped={projectScoped}
     />
@@ -234,10 +207,7 @@ function Sidebar({
               <WorktreeCardsIntroNotice />
             </>
           )}
-          <SidebarProjectsListSlot
-            botsShown={botsShown || threadsShown}
-            collapsed={projectsCollapsed}
-          >
+          <SidebarProjectsListSlot botsShown={threadsShown} collapsed={projectsCollapsed}>
             <WorktreeListGate
               visible={sidebarOpen && !projectsCollapsed}
               scrollOffsetRef={worktreeScrollOffsetRef}
@@ -262,19 +232,20 @@ function Sidebar({
     </React.Fragment>
   )
   const sections = {
-    bots: botsSection,
+    bots: null,
     projects: projectsSection,
     threads: threadsEnabled && (
       <ThreadsSection
         key="threads"
         visible={threadsShown && sidebarOpen}
         onOpen={closeWorkspaceBoard}
-        standalone={projectsHidden && !botsShown}
+        standalone={projectsHidden}
         projectsCollapsed={projectsCollapsed}
         projectsFirst={
           sectionOrder.indexOf(projectsCollapsed ? 'bots' : 'projects') <
           sectionOrder.indexOf('threads')
         }
+        showBots={botsEntryShown}
       />
     )
   }

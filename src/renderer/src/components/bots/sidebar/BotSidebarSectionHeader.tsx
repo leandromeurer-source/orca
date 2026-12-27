@@ -14,6 +14,7 @@ import type { useBotCollapseAll } from './use-bot-collapse-all'
 
 export function BotSidebarSectionHeader({
   windowScoped,
+  embedded = false,
   flushTop = windowScoped,
   standalone,
   reorderable,
@@ -38,6 +39,7 @@ export function BotSidebarSectionHeader({
   onNewGroup
 }: {
   windowScoped: boolean
+  embedded?: boolean
   flushTop?: boolean
   standalone?: boolean
   reorderable: boolean
@@ -69,11 +71,12 @@ export function BotSidebarSectionHeader({
 
   return (
     <SidebarSectionHeader
-      customizeSection={windowScoped ? undefined : 'bots'}
+      customizeSection={windowScoped || embedded ? undefined : 'bots'}
       title={t('bots.section.title', 'Bots')}
       sectionId="bots"
-      reorderable={!windowScoped && reorderable}
-      flushTop={flushTop}
+      reorderable={!windowScoped && !embedded && reorderable}
+      flushTop={embedded || flushTop}
+      hideTitle={embedded}
       fold={
         standalone
           ? undefined

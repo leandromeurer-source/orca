@@ -224,6 +224,9 @@ export const ThreadCard = memo(function ThreadCard({
   )
 })
 
+const SCREEN_ENTRY_CLASS_NAME =
+  'hover:bg-worktree-sidebar-accent flex h-7 w-full items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring'
+
 export function DoneHeader({ count, onOpen }: { count: number; onOpen: () => void }) {
   const t = useTranslate()
   return (
@@ -231,9 +234,25 @@ export function DoneHeader({ count, onOpen }: { count: number; onOpen: () => voi
       type="button"
       data-thread-target=""
       onClick={onOpen}
-      className="hover:bg-worktree-sidebar-accent flex h-7 w-full items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring"
+      className={SCREEN_ENTRY_CLASS_NAME}
     >
       {t('threads.done', 'Archived conversations')}
+      <span className="text-2xs font-normal tabular-nums">{count}</span>
+      <ChevronRight className="ml-auto size-3.5 shrink-0" />
+    </button>
+  )
+}
+
+export function BotsHeader({ count, onOpen }: { count: number; onOpen: () => void }) {
+  const t = useTranslate()
+  return (
+    <button
+      type="button"
+      data-bots-screen-trigger=""
+      onClick={onOpen}
+      className={SCREEN_ENTRY_CLASS_NAME}
+    >
+      {t('bots.section.title', 'Bots')}
       <span className="text-2xs font-normal tabular-nums">{count}</span>
       <ChevronRight className="ml-auto size-3.5 shrink-0" />
     </button>

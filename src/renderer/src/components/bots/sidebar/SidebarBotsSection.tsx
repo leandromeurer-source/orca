@@ -10,6 +10,8 @@ export type SidebarBotsSectionProps = {
   windowScoped?: boolean
   /** True when this window also renders a Projects section below or above Bots. */
   mixedSidebar?: boolean
+  /** True inside the standalone Bots screen: no section title, reorder or context menu. */
+  embedded?: boolean
   /** Overrides whether the Bots section header sits flush against the window toolbar. */
   flushTop?: boolean
   /** True inside a popped-out bot chat tab window: omits the Bots section header and ignores inherited filters. */

@@ -70,6 +70,7 @@ export function SidebarBotsSectionContent({
   standalone = false,
   windowScoped = false,
   mixedSidebar = false,
+  embedded = false,
   flushTop,
   tabScoped = false,
   scopedClaims
@@ -129,6 +130,7 @@ export function SidebarBotsSectionContent({
     activeGroupId
   })
   const fillsWindow = windowScoped && !mixedSidebar
+  const fillsScreen = fillsWindow || embedded
   const onShortcutWorkersChange = useBotWindowShortcutTargetsSync(fillsWindow, entries, collapsed)
   // The + menu unmounts with the folded header's controls; a fold it didn't see must not reopen it on unfold.
   if (collapsed && newMenuOpen) {
@@ -211,9 +213,9 @@ export function SidebarBotsSectionContent({
         className={cn(
           'flex min-h-0 flex-col',
           // Keep the section's live region between the header and the scrolling rows.
-          !fillsWindow &&
+          !fillsScreen &&
             '[[role=status]+&]:contents [&>[data-sidebar-section-header]]:order-first',
-          fillsWindow && 'flex-1',
+          fillsScreen && 'flex-1',
           tabScoped && 'pt-1',
           searchOpen && 'grow'
         )}
@@ -222,6 +224,7 @@ export function SidebarBotsSectionContent({
         {!tabScoped ? (
           <BotSidebarSectionHeader
             windowScoped={windowScoped}
+            embedded={embedded}
             flushTop={flushTop ?? windowScoped}
             standalone={standalone}
             reorderable={reorderable}
@@ -252,7 +255,7 @@ export function SidebarBotsSectionContent({
         <BotSidebarSearchHost
           search={search}
           isDragArmed={drag.isDragArmed}
-          fillHeight={fillsWindow}
+          fillHeight={fillsScreen}
           panel={{
             entries: arranged,
             allEntries: savedEntries,
@@ -268,7 +271,7 @@ export function SidebarBotsSectionContent({
               data-bot-window-chat-list={windowScoped ? '' : undefined}
               className={cn(
                 'bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]',
-                fillsWindow && 'flex-1',
+                fillsScreen && 'flex-1',
                 (list.shown || hasRequests || unresolvedClaims.length > 0) && 'pb-1 px-1',
                 collapsed && 'hidden'
               )}

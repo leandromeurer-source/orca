@@ -35,6 +35,8 @@ type SidebarSectionHeaderProps = {
   reorderable?: boolean
   /** Omit top margin when sitting directly under a popped-out window toolbar. */
   flushTop?: boolean
+  /** Omit the title when a surrounding screen already names the section. */
+  hideTitle?: boolean
 }
 
 /** A top-level sidebar section's header row: its title on the left, its controls on the right. */
@@ -48,7 +50,8 @@ export function SidebarSectionHeader({
   titleAccessory,
   tourTarget,
   reorderable = false,
-  flushTop = false
+  flushTop = false,
+  hideTitle = false
 }: SidebarSectionHeaderProps): React.JSX.Element {
   const { setNodeRef, setActivatorNodeRef, listeners, isDragging } = useDraggable({
     id: sectionId,
@@ -116,17 +119,19 @@ export function SidebarSectionHeader({
             </TooltipContent>
           </Tooltip>
         ) : null}
-        <span
-          className={cn(
-            'min-w-0 truncate select-none pl-2 text-xs font-semibold text-muted-foreground/80',
-            !projectHeader && 'pr-0.5',
-            fold && 'pointer-events-none'
-          )}
-          data-sidebar-section-title={sectionId}
-          title={projectHeader && !fold ? title : undefined}
-        >
-          {title}
-        </span>
+        {hideTitle ? null : (
+          <span
+            className={cn(
+              'min-w-0 truncate select-none pl-2 text-xs font-semibold text-muted-foreground/80',
+              !projectHeader && 'pr-0.5',
+              fold && 'pointer-events-none'
+            )}
+            data-sidebar-section-title={sectionId}
+            title={projectHeader && !fold ? title : undefined}
+          >
+            {title}
+          </span>
+        )}
         {showChevron ? (
           <SidebarSectionFoldChevron collapsed={fold.collapsed} compact={projectHeader} />
         ) : null}

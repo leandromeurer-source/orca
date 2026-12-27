@@ -31,6 +31,7 @@ import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-co
 import { useDeleteThread } from './use-delete-thread'
 import { ThreadList } from './ThreadList'
 import { ArchivedThreadsDialog } from './ArchivedThreadsDialog'
+import { BotsDialog } from '@/components/bots/BotsDialog'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import {
   useAppStoreEntry,
@@ -66,13 +67,15 @@ export default function SidebarThreads({
   visible,
   standalone,
   projectsCollapsed,
-  projectsFirst
+  projectsFirst,
+  showBots
 }: {
   onOpen: () => void
   visible: boolean
   standalone: boolean
   projectsCollapsed: boolean
   projectsFirst: boolean
+  showBots?: boolean
 }) {
   const t = useTranslate()
   const savedHeight = useAppStoreKey('sidebarThreadsHeight')
@@ -195,6 +198,7 @@ export default function SidebarThreads({
   })
   const [busy, setBusy] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(false)
+  const [botsOpen, setBotsOpen] = useState(false)
   const pending = useRef<AbortController | null>(null)
   const cancelLaunch = useCallback(() => {
     pending.current?.abort()
@@ -349,6 +353,9 @@ export default function SidebarThreads({
           doneThreads={doneThreads}
           selectedKey={selectedKey}
           onOpenArchive={() => setArchiveOpen(true)}
+          showBots={showBots}
+          botsCount={bots.length}
+          onOpenBots={() => setBotsOpen(true)}
           emptyHint={
             threads.length > 0
               ? t('threads.workspaceHint', 'Conversations started in a work stay inside that work.')
@@ -382,6 +389,7 @@ export default function SidebarThreads({
           }}
         />
       )}
+      <BotsDialog open={botsOpen} onOpenChange={setBotsOpen} onOpenBot={onOpen} />
       <ArchivedThreadsDialog
         open={archiveOpen}
         onOpenChange={setArchiveOpen}

@@ -233,6 +233,7 @@ export function SidebarBotsSectionGate({
   const empty = (
     <SidebarBotsEmptySection
       standalone={props.standalone}
+      embedded={props.embedded}
       reorderable={props.reorderable ?? false}
       newMenuOpen={newMenuOpen}
       onNewMenuOpenChange={setNewMenuOpen}

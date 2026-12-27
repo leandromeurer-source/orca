@@ -14,6 +14,7 @@ const noop = (): void => {}
  */
 export function SidebarBotsEmptySection({
   standalone,
+  embedded = false,
   reorderable,
   newMenuOpen,
   onNewMenuOpenChange,
@@ -24,6 +25,7 @@ export function SidebarBotsEmptySection({
   onIntent
 }: {
   standalone?: boolean
+  embedded?: boolean
   reorderable: boolean
   newMenuOpen: boolean
   onNewMenuOpenChange: (open: boolean) => void
@@ -49,16 +51,19 @@ export function SidebarBotsEmptySection({
     <div
       className={cn(
         'flex min-h-0 flex-col',
+        embedded && 'flex-1',
         '[[role=status]+&]:contents [&>[data-sidebar-section-header]]:order-first'
       )}
       onPointerEnter={onIntent}
       onFocus={onIntent}
     >
       <SidebarSectionHeader
-        customizeSection="bots"
+        customizeSection={embedded ? undefined : 'bots'}
         title={t('bots.section.title', 'Bots')}
         sectionId="bots"
-        reorderable={reorderable}
+        reorderable={!embedded && reorderable}
+        flushTop={embedded}
+        hideTitle={embedded}
         fold={
           standalone
             ? undefined
@@ -86,12 +91,16 @@ export function SidebarBotsEmptySection({
           />
         }
       />
-      <div className={cn('flex min-h-0 flex-col')}>
-        <div className={cn('flex min-h-0 flex-col')} data-bot-sidebar-list-slot="">
+      <div className={cn('flex min-h-0 flex-col', embedded && 'flex-1')}>
+        <div
+          className={cn('flex min-h-0 flex-col', embedded && 'flex-1')}
+          data-bot-sidebar-list-slot=""
+        >
           <div
             data-bot-sidebar-list=""
             className={cn(
-              'bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]'
+              'bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]',
+              embedded && 'flex-1'
             )}
           >
             {knownNoBot ? <SidebarBotsEmptyState onNewBot={openNewBot} /> : null}

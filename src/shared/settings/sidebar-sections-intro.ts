@@ -1,6 +1,6 @@
 const sections = [
   ['showProjectsSection', true],
-  ['showBotsSection', false],
+  ['showBotsSection', true],
   ['showThreadsSection', true]
 ] as const
 

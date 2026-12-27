@@ -36270,6 +36270,9 @@
       "moreWorkspaceActions": "Mais ações do espaço de trabalho",
       "notSent": "Não foi possível enviar para {{bot}}. Tente novamente.",
       "unavailable": "{{bot}} não pode receber isso agora. Escolha outro bot."
+    },
+    "screen": {
+      "description": "Abra um bot para conversar ou crie um novo. Os bots ficam aqui, separados das conversas."
     }
   },
   "speechModelUpdate": {
