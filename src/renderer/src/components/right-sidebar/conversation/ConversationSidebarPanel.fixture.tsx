@@ -7,6 +7,7 @@ import {
 
 const filledInfo = {
   sessionId: 'fixture-session',
+  origin: 'native' as const,
   agent: 'claude',
   model: 'claude-sonnet-5-6',
   working: true,
@@ -56,6 +57,58 @@ export const unpriced = defineFixture({
   width: 300,
   setup: () => {
     publishConversationInfo({ ...filledInfo, costUsd: null, model: 'modelo-sem-preco' })
+  },
+  render: () => (
+    <div className="h-[540px] bg-worktree-sidebar">
+      <ConversationSidebarPanel />
+    </div>
+  )
+})
+
+export const terminal = defineFixture({
+  width: 300,
+  setup: () => {
+    publishConversationInfo({
+      sessionId: 'terminal:tab:leaf',
+      origin: 'terminal',
+      agent: 'claude',
+      model: 'claude-sonnet-5-6',
+      working: true,
+      contextUsage: {
+        usedTokens: 31000,
+        windowTokens: 200000,
+        percentage: 15.5,
+        estimated: false,
+        rows: []
+      },
+      tokens: null,
+      costUsd: 1.2345,
+      activitySteps: [],
+      compact: null
+    })
+  },
+  render: () => (
+    <div className="h-[540px] bg-worktree-sidebar">
+      <ConversationSidebarPanel />
+    </div>
+  )
+})
+
+export const terminalUnreported = defineFixture({
+  width: 300,
+  setup: () => {
+    publishConversationInfo({
+      sessionId: 'terminal:tab:leaf',
+      origin: 'terminal',
+      agent: 'codex',
+      model: null,
+      working: false,
+      contextUsage: null,
+      tokens: null,
+      costUsd: null,
+      activitySteps: [],
+      compact: null
+    })
   },
   render: () => (
     <div className="h-[540px] bg-worktree-sidebar">

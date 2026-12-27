@@ -192,6 +192,8 @@ export function buildAgentStatusLiveEntry(
     ...(promptInteractionKey ? { promptInteractionKey } : {}),
     ...(payload.restoredUnconfirmed ? { restoredUnconfirmed: true } : {}),
     ...(payload.paneSleep ? { paneSleep: payload.paneSleep } : {}),
+    ...(payload.contextUsage ? { contextUsage: payload.contextUsage } : {}),
+    ...(payload.costUsd !== undefined ? { costUsd: payload.costUsd } : {}),
     acceptedStatusSeq: (existing?.acceptedStatusSeq ?? 0) + 1,
     ...(payload.observation ? { observation: payload.observation } : {}),
     ...(programStatus ? { programStatus } : {}),

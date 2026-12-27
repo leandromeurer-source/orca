@@ -115,6 +115,9 @@ function StepIcon({
   if (step.category === 'ask') {
     return <CircleHelp className="size-3.5" />
   }
+  if (step.category === 'turn') {
+    return <Activity className="size-3.5" />
+  }
   return <Wrench className="size-3.5" />
 }
 
@@ -137,6 +140,8 @@ function stepTitle(step: ConversationActivityStep, t: ReturnType<typeof useTrans
         return t('rightSidebar.activity.running.edit', 'Editing a file')
       case 'search':
         return t('rightSidebar.activity.running.search', 'Searching the project')
+      case 'turn':
+        return t('rightSidebar.activity.running.turn', 'Working on a request')
       case 'other':
         return t('rightSidebar.activity.running.other', 'Using a tool')
     }
@@ -150,6 +155,8 @@ function stepTitle(step: ConversationActivityStep, t: ReturnType<typeof useTrans
       return t('rightSidebar.activity.done.edit', 'Changed a file')
     case 'search':
       return t('rightSidebar.activity.done.search', 'Searched the project')
+    case 'turn':
+      return t('rightSidebar.activity.done.turn', 'Worked on a request')
     case 'other':
       return t('rightSidebar.activity.done.other', 'Used a tool')
   }
@@ -331,11 +338,11 @@ export function ConversationActivityPanel(): React.JSX.Element {
                           {commandKindExplanation(classifyShellCommand(step.command), t)}
                         </p>
                       </>
-                    ) : (
+                    ) : step.subject ? (
                       <p className="mt-0.5 break-words text-2xs leading-relaxed text-muted-foreground">
                         {step.subject}
                       </p>
-                    )}
+                    ) : null}
                   </div>
                 </li>
               )

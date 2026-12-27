@@ -5540,7 +5540,7 @@
         "803b7fe72f": "Checking setup configuration...",
         "92e34f0311": "local settings",
         "326a578923": "orca.yaml + local",
-        "ac3748dcda": "Create From",
+        "ac3748dcda": "Work name",
         "f660aa1454": "Connecting",
         "runOn": "Run on",
         "addProjectBeforeWorkspace": "Add a project before creating a workspace.",
@@ -36668,7 +36668,12 @@
       "keepAwakeTitle": "Keep awake",
       "keepAwakeBlocked": "Turned off by your team policy.",
       "keepAwakeHelp": "Stops the computer from sleeping while it works.",
-      "footerNote": "These numbers belong to this conversation. Compacting does not erase the history."
+      "footerNote": "These numbers belong to this conversation. Compacting does not erase the history.",
+      "contextUnavailable": "The terminal did not report the context of this conversation.",
+      "terminalCompactHelp": "To compact this conversation, type /compact in the terminal.",
+      "costReportedLabel": "from terminal",
+      "costReported": "Reported by the terminal · cumulative for this session",
+      "costUnavailable": "The terminal did not report the cost of this conversation."
     },
     "activity": {
       "emptyTitle": "No conversation open",
@@ -36697,14 +36702,16 @@
         "read": "Reading a file",
         "edit": "Editing a file",
         "search": "Searching the project",
-        "other": "Using a tool"
+        "other": "Using a tool",
+        "turn": "Working on a request"
       },
       "done": {
         "command": "Ran a command",
         "read": "Read a file",
         "edit": "Changed a file",
         "search": "Searched the project",
-        "other": "Used a tool"
+        "other": "Used a tool",
+        "turn": "Worked on a request"
       },
       "legend": {
         "reading": "reading",
@@ -36761,7 +36768,8 @@
         "deleteFiles": "Deletes files",
         "other": "Runs a terminal command"
       },
-      "prompt": "you ›"
+      "prompt": "you ›",
+      "toolNow": "working in the project with {{tool}}"
     }
   },
   "projectSetup": {

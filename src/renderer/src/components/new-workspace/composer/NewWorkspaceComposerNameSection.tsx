@@ -95,6 +95,7 @@ export function NewWorkspaceComposerNameSection({
 }: NewWorkspaceComposerNameSectionProps): React.JSX.Element {
   const t = useTranslate()
   const inputId = useId()
+  const showBranchChoice = branchesEnabled && canReuseSelectedBranch
   const showBaseRefPicker =
     Boolean(onBaseBranchChange) &&
     shouldShowComposerBaseRefPicker({
@@ -111,7 +112,7 @@ export function NewWorkspaceComposerNameSection({
           className="min-w-0 truncate text-xs font-medium text-muted-foreground"
         >
           {selectedRepoIsGit
-            ? t('auto.components.NewWorkspaceComposerCard.ac3748dcda', 'Create From')
+            ? t('auto.components.NewWorkspaceComposerCard.ac3748dcda', 'Work name')
             : t('auto.components.NewWorkspaceComposerCard.0ee17638fe', 'Work name')}{' '}
           <span className="text-muted-foreground/70">
             {t('auto.components.NewWorkspaceComposerCard.0c5d6a479c', '[Optional]')}
@@ -170,10 +171,10 @@ export function NewWorkspaceComposerNameSection({
       <div
         className={cn(
           'grid overflow-hidden transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none',
-          canReuseSelectedBranch ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+          showBranchChoice ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
         )}
-        aria-hidden={!canReuseSelectedBranch}
-        inert={!canReuseSelectedBranch}
+        aria-hidden={!showBranchChoice}
+        inert={!showBranchChoice}
       >
         <div className="min-h-0">
           <div className="pt-3">

@@ -62,6 +62,10 @@ export function ConversationTerminalPanel(): React.JSX.Element {
     const running = commands.filter((step) => step.state === 'running')
     return running.at(-1) ?? null
   }, [commands])
+  const activeStep = useMemo(
+    () => (info?.activitySteps ?? []).findLast((step) => step.state === 'running') ?? null,
+    [info?.activitySteps]
+  )
 
   if (!info) {
     return (
@@ -122,9 +126,13 @@ export function ConversationTerminalPanel(): React.JSX.Element {
           <span className="text-muted-foreground">
             {now
               ? commandExplanation(now.command ?? '', t)
-              : info.working
-                ? t('rightSidebar.terminal.thinking', 'it is thinking about the next step')
-                : t('rightSidebar.terminal.allDone', 'nothing running right now')}
+              : activeStep
+                ? t('rightSidebar.terminal.toolNow', 'working in the project with {{tool}}', {
+                    tool: activeStep.tool
+                  })
+                : info.working
+                  ? t('rightSidebar.terminal.thinking', 'it is thinking about the next step')
+                  : t('rightSidebar.terminal.allDone', 'nothing running right now')}
           </span>
         </p>
       </div>

@@ -39,6 +39,7 @@ export const filled = defineFixture({
   setup: () => {
     publishConversationInfo({
       sessionId: 'fixture-terminal',
+      origin: 'native' as const,
       agent: 'claude',
       model: 'claude-sonnet-5-6',
       working: true,

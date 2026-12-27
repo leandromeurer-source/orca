@@ -1,8 +1,17 @@
 import type { AgentJournalRenderItem } from '../journal/agent-session-journal-types'
+import type { AgentStatusEntry } from '../../agent-status/contracts/agent-status-types'
+import { isCommandToolName } from '../../native-chat/tools/native-chat-tool-activity'
 import { describeToolInput } from '../../native-chat/tools/native-chat-tool-summary'
 import { isPlainRecord } from '../../validation/plain-record'
 
-export type ConversationActivityCategory = 'command' | 'read' | 'edit' | 'search' | 'ask' | 'other'
+export type ConversationActivityCategory =
+  | 'command'
+  | 'read'
+  | 'edit'
+  | 'search'
+  | 'ask'
+  | 'turn'
+  | 'other'
 
 export type ConversationActivityStep = {
   id: string
@@ -48,7 +57,7 @@ function toolCommand(input: unknown): string | undefined {
   return undefined
 }
 
-function toolCategory(name: string): ConversationActivityCategory {
+export function activityCategoryForTool(name: string): ConversationActivityCategory {
   const lower = name.toLowerCase()
   if (
     /(^|[_-])(bash|shell|exec|command|terminal|powershell|cmd)([_-]|$)|exec_command|run_command/.test(
@@ -89,7 +98,7 @@ export function conversationActivitySteps(
       const command = toolCommand(body.input)
       steps.push({
         id: item.itemId,
-        category: toolCategory(body.name),
+        category: activityCategoryForTool(body.name),
         tool: body.name,
         subject: describeToolInput(body.input) || body.name,
         ...(command ? { command } : {}),
@@ -172,4 +181,65 @@ export function classifyShellCommand(command: string): ShellCommandKind {
     return 'deleteFiles'
   }
   return 'other'
+}
+
+function shortPrompt(prompt: string): string {
+  const line = prompt.trim().split(/\r?\n/, 1)[0] ?? ''
+  return line.length > 160 ? `${line.slice(0, 160)}…` : line
+}
+
+/** Terminal agents only expose their current tool plus past turn states; show those as steps. */
+export function terminalActivitySteps(
+  entry: AgentStatusEntry | null | undefined
+): ConversationActivityStep[] {
+  if (!entry) {
+    return []
+  }
+  const steps: ConversationActivityStep[] = []
+  entry.stateHistory.forEach((history, index) => {
+    const subject = shortPrompt(history.prompt)
+    const ask = history.state === 'blocked' || history.state === 'waiting'
+    steps.push({
+      id: `${entry.paneKey}:state:${index}:${history.startedAt}`,
+      category: ask ? 'ask' : 'turn',
+      tool: ask ? 'permission' : 'turn',
+      subject,
+      state: 'done',
+      at: history.startedAt
+    })
+  })
+  const at = entry.stateStartedAt || entry.updatedAt
+  if (entry.state === 'working') {
+    if (entry.toolName) {
+      const command = isCommandToolName(entry.toolName) ? entry.toolInput : undefined
+      steps.push({
+        id: `${entry.paneKey}:now:${at}`,
+        category: activityCategoryForTool(entry.toolName),
+        tool: entry.toolName,
+        subject: entry.toolInput || entry.toolName,
+        ...(command ? { command } : {}),
+        state: 'running',
+        at
+      })
+    } else {
+      steps.push({
+        id: `${entry.paneKey}:now:${at}`,
+        category: 'turn',
+        tool: 'turn',
+        subject: shortPrompt(entry.prompt),
+        state: 'running',
+        at
+      })
+    }
+  } else if (entry.state === 'blocked' || entry.state === 'waiting') {
+    steps.push({
+      id: `${entry.paneKey}:now:${at}`,
+      category: 'ask',
+      tool: entry.toolName ?? 'permission',
+      subject: entry.toolInput || entry.toolName || shortPrompt(entry.prompt),
+      state: 'running',
+      at
+    })
+  }
+  return steps.length > MAX_ACTIVITY_STEPS ? steps.slice(steps.length - MAX_ACTIVITY_STEPS) : steps
 }

@@ -5,6 +5,7 @@ import type { ConversationActivityStep } from '#shared/agent-session/activity/co
 
 export type ConversationInfoSnapshot = {
   sessionId: string
+  origin: 'native' | 'terminal'
   agent: string
   model: string | null
   working: boolean
@@ -23,6 +24,7 @@ const listeners = new Set<() => void>()
 function sameSnapshot(a: ConversationInfoSnapshot, b: ConversationInfoSnapshot): boolean {
   return (
     a.sessionId === b.sessionId &&
+    a.origin === b.origin &&
     a.agent === b.agent &&
     a.model === b.model &&
     a.working === b.working &&

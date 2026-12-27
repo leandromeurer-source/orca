@@ -54,6 +54,7 @@ const steps: ConversationActivityStep[] = [
 
 const info = {
   sessionId: 'fixture-activity',
+  origin: 'native' as const,
   agent: 'claude',
   model: 'claude-sonnet-5-6',
   working: true,

@@ -7,6 +7,7 @@ import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chro
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import { FileExplorer, rightSidebarPanelLoaders } from './right-sidebar-panel-loaders'
 import { RightSidebarPanelLoadingState } from './RightSidebarPanelLoadingState'
+import { TerminalConversationInfoBridge } from './conversation/TerminalConversationInfoBridge'
 
 const LinkedFolderList = lazy(() => import('./file-explorer/panel/LinkedFolderList'))
 const ConversationSidebarPanel = lazy(() =>
@@ -114,6 +115,7 @@ export function RightSidebarPanelContent({
       // Bot panel rows open their hover cards outside this rect's left edge, covering nothing in it.
       data-right-sidebar-panel=""
     >
+      <TerminalConversationInfoBridge />
       {effectiveTab === 'conversation' && <ConversationSidebarPanel.WithFallback {...loading} />}
       {effectiveTab === 'conversation-activity' && (
         <ConversationActivityPanel.WithFallback {...loading} />

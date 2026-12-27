@@ -223,7 +223,8 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     sparsePresets: isProjectGroupTarget ? [] : sparsePresets,
     sparseSelectedPresetId: isProjectGroupTarget ? null : sparseSelectedPresetId,
     onSparseSelectPreset: isProjectGroupTarget ? () => {} : handleSparseSelectPreset,
-    branchesEnabled: !isProjectGroupTarget,
+    // Onça: branch controls stay out of the way; a new branch is named from the work.
+    branchesEnabled: false,
     setupControlsEnabled: !isProjectGroupTarget || groupSetup.support === 'supported',
     sparseControlsEnabled: !isProjectGroupTarget
   }

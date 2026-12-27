@@ -27,6 +27,7 @@ export function ConversationInfoBridge({
     const model = transport.sessionModel ?? null
     publishConversationInfo({
       sessionId: transport.sessionId,
+      origin: 'native',
       agent,
       model,
       working,

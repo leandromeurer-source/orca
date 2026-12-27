@@ -61,6 +61,14 @@ export function hasUnsettledOrchestrationDispatch(
     : false
 }
 
+/** Context window usage and cumulative cost reported by a terminal agent's status line (Claude). */
+export type AgentStatusContextUsage = {
+  /** 0-100, as reported or derived from usedTokens/windowTokens. */
+  usedPercent: number
+  usedTokens?: number
+  windowTokens?: number
+}
+
 export type AgentStatusEntry = {
   paneSleep?: { ptyId: string; incarnationId?: string }
   /** Renderer-local status-feed confirmation for children; absent on hook rows. */
@@ -161,6 +169,10 @@ export type AgentStatusEntry = {
   /** Hydrated nonterminal rows are immediately stale; accepted live events clear this flag.
    * Hosts also use it for pre-process evidence: preserve identity without claiming current status. */
   restoredUnconfirmed?: boolean
+  /** Live context usage reported by a terminal agent's status line, when available. */
+  contextUsage?: AgentStatusContextUsage
+  /** Cumulative session cost in USD reported by a terminal agent's status line, when available. */
+  costUsd?: number
 } & AgentStatusRowFacets
 
 // ─── Agent status payload shape (what hook receivers send via IPC) ──────────
@@ -205,6 +217,10 @@ export type AgentStatusPayload = {
   /** Whether the agent's input box holds unsent text, as the agent itself reports it (Pi); absent when
    *  unreported. Host-local: mail delivery reads it; it is not published to paired clients. */
   composerDraft?: boolean
+  /** Live context usage from a terminal agent status line (Claude), when available. */
+  contextUsage?: AgentStatusContextUsage
+  /** Cumulative session cost in USD from a terminal agent status line (Claude), when available. */
+  costUsd?: number
 }
 
 /** Parsing always supplies prompt (empty if omitted); optional tool/assistant fields distinguish no update from explicit clearing. */
@@ -239,7 +255,9 @@ export function pickParsedAgentStatusPayload(
     ...(row.mainAgent !== undefined ? { mainAgent: row.mainAgent } : {}),
     ...(row.claudeTaskWakeupPending !== undefined
       ? { claudeTaskWakeupPending: row.claudeTaskWakeupPending }
-      : {})
+      : {}),
+    ...(row.contextUsage !== undefined ? { contextUsage: row.contextUsage } : {}),
+    ...(row.costUsd !== undefined ? { costUsd: row.costUsd } : {})
   }
 }
 
@@ -331,6 +349,45 @@ export function normalizeMainAgentStatusField(value: unknown): AgentMainAgentSta
   }
 }
 
+function normalizeContextUsageField(value: unknown): AgentStatusContextUsage | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined
+  }
+  const raw = value as Record<string, unknown>
+  const usedPercent = finitePercentage(raw.usedPercent)
+  if (usedPercent === undefined) {
+    return undefined
+  }
+  const usedTokens = nonNegativeFiniteNumber(raw.usedTokens)
+  const windowTokens = nonNegativeFiniteNumber(raw.windowTokens)
+  return {
+    usedPercent,
+    ...(usedTokens !== undefined ? { usedTokens } : {}),
+    ...(windowTokens !== undefined ? { windowTokens } : {})
+  }
+}
+
+function finitePercentage(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) {
+    return undefined
+  }
+  return Math.round(value * 10) / 10
+}
+
+function nonNegativeFiniteNumber(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    return undefined
+  }
+  return Math.round(value)
+}
+
+function normalizeCostUsdField(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 10_000_000) {
+    return undefined
+  }
+  return Math.round(value * 1_000_000) / 1_000_000
+}
+
 /** Apply identical validation to JSON/object entrypoints; return null for malformed payloads or invalid states. */
 function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload | null {
   if (typeof parsed !== 'object' || parsed === null) {
@@ -345,6 +402,8 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
   if (!VALID_STATES.has(state)) {
     return null
   }
+  const contextUsage = normalizeContextUsageField(obj.contextUsage)
+  const costUsd = normalizeCostUsdField(obj.costUsd)
   return {
     state: state as AgentStatusState,
     workingMode: state === 'working' && obj.workingMode === 'monitoring' ? 'monitoring' : undefined,
@@ -384,7 +443,9 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
       obj.claudeTaskWakeupPending === 'finishing-turn')
       ? { claudeTaskWakeupPending: obj.claudeTaskWakeupPending }
       : {}),
-    ...(typeof obj.composerDraft === 'boolean' ? { composerDraft: obj.composerDraft } : {})
+    ...(typeof obj.composerDraft === 'boolean' ? { composerDraft: obj.composerDraft } : {}),
+    ...(contextUsage ? { contextUsage } : {}),
+    ...(costUsd !== undefined ? { costUsd } : {})
   }
 }
 

@@ -118,11 +118,17 @@ function ContextSection({
 }): React.JSX.Element {
   const [compacting, setCompacting] = useState(false)
   const [compactError, setCompactError] = useState<string | null>(null)
+  const isTerminal = info.origin === 'terminal'
   const context = info.contextUsage
   const percentage = context ? Math.max(0, Math.min(100, Math.round(context.percentage))) : 0
   const caption = useMemo(() => {
     if (!context) {
-      return null
+      return isTerminal
+        ? t(
+            'rightSidebar.conversation.contextUnavailable',
+            'The terminal did not report the context of this conversation.'
+          )
+        : null
     }
     if (context.usedTokens === null || context.windowTokens === null) {
       return t(
@@ -135,7 +141,7 @@ function ContextSection({
       used: compactNumber(context.usedTokens, locale),
       window: compactNumber(context.windowTokens, locale)
     })
-  }, [context, locale, percentage, t])
+  }, [context, isTerminal, locale, percentage, t])
 
   const handleCompact = useCallback(async () => {
     if (!info.compact || compacting) {
@@ -175,25 +181,37 @@ function ContextSection({
           t('rightSidebar.conversation.contextPending', 'Context appears after the first reply.')}
         {context?.estimated ? ` · ${t('rightSidebar.conversation.estimated', 'estimate')}` : ''}
       </p>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="mt-2.5 w-full"
-        disabled={!info.compact || compacting}
-        onClick={() => void handleCompact()}
-      >
-        <Minimize2 className="size-3.5" />
-        {compacting
-          ? t('rightSidebar.conversation.compacting', 'Compacting…')
-          : t('rightSidebar.conversation.compact', 'Compact conversation')}
-      </Button>
-      <p className="mt-1.5 text-2xs leading-relaxed text-muted-foreground">
-        {t(
-          'rightSidebar.conversation.compactHelp',
-          'Summarizes the conversation and frees space. The history stays here.'
-        )}
-      </p>
+      {!isTerminal && (
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-2.5 w-full"
+            disabled={!info.compact || compacting}
+            onClick={() => void handleCompact()}
+          >
+            <Minimize2 className="size-3.5" />
+            {compacting
+              ? t('rightSidebar.conversation.compacting', 'Compacting…')
+              : t('rightSidebar.conversation.compact', 'Compact conversation')}
+          </Button>
+          <p className="mt-1.5 text-2xs leading-relaxed text-muted-foreground">
+            {t(
+              'rightSidebar.conversation.compactHelp',
+              'Summarizes the conversation and frees space. The history stays here.'
+            )}
+          </p>
+        </>
+      )}
+      {isTerminal && (
+        <p className="mt-1.5 text-2xs leading-relaxed text-muted-foreground">
+          {t(
+            'rightSidebar.conversation.terminalCompactHelp',
+            'To compact this conversation, type /compact in the terminal.'
+          )}
+        </p>
+      )}
       {compactError && (
         <p role="alert" className="mt-2 text-2xs leading-relaxed text-destructive">
           {compactError}
@@ -212,6 +230,7 @@ function CostSection({
   t: Translate
   locale: string
 }): React.JSX.Element {
+  const isTerminal = info.origin === 'terminal'
   const tokensUsed = tokenTotalsSum(info.tokens)
   return (
     <section className="rounded-lg border border-border bg-card p-3">
@@ -220,7 +239,9 @@ function CostSection({
           {t('rightSidebar.conversation.costTitle', 'Cost of this conversation')}
         </h3>
         <span className="text-2xs text-muted-foreground">
-          {t('rightSidebar.conversation.estimateLabel', 'estimate')}
+          {isTerminal
+            ? t('rightSidebar.conversation.costReportedLabel', 'from terminal')
+            : t('rightSidebar.conversation.estimateLabel', 'estimate')}
         </span>
       </div>
       <div className="text-xl font-semibold leading-tight tracking-tight tabular-nums text-foreground">
@@ -228,18 +249,28 @@ function CostSection({
       </div>
       <p className="mt-1 text-2xs leading-relaxed text-muted-foreground">
         {info.costUsd !== null
-          ? t(
-              'rightSidebar.conversation.costDetail',
-              '{{tokens}} tokens used · sum of loaded turns',
-              { tokens: tokensUsed === null ? '—' : compactNumber(tokensUsed, locale) }
-            )
+          ? isTerminal
+            ? t(
+                'rightSidebar.conversation.costReported',
+                'Reported by the terminal · cumulative for this session'
+              )
+            : t(
+                'rightSidebar.conversation.costDetail',
+                '{{tokens}} tokens used · sum of loaded turns',
+                { tokens: tokensUsed === null ? '—' : compactNumber(tokensUsed, locale) }
+              )
           : tokensUsed !== null
             ? t(
                 'rightSidebar.conversation.costUnpriced',
                 'No price for this model · {{tokens}} tokens used',
                 { tokens: compactNumber(tokensUsed, locale) }
               )
-            : t('rightSidebar.conversation.costPending', 'Appears after the first turns.')}
+            : isTerminal
+              ? t(
+                  'rightSidebar.conversation.costUnavailable',
+                  'The terminal did not report the cost of this conversation.'
+                )
+              : t('rightSidebar.conversation.costPending', 'Appears after the first turns.')}
       </p>
     </section>
   )

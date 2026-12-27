@@ -21866,7 +21866,7 @@
         "803b7fe72f": "Verificando a configuração de setup...",
         "92e34f0311": "configurações locais",
         "326a578923": "orca.yaml + local",
-        "ac3748dcda": "Criar A Partir De",
+        "ac3748dcda": "Nome do trabalho",
         "f660aa1454": "Conectando",
         "runOn": "Executar em",
         "addProjectBeforeWorkspace": "Adicione um projeto antes de criar um espaço de trabalho.",
@@ -37064,7 +37064,12 @@
       "keepAwakeTitle": "Manter ligado",
       "keepAwakeBlocked": "Desligado pela política da sua equipe.",
       "keepAwakeHelp": "Impede o computador de dormir enquanto ela trabalha.",
-      "footerNote": "Estes números são desta conversa. Compactar não apaga o histórico."
+      "footerNote": "Estes números são desta conversa. Compactar não apaga o histórico.",
+      "contextUnavailable": "O terminal não informou o contexto desta conversa.",
+      "terminalCompactHelp": "Para compactar esta conversa, digite /compact no terminal.",
+      "costReportedLabel": "do terminal",
+      "costReported": "Informado pelo terminal · acumulado desta sessão",
+      "costUnavailable": "O terminal não informou o custo desta conversa."
     },
     "activity": {
       "emptyTitle": "Nenhuma conversa aberta",
@@ -37093,14 +37098,16 @@
         "read": "Lendo um arquivo",
         "edit": "Alterando um arquivo",
         "search": "Procurando no projeto",
-        "other": "Usando uma ferramenta"
+        "other": "Usando uma ferramenta",
+        "turn": "Trabalhando em um pedido"
       },
       "done": {
         "command": "Rodou um comando",
         "read": "Leu um arquivo",
         "edit": "Alterou um arquivo",
         "search": "Procurou no projeto",
-        "other": "Usou uma ferramenta"
+        "other": "Usou uma ferramenta",
+        "turn": "Trabalhou em um pedido"
       },
       "legend": {
         "reading": "lendo",
@@ -37157,7 +37164,8 @@
         "deleteFiles": "Apaga arquivos",
         "other": "Roda um comando do terminal"
       },
-      "prompt": "você ›"
+      "prompt": "você ›",
+      "toolNow": "mexendo no projeto com {{tool}}"
     }
   },
   "projectSetup": {

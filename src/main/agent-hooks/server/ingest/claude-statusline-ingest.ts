@@ -8,6 +8,7 @@ import {
   type readClaudeStatusLineForm,
   readClaudeStatusLineRateLimits
 } from '#shared/agent-usage/rate-limits/claude-statusline-rate-limits'
+import { readClaudeStatusLineUsage } from '#shared/agent-hook-listener/providers/claude/lifecycle/claude-statusline-usage'
 import type { PaneKeyAliases } from '../panes/pane-key-aliases'
 import type { StatusPersistence } from '../persistence/status-persistence'
 import type { HookStatusRows } from '../rows/hook-status-rows'
@@ -39,6 +40,10 @@ export class ClaudeStatusLineIngest {
     if (modelReport) {
       this.applyModel(modelReport)
     }
+    const conversationUsage = readClaudeStatusLineUsage(form)
+    if (conversationUsage) {
+      this.applyConversationUsage(conversationUsage)
+    }
   }
 
   private applyUsage(statusLineEvent: ClaudeStatusLineRateLimits): void {
@@ -54,6 +59,38 @@ export class ClaudeStatusLineIngest {
       statusLineEvent.turnEndedAt = row.turnEndedAt ?? row.payload.turnCompletedAt
     }
     this.parts.subscribers.emitClaudeStatusLine(statusLineEvent)
+  }
+
+  private applyConversationUsage(
+    report: NonNullable<ReturnType<typeof readClaudeStatusLineUsage>>
+  ): void {
+    const paneKey = this.parts.aliases.resolve(report.paneKey)
+    const previous = this.parts.rows.get(paneKey)
+    if (!previous || previous.payload.agentType !== 'claude') {
+      return
+    }
+    if (!previous.providerSession?.id || previous.providerSession.id !== report.sessionId) {
+      return
+    }
+    const contextUsage = report.contextUsage ?? previous.payload.contextUsage
+    const costUsd = report.costUsd ?? previous.payload.costUsd
+    if (contextUsage === previous.payload.contextUsage && costUsd === previous.payload.costUsd) {
+      return
+    }
+    const updated = {
+      ...previous,
+      payload: {
+        ...previous.payload,
+        ...(contextUsage ? { contextUsage } : {}),
+        ...(costUsd !== undefined ? { costUsd } : {})
+      }
+    }
+    if (!this.parts.rows.write(updated)) {
+      return
+    }
+    this.parts.commits.commit(previous, updated)
+    this.parts.persistence.schedule()
+    this.parts.publisher.publish(updated)
   }
 
   /** Claude hooks name the model only at SessionStart; its statusline follows a later /model switch. */
