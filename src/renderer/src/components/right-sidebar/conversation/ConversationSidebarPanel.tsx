@@ -67,6 +67,25 @@ function tokenTotalsSum(totals: ConversationTokenTotals | null): number | null {
   return totals ? totalConversationTokens(totals) : null
 }
 
+async function requestCompact(
+  compact: () => Promise<unknown>,
+  t: Translate
+): Promise<string | null> {
+  try {
+    const refusal = commandRefusal(await compact())
+    if (!refusal) {
+      return null
+    }
+    return typeof refusal.error === 'string' && refusal.error
+      ? refusal.error
+      : t('rightSidebar.conversation.compactRefused', 'Could not compact right now.')
+  } catch (error) {
+    return error instanceof Error && error.message
+      ? error.message
+      : t('rightSidebar.conversation.compactFailed', 'Could not compact the conversation.')
+  }
+}
+
 function EmptyConversation({ t }: { t: Translate }): React.JSX.Element {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
@@ -124,24 +143,8 @@ function ContextSection({
     }
     setCompacting(true)
     setCompactError(null)
-    try {
-      const refusal = commandRefusal(await info.compact())
-      if (refusal) {
-        setCompactError(
-          typeof refusal.error === 'string' && refusal.error
-            ? refusal.error
-            : t('rightSidebar.conversation.compactRefused', 'Could not compact right now.')
-        )
-      }
-    } catch (error) {
-      setCompactError(
-        error instanceof Error && error.message
-          ? error.message
-          : t('rightSidebar.conversation.compactFailed', 'Could not compact the conversation.')
-      )
-    } finally {
-      setCompacting(false)
-    }
+    setCompactError(await requestCompact(info.compact, t))
+    setCompacting(false)
   }, [info, compacting, t])
 
   return (

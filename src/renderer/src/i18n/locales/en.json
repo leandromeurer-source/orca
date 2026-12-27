@@ -36835,7 +36835,8 @@
     "archivedSearch": "Search archived conversations",
     "archivedEmpty": "No archived conversations",
     "archivedNoMatch": "No conversations found",
-    "openWork": "Open work"
+    "openWork": "Open work",
+    "workspaceHint": "Conversations started in a work stay inside that work."
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",

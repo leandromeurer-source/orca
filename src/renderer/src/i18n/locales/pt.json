@@ -37231,7 +37231,8 @@
     "archivedSearch": "Buscar nas arquivadas",
     "archivedEmpty": "Nenhuma conversa arquivada",
     "archivedNoMatch": "Nenhuma conversa encontrada",
-    "openWork": "Abrir trabalho"
+    "openWork": "Abrir trabalho",
+    "workspaceHint": "Conversas iniciadas dentro de um trabalho ficam dentro dele."
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "A distribuição WSL '{{distro}}' não está em execução.",

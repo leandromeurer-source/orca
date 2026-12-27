@@ -151,6 +151,13 @@ export default function SidebarThreads({
   )
   const history = useThreadHistory(live, storeData, isBotWorkspace, allThreads)
   const { threads, doneThreads } = history
+  const standaloneThreads = useMemo(
+    () =>
+      threads.filter((thread) =>
+        projectGroupIdFromRepoId(thread.worktree.repoId)?.startsWith(THREAD_HOME_GROUP_PREFIX)
+      ),
+    [threads]
+  )
   const reopen = useRef<AbortController | null>(null)
   const confirm = useConfirmationDialog()
   const { deleting, deleteThread } = useDeleteThread(history, reopen)
@@ -338,10 +345,15 @@ export default function SidebarThreads({
         <ThreadList
           listRef={listRef}
           closed={history.closed}
-          threads={threads}
+          threads={standaloneThreads}
           doneThreads={doneThreads}
           selectedKey={selectedKey}
           onOpenArchive={() => setArchiveOpen(true)}
+          emptyHint={
+            threads.length > 0
+              ? t('threads.workspaceHint', 'Conversations started in a work stay inside that work.')
+              : undefined
+          }
           renderRow={(thread) => {
             const record = history.records.get(thread.paneKey)
             const groupId = projectGroupIdFromRepoId(thread.worktree.repoId)

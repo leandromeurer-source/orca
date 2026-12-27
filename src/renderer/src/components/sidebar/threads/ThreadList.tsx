@@ -16,7 +16,8 @@ export function ThreadList({
   selectedKey,
   renderRow,
   listRef,
-  onOpenArchive
+  onOpenArchive,
+  emptyHint
 }: {
   threads: readonly SidebarThread[]
   doneThreads: readonly SidebarThread[]
@@ -25,6 +26,7 @@ export function ThreadList({
   renderRow: (thread: SidebarThread) => ReactNode
   listRef?: Ref<HTMLDivElement>
   onOpenArchive: () => void
+  emptyHint?: ReactNode
 }) {
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const ref = useComposedRefs(setScroller, listRef)
@@ -51,6 +53,9 @@ export function ThreadList({
   return (
     <div ref={ref} className="worktree-sidebar-scrollbar min-h-0 scroll-py-9 overflow-y-auto pl-1">
       <div ref={active}>{list(openOrder)}</div>
+      {threads.length === 0 && emptyHint ? (
+        <p className="px-2.5 py-2 text-2xs leading-relaxed text-muted-foreground">{emptyHint}</p>
+      ) : null}
       <div className="sticky top-0 bottom-0 z-10 bg-linear-to-b from-transparent to-worktree-sidebar to-[0.5rem] pt-2">
         <DoneHeader count={count} onOpen={onOpenArchive} />
       </div>
