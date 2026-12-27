@@ -11,8 +11,8 @@ avulsas, projetos e trabalhos, arquivamento de conversas, painel da direita com 
 
 ## Decisões
 
-- **Marca**: a roseta da onça vira o logo; tema claro em papel areia e tema escuro em tinta/azul-noite com
-  verde-água como cor de ação. Nome visível "onça" no lugar de "Orca" nos pontos principais.
+- **Marca**: a roseta da Onça vira o logo; tema claro em papel areia e tema escuro em tinta/azul-noite com
+  verde-água como cor de ação. Nome visível "Onça" no lugar de "Orca" nos pontos principais.
 - **Conversas**: o mecanismo de threads existente passa a ser a lista de conversas. "Concluídas" vira
   "Arquivadas". Arquivar usa o registro `done/archived` já existente; nenhum dado novo é criado.
 - **Conversas avulsas**: seção de threads ligada por padrão e no topo; o "Início" vira "Conversas avulsas".
@@ -30,7 +30,7 @@ avulsas, projetos e trabalhos, arquivamento de conversas, painel da direita com 
 ## Spec (critérios de aceite)
 
 1. **Identidade**
-   - O logo do app é a roseta Onça; o nome visível na barra de título e na abertura é "onça".
+   - O logo do app é a roseta Onça; o nome visível na barra de título e na abertura é "Onça".
    - Tema escuro usa fundo `#070B10`, painéis `#0E1722`, texto `#F2EDE3`, ação `#5FE0CB`; tema claro usa papel
      areia e verde-água escuro para contraste. Texto e ações continuam legíveis nos dois temas.
 2. **Menu da esquerda**

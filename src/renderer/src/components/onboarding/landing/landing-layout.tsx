@@ -27,7 +27,7 @@ export function LandingBrand(): React.JSX.Element {
         />
       </div>
       <h1 className="text-4xl @max-xs:text-xl font-bold text-foreground tracking-[-0.04em]">
-        {t('auto.components.Landing.6ca6ff404e', 'onça')}
+        {t('auto.components.Landing.6ca6ff404e', 'Onça')}
       </h1>
     </>
   )
