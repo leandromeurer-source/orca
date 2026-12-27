@@ -312,11 +312,32 @@ export function retainHookRootContext(
         ? previous
         : undefined
   const model = incoming.payload.model ? undefined : modelSource?.payload.model
-  return providerSession || model
+  // Statusline usage arrives between hooks; ordinary hook rows keep it until the next report.
+  const usageSource =
+    incoming.payload.agentType === 'claude' &&
+    sameTerminalOwner &&
+    previous?.payload.agentType === 'claude' &&
+    (!incoming.providerSession ||
+      !previous.providerSession ||
+      incoming.providerSession.id === previous.providerSession.id)
+      ? previous
+      : undefined
+  const contextUsage = incoming.payload.contextUsage ?? usageSource?.payload.contextUsage
+  const costUsd = incoming.payload.costUsd ?? usageSource?.payload.costUsd
+  const payload =
+    model || contextUsage || costUsd !== undefined
+      ? {
+          ...incoming.payload,
+          ...(model ? { model } : {}),
+          ...(contextUsage ? { contextUsage } : {}),
+          ...(costUsd !== undefined ? { costUsd } : {})
+        }
+      : incoming.payload
+  return providerSession || payload !== incoming.payload
     ? {
         ...incoming,
         ...(providerSession ? { providerSession } : {}),
-        payload: model ? { ...incoming.payload, model } : incoming.payload
+        payload
       }
     : incoming
 }

@@ -1,34 +1,19 @@
 import { useEffect, useRef } from 'react'
 import type { NativeChatContextUsageSummary } from '#shared/native-chat/native-chat-context-usage-summary'
 import { terminalActivitySteps } from '#shared/agent-session/activity/conversation-activity-steps'
-import { isTerminalLeafId, makePaneKey } from '#shared/workspace-layout/stable-pane-id'
-import { useAppStoreEntry, useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useFocusedAgentPaneKey } from '@/components/sidebar/workspace-card/activity/focused-agent-row-highlight'
 import {
   clearConversationInfo,
   publishConversationInfo
 } from '@/lib/native-chat/conversation-info-registry'
 
-const FRONT_TAB_FIELDS = [
-  'activeView',
-  'activeWorkspaceKey',
-  'activeWorktreeId',
-  'activeGroupIdByWorktree',
-  'groupsByWorktree',
-  'unifiedTabsByWorktree'
-] as const
-
 /** Publishes the active terminal agent's context, cost and steps to the right sidebar. */
 export function TerminalConversationInfoBridge(): null {
-  const front = useAppStoreFields(FRONT_TAB_FIELDS, selectFrontTab)
-  const terminalId = front?.contentType === 'terminal' ? front.entityId : null
-  const leaf = useAppStoreEntry(
-    'terminalLayoutsByTabId',
-    terminalId,
-    (layout) => layout?.activeLeafId
-  )
-  const paneKey =
-    terminalId && leaf && isTerminalLeafId(leaf) ? makePaneKey(terminalId, leaf) : null
+  const worktreeId = useAppStoreKey('activeWorktreeId')
+  const activeTabType = useAppStoreKey('activeTabType')
+  const focusedPaneKey = useFocusedAgentPaneKey(worktreeId ?? '')
+  const paneKey = activeTabType === 'terminal' ? focusedPaneKey : null
   const entry = useAppStoreKey('agentStatusByPaneKey', (statuses) =>
     paneKey ? statuses.get(paneKey) : undefined
   )
