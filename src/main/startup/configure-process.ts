@@ -224,6 +224,12 @@ export function configureDevUserDataPath(isDev: boolean): void {
     return
   }
 
+  const localProfilePath = process.env.ORCA_LOCAL_USER_DATA_PATH?.trim()
+  if (localProfilePath) {
+    // Installed local builds can keep their own profile without touching the official app's data.
+    app.setPath('userData', localProfilePath)
+    return
+  }
   if (!isDev) {
     return
   }
