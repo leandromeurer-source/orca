@@ -337,7 +337,9 @@
       },
       "authenticationFailed": "Falha na autenticação. Verifique suas credenciais de acesso ao remoto.",
       "divergedTwinsPull": "{{upstream}} tem outra versão do seu commit. Faça Pull para mesclar as duas ou Force Push para manter a sua.",
-      "divergedTwinsForcePush": "Faça Force Push para atualizar {{upstream}} após o rebase."
+      "divergedTwinsForcePush": "Faça Force Push para atualizar {{upstream}} após o rebase.",
+      "networkError": "Erro de rede. Verifique sua conexão.",
+      "noUpstream": "A branch não tem upstream. Publique a branch primeiro."
     },
     "submodule": {
       "worktreeOnlyLabel": "Adicionar ao stage dentro do submódulo",
@@ -964,6 +966,10 @@
       "madeWithCli": "Criado com a CLI do Onça",
       "stopPort": "Parar",
       "stopNamedPort": "Parar {{name}}"
+    },
+    "workspaceDelete": {
+      "startFailed": "Não foi possível iniciar a exclusão",
+      "startFailedDetail": "Nada foi excluído. Tente novamente."
     }
   },
   "tray": {
@@ -2096,7 +2102,8 @@
       "passwordsUndecryptableCsvHint_one": "{{count}} senha salva não pôde ser descriptografada. Exporte um CSV de {{browser}} para importá-la.",
       "passwordsUndecryptableCsvHint_many": "{{count}} senhas salvas não puderam ser descriptografadas. Exporte um CSV de {{browser}} para importá-las.",
       "passwordsUndecryptableCsvHint_other": "{{count}} senhas salvas não puderam ser descriptografadas. Exporte um CSV de {{browser}} para importá-las.",
-      "passwordsUnsupportedBrowser": "Não é possível importar senhas diretamente de {{browser}}."
+      "passwordsUnsupportedBrowser": "Não é possível importar senhas diretamente de {{browser}}.",
+      "detectFailed": "Não foi possível procurar navegadores instalados."
     },
     "passkey": {
       "notice": {
@@ -2693,7 +2700,8 @@
         "administratorRestartSummary": "Os terminais e agentes locais serão fechados. O Windows pedirá sua aprovação.",
         "orcaCouldNotRestart": "Não foi possível reiniciar o Onça.",
         "manualAdministratorSteps": "Passos manuais",
-        "restartOrca": "Reiniciar"
+        "restartOrca": "Reiniciar",
+        "wslHostNote": "Para trabalhar no WSL, use um projeto em um host WSL."
       },
       "limit": {
         "savedUnreadable": "Não foi possível ler o limite de terminais salvo neste host. Usando {{value}}. Digite um valor e pressione Enter para substituí-lo.",
@@ -2725,7 +2733,17 @@
         "increase": "Aumentar tamanho da fonte"
       },
       "manageSessions": {
-        "degraded": "Os novos shells locais serão encerrados quando você sair do Onça. Reinicie o daemon para voltar a usar terminais persistentes."
+        "degraded": "Os novos shells locais serão encerrados quando você sair do Onça. Reinicie o daemon para voltar a usar terminais persistentes.",
+        "currentHost": "No host de terminal atual",
+        "hostStarted": "Host iniciado {{when}}",
+        "olderHosts": "Em hosts de terminal mais antigos, mantidos de antes de uma atualização",
+        "olderHostsRemaining": "Algumas sessões em hosts mais antigos ainda podem estar em execução.",
+        "olderHostsStopFailed": "Não foi possível parar as sessões em hosts mais antigos.",
+        "olderHostsStopped": "Todas as sessões em hosts mais antigos foram paradas.",
+        "stopAll": "Parar todas",
+        "stopAllOlderHosts": "Parar todas nos hosts mais antigos",
+        "stopOlderHostsDescription": "Encerra à força todas as sessões listadas em um host de terminal mais antigo e os agentes dele, incluindo as que estão abertas em abas. Qualquer trabalho não salvo será perdido. Isso não pode ser desfeito.",
+        "stopOlderHostsTitle": "Parar todas as sessões em hosts mais antigos?"
       }
     },
     "agents": {
@@ -2852,7 +2870,8 @@
       "reasoningEffort": "Esforço de raciocínio",
       "search": {
         "duration": "duração"
-      }
+      },
+      "runtimeWhere": "Escolha onde o Onça procura os agentes e os inicia."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "link simbólico",
@@ -3016,7 +3035,8 @@
       "iconPickErrors": {
         "notPng": "Os ícones do repositório devem ser arquivos PNG.",
         "tooLarge": "A imagem do ícone do repositório deve ter no máximo 256 KB."
-      }
+      },
+      "projectRuntimeWhere": "Escolha onde os terminais e agentes deste projeto rodam."
     },
     "editor": {
       "remoteJsonSchemas": "Baixar esquemas JSON",
@@ -3262,7 +3282,13 @@
         "keywordSsh": "ssh"
       },
       "diffEncodingKeywordGbk": "GBK",
-      "diffEncodingKeywordGb18030": "GB18030"
+      "diffEncodingKeywordGb18030": "GB18030",
+      "ambiguousCharactersTitle": "Destacar caracteres ambíguos",
+      "ambiguousCharactersDescription": "Coloca uma caixa em letras parecidas com as comuns de ASCII, como o i sem ponto do turco. Markdown nunca recebe caixa.",
+      "ambiguousCharactersKeywordUnicode": "unicode",
+      "ambiguousCharactersKeywordAmbiguous": "ambíguo",
+      "ambiguousCharactersKeywordConfusable": "confundível",
+      "ambiguousCharactersKeywordHighlight": "destaque"
     },
     "openInApp": {
       "preset": {
@@ -3440,7 +3466,8 @@
         "search": {
           "dock": "dock",
           "badge": "selo",
-          "unread": "não lido"
+          "unread": "não lido",
+          "taskbar": "barra de tarefas"
         }
       }
     },
@@ -4569,6 +4596,16 @@
           "noRoute": "no route to host",
           "terminal": "terminal"
         }
+      },
+      "shallowCloneRepack": {
+        "title": "Organizar o armazenamento do Git em clones rasos",
+        "description": "Combina os arquivos de pacote do Git quando um clone com histórico parcial acumula pacotes demais, para o Git continuar rápido. O Onça já faz isso em clones completos. Requer Git 2.56 ou posterior.",
+        "kw": {
+          "git": "git",
+          "repack": "repack",
+          "maintenance": "manutenção",
+          "disk": "disco"
+        }
       }
     },
     "recoverServer": {
@@ -4602,6 +4639,27 @@
     "openIn": {
       "labelRequired": "Informe um rótulo de menu para salvar este app.",
       "commandRequired": "Informe um comando de terminal para salvar este app."
+    },
+    "sidebarSections": {
+      "title": "Seções da barra lateral",
+      "hide": "Ocultar esta seção",
+      "customize": "Personalizar barra lateral",
+      "open": "Configurações da barra lateral",
+      "intro": {
+        "title": "Deixe a barra lateral do seu jeito",
+        "body": "Mostre só as seções que você usa: Projetos, Bots ou a nova visualização de Conversas.",
+        "notNow": "Agora não",
+        "preview": "Experimentar",
+        "previewTitle": "Escolha suas seções",
+        "previewBody": "A barra lateral muda conforme você alterna. Volte para desfazer as alterações.",
+        "failed": "Não foi possível salvar as configurações da barra lateral. Tente novamente.",
+        "laterTitle": "Barra lateral mantida como estava",
+        "laterDescription": "Você pode mostrar ou ocultar seções a qualquer momento em Configurações › Aparência.",
+        "keptTitle": "Seções da barra lateral salvas",
+        "keptDescription": "Você pode alterá-las a qualquer momento em Configurações › Aparência."
+      },
+      "description": "Mantenha pelo menos uma seção visível.",
+      "botsUnavailable": "Os bots estão desativados."
     }
   },
   "auto": {
@@ -5028,7 +5086,8 @@
           "pendingRemovalRefused": "O servidor manteve um projeto que você removeu enquanto ele estava offline",
           "removeProjectHostUnreachable": "O servidor dele está inacessível. Remova-o deste desktop agora, e o Onça o removerá do servidor quando ele se reconectar.",
           "removeProjectLocallyNow": "Remover deste desktop agora",
-          "removeProjectHostDisconnected": "O servidor dele está desconectado. Remova-o deste desktop agora, e o Onça o removerá do servidor quando você se reconectar."
+          "removeProjectHostDisconnected": "O servidor dele está desconectado. Remova-o deste desktop agora, e o Onça o removerá do servidor quando você se reconectar.",
+          "actionNotLoaded": "Tente novamente. Se falhar de novo, reinicie o Onça."
         },
         "settings": {
           "e12dab333b": "Falha ao alternar servidores"
@@ -5142,7 +5201,8 @@
         "nativeDropTempCopyFailed_many": "O Onça não conseguiu copiar {{count}} arquivos arrastados.",
         "hostMismatch": "Este editor está em outro host. Abra o arquivo a partir do espaço de trabalho de origem.",
         "workspaceOpenFailed": "Não foi possível abrir {{fileName}}. Abra-o a partir do espaço de trabalho de origem e tente novamente.",
-        "nativeDropTempCopyFailed": "O Onça não conseguiu copiar {{count}} arquivos soltos."
+        "nativeDropTempCopyFailed": "O Onça não conseguiu copiar {{count}} arquivos soltos.",
+        "osDropOpenFailed": "Não foi possível abrir {{fileName}}. Verifique se o arquivo ainda existe e se o host dele está conectado; depois arraste-o de novo."
       },
       "useIpcEvents": {
         "0e3cf53060": "Aba do navegador {{value0}} não encontrada",
@@ -6032,7 +6092,12 @@
           "antigravityCliTooOld": "O uso do Antigravity requer o agy {{minVersion}} ou mais recente (versão encontrada: {{detectedVersion}}). Atualize a agy CLI para mostrar a cota na barra de status.",
           "antigravityCliVersionUnreadable": "O uso do Antigravity não está disponível porque não foi possível ler a versão da agy CLI. Atualize o agy para {{minVersion}} ou mais recente.",
           "antigravityUnifiedSessionCliTooOld": "O uso do Antigravity requer o agy {{minVersion}} ou mais recente para a sessão unificada ativa (versão encontrada: {{detectedVersion}}). Execute `agy update` para mostrar a cota exata.",
-          "zcodeAccountChanged": "A conta do ZCode Coding Plan mudou durante a atualização"
+          "zcodeAccountChanged": "A conta do ZCode Coding Plan mudou durante a atualização",
+          "copilotCachedGhSignedOut": "Exibindo o uso em cache do Copilot CLI. Entre com `gh auth login` para atualizar.",
+          "copilotCachedGhMissing": "Exibindo o uso em cache do Copilot CLI. Instale o GitHub CLI e entre para atualizar.",
+          "copilotCachedGhMismatch": "Exibindo o uso em cache do Copilot CLI para @{{copilotLogin}}. O GitHub CLI está conectado como @{{ghLogin}}.",
+          "copilotCachedRefreshFailed": "O GitHub CLI não conseguiu atualizar o uso em cache do Copilot CLI.",
+          "copilotCachedWslGhSetup": "Exibindo o uso em cache do Copilot CLI do WSL ({{distro}}). Entre no GitHub CLI do Windows como @{{login}} para atualizar."
         }
       },
       "executionHostFacts": {
@@ -6281,7 +6346,9 @@
             "6d0a8cd179": "Mostrar bichinho",
             "1fbc51cc77": "Ocultar bichinho",
             "petFallbackLabel": "Bichinho",
-            "petHiddenLabel": "{{pet}} (não visível)"
+            "petHiddenLabel": "{{pet}} (não visível)",
+            "showOutsideWindow": "Mostrar fora da janela do Onça",
+            "outsideUnavailable": "Não disponível no Wayland"
           },
           "PortsStatusSegment": {
             "4ebf90c12e": "Nenhuma porta externa detectada",
@@ -6718,6 +6785,11 @@
               "refresh": {
                 "label": "Execute o Vibe para atualizar",
                 "message": "Execute vibe em um terminal no computador em que o Onça está sendo executado. Aguarde a inicialização e consulte o uso novamente."
+              }
+            },
+            "copilot": {
+              "cached": {
+                "label": "Uso em cache"
               }
             }
           },
@@ -7585,7 +7657,8 @@
           "bd16d363ed": "Contas do Codex",
           "4d274a02f0": "Cookie de Sessão do OpenCode Go",
           "4d41177f74": "Cookie de Sessão do MiniMax",
-          "109431f707": "ID do espaço de trabalho do OpenCode Go"
+          "109431f707": "ID do espaço de trabalho do OpenCode Go",
+          "37b4b4a3f7": "__Host-console_session=…"
         },
         "appearance": {
           "search": {
@@ -7790,7 +7863,9 @@
             "deepseek": "deepseek",
             "balance": "saldo",
             "mistralVibeUsage": "Uso do Mistral Vibe",
-            "mistralVibeUsageDescription": "Mostrar o orçamento mensal do Mistral Vibe na barra de status."
+            "mistralVibeUsageDescription": "Mostrar o orçamento mensal do Mistral Vibe na barra de status.",
+            "mistral": "mistral",
+            "vibe": "vibe"
           }
         },
         "repository": {
@@ -11103,7 +11178,8 @@
           "9a14ec7400": "Escolha uma branch base abaixo",
           "086ce7f369": "Seguindo a branch principal ({{value0}})",
           "2f3cda96f5": "Fixado para este repositório",
-          "ee110e1830": "Nenhuma ref base padrão"
+          "ee110e1830": "Nenhuma ref base padrão",
+          "followingReviewBase": "Seguindo o PR ou MR desta branch"
         },
         "GeneralSupportSection": {
           "6922c1fa2b": "Dar estrela ao Onça no GitHub",
@@ -12389,7 +12465,8 @@
           "setupStopUnmanagedRuntime": "Um servidor Onça que não foi iniciado por este aplicativo ainda parece estar usando os dados do Onça neste host. Pare-o no host e conecte-se novamente. A seção Detalhes deste host, em Configurações > Hosts SSH, mostra o nome do processo.",
           "setupSeeDetails": "O Onça não conseguiu iniciar seu servidor neste host. A causa está nos detalhes deste host, em Configurações > Hosts SSH.",
           "linkedProjects": "O servidor Onça deste host já tinha {{paths}}, então este computador agora usa a cópia do servidor. As abas e {{count}} automações deste computador nesse host não foram movidas, e os worktrees que ele criou lá aparecem como worktrees externos.",
-          "olderTerminals": "{{count}} terminais iniciados por uma versão anterior do Onça ainda estão em execução neste host e não param sozinhos. Feche-os naquela versão do Onça ou encerre-os no host e conecte novamente."
+          "olderTerminals": "{{count}} terminais iniciados por uma versão anterior do Onça ainda estão em execução neste host e não param sozinhos. Feche-os naquela versão do Onça ou encerre-os no host e conecte novamente.",
+          "runtimeMissingLibrary": "Este host não tem uma biblioteca do sistema necessária para o servidor do Onça, normalmente libstdc++. Instale-a no host (Alpine: apk add libstdc++; Debian ou Ubuntu: apt install libstdc++6) e conecte novamente."
         },
         "ZcodeCliSetupSection": {
           "title": "Usar GLM com ZCode",
@@ -13606,7 +13683,9 @@
               "03d238218c": "Detalhes",
               "a9bf7c171a": "Falha no Push",
               "834cb3f23d": "Corrigir com IA",
-              "783a808870": "Fechar"
+              "783a808870": "Fechar",
+              "kindLint": "Lint",
+              "kindHook": "Hook"
             },
             "97e7124eac": "Não foi possível atualizar o Controle de Versão. Tente novamente.",
             "b8c2e1a904": "{{value0}} → {{value1}}",
@@ -13837,7 +13916,12 @@
                   "rebase": "Rebase",
                   "merge": "Merge",
                   "cherryPick": "Cherry-pick"
-                }
+                },
+                "commentLaunchStillFinishing": "Ainda finalizando o envio do comentário anterior.",
+                "commentsStillLoading": "Os comentários ainda estão carregando.",
+                "openReviewBeforeAiAction": "Abra um PR ou MR antes de iniciar uma ação de IA.",
+                "openGitHubPrBeforeResolvingComments": "Abra um PR no GitHub antes de resolver comentários.",
+                "openGitLabMrBeforeResolvingComments": "Abra um MR no GitLab antes de resolver comentários."
               },
               "empty": {
                 "state": {
@@ -15688,7 +15772,8 @@
           "2c12db1511": "Projeto já adicionado",
           "875dda0995": "Digite um caminho pai do host.",
           "45b7c26034": "Criar projeto",
-          "85085d74d2": "Criando…"
+          "85085d74d2": "Criando…",
+          "insideGitRepo": "Este local está no repositório Git {{repo}}. O projeto será um repositório separado aninhado dentro dele. Escolha Pasta para criar um sem repositório próprio."
         },
         "HostRemoveDialog": {
           "1a2b3c4d5e": "{{value0}} removido",
@@ -15914,7 +15999,9 @@
           "c7d8e9f0a1": "{{value0}} atualizado",
           "d8e9f0a1b2": "{{value0}} ignorado",
           "e9f0a1b2c3": "{{value0}} falhou",
-          "f0a1b2c3d4": "Issue do Linear {{value0}} ignorada: este espaço de trabalho está em mais de um host."
+          "f0a1b2c3d4": "Issue do Linear {{value0}} ignorada: este espaço de trabalho está em mais de um host.",
+          "statusDropRefused": "Este status pertence a outro host.",
+          "statusDropPartiallyRefused": "Alguns espaços de trabalho não podem usar um status de outro host."
         },
         "WorktreeCardSshHostControl": {
           "connectFailed": "Falha na conexão SSH",
@@ -16051,7 +16138,9 @@
           "34f03eb0de": "Configurações do quadro",
           "26cbc92150": "Configurações do quadro do espaço de trabalho",
           "87d24a0c2f": "Sincronizar quadro e status da issue",
-          "4c2eaa78cc": "Mover um espaço de trabalho vinculado atualiza o status da sua issue do Linear quando existe um estado de workflow correspondente."
+          "4c2eaa78cc": "Mover um espaço de trabalho vinculado atualiza o status da sua issue do Linear quando existe um estado de workflow correspondente.",
+          "hostManagedStatuses": "Status gerenciados pelo host",
+          "hostManagedStatusesReadOnly": "Somente leitura aqui. Edite esses status nos hosts pareados."
         },
         "worktree": {
           "card": {
@@ -16347,7 +16436,8 @@
           "8ad104642b": "Vazio",
           "3611d1ae7f": "Redimensionar colunas do quadro de espaço de trabalho",
           "2df01a03ff": "Nenhuma correspondência",
-          "newWorkspaceIn": "Novo espaço de trabalho em {{status}}"
+          "newWorkspaceIn": "Novo espaço de trabalho em {{status}}",
+          "hostManagedReadOnly": "Somente leitura aqui. Edite este status no host pareado."
         },
         "WorktreeTitleInlineRename": {
           "2f42ae024f": "Não lido:",
@@ -16525,7 +16615,8 @@
           "noWsl2Install": "Instale uma em um terminal do Windows com {{command}} e depois escolha Atualizar.",
           "descriptionMoveFromSidebar": "Git, arquivos e terminais são executados nativamente no Linux. Os projetos WSL existentes permanecem no Windows até você escolher Mover para o host … no menu do projeto.",
           "descriptionAutoMove": "Git, arquivos e terminais são executados nativamente no Linux. Seus projetos WSL são movidos para cá quando os terminais deles ficam ociosos.",
-          "startingDistro": "Iniciando {{distro}}…"
+          "startingDistro": "Iniciando {{distro}}…",
+          "descriptionOffline": "Git, arquivos e terminais rodam nativamente no Linux. Projetos WSL abertos pelo Windows ficam offline até você escolher Mover para … host no menu do projeto."
         },
         "wslHostRowStatus": {
           "connecting": "Iniciando",
@@ -16863,7 +16954,12 @@
           "directoryAccessRequestOverflow": "{{folders}}, e mais {{count}}",
           "directoryAccessRequestMultiple": "Esta pré-visualização quer ler arquivos em {{folders}}.",
           "allowDirectories": "Permitir {{count}} pastas",
-          "editAddressControl": "Editar endereço"
+          "editAddressControl": "Editar endereço",
+          "networkBlockedHostsOverflow": "{{hosts}} e mais {{count}}",
+          "networkBlockedNotice_one": "Bloqueada {{count}} solicitação para {{hosts}}. As pré-visualizações carregam apenas arquivos do espaço de trabalho, então partes desta página podem não funcionar.",
+          "networkBlockedNotice_other": "Bloqueadas {{count}} solicitações para {{hosts}}. As pré-visualizações carregam apenas arquivos do espaço de trabalho, então partes desta página podem não funcionar.",
+          "networkBlockedNotice_many": "Bloqueadas {{count}} solicitações para {{hosts}}. As pré-visualizações carregam apenas arquivos do espaço de trabalho, então partes desta página podem não funcionar.",
+          "openInSystemBrowser": "Abrir no navegador do sistema"
         },
         "IpynbViewer": {
           "859bf9fc21": "Executar célula",
@@ -18347,7 +18443,9 @@
           "historyUnavailable_one": "O histórico de execuções está indisponível para {{count}} automação. As contagens incluem apenas o histórico disponível.",
           "historyUnavailable_other": "O histórico de execuções está indisponível para {{count}} automações. As contagens incluem apenas o histórico disponível.",
           "historyUnavailable_many": "O histórico de execuções está indisponível para {{count}} automações. As contagens incluem apenas o histórico disponível.",
-          "searchLabel": "Pesquisar execuções"
+          "searchLabel": "Pesquisar execuções",
+          "noLoadedMatches": "Nenhum resultado nas execuções carregadas",
+          "loadMore": "Carregar mais execuções"
         },
         "AutomationEditorDialog": {
           "fb1896a5e7": "Cancelar",
@@ -19775,7 +19873,8 @@
               "33d38e2177": "Saída",
               "c2d7b23d57": "Entrada",
               "9d166247ee": "Escrita de cache",
-              "cc28cb965e": "Leitura de cache"
+              "cc28cb965e": "Leitura de cache",
+              "throughDate": "Até {{date}}"
             }
           }
         },
@@ -20552,7 +20651,10 @@
             "endedDetail": "O terminal não está mais em execução.",
             "close": "Fechar",
             "restart": "Reiniciar",
-            "inputClosedRestart": "Reiniciar"
+            "inputClosedRestart": "Reiniciar",
+            "inputClosedTitle": "O terminal parou de aceitar entrada",
+            "inputClosedDetail": "O programa dele ainda pode estar em execução, mas o que você digita não chega mais. Reiniciar encerra esse programa e abre um novo terminal aqui.",
+            "dismiss": "Dispensar"
           },
           "TerminalSessionStateSaveFailureDialog": {
             "6bee0c8f17": "Analisador de espaço em disco",
@@ -21170,7 +21272,27 @@
         "openFileOnGitHub": "Abrir arquivo no GitHub",
         "review": "Revisar",
         "reviewOnGitHub": "Revisar no GitHub",
-        "readyForReview": "Pronto para revisão"
+        "readyForReview": "Pronto para revisão",
+        "reviewSubmitAction": "Enviar uma revisão",
+        "reviewPlaceholder": "Deixe um comentário",
+        "reviewSummary": "Resumo da revisão",
+        "reviewComment": "Comentar",
+        "reviewCommentNote": "Deixe um comentário sem aprovar.",
+        "reviewApprove": "Aprovar",
+        "reviewApproveNote": "Essas mudanças podem ser mescladas.",
+        "reviewRequestChanges": "Solicitar alterações",
+        "reviewRequestChangesNote": "Comentários que precisam ser resolvidos antes da mesclagem.",
+        "reviewSubmit": "Enviar revisão",
+        "reviewApproved": "Pull request aprovado",
+        "reviewChangesRequested": "Alterações solicitadas",
+        "reviewCommented": "Revisão enviada",
+        "reviewFailed": "Falha ao enviar a revisão",
+        "approveCommentPlaceholder": "Deixe um comentário (opcional)",
+        "approveSubmit": "Aprovar pull request",
+        "approvedState": "Aprovado",
+        "approvedByYou": "Você aprovou este pull request",
+        "approveOwnUnavailable": "O GitHub não permite aprovar seu próprio pull request",
+        "reviewOwnVerdictUnavailable": "Não disponível no seu próprio pull request."
       },
       "tab": {
         "bar": {
@@ -24371,6 +24493,10 @@
         "userMessage": "Corrija o teste de upload instável",
         "agentMessage": "Encontrei. O temporizador de nova tentativa não foi simulado.",
         "cliReady": "{{agent}} CLI pronto."
+      },
+      "wslHost": {
+        "title": "Trabalhando no WSL?",
+        "description": "Adicione sua distribuição como um host. Git, arquivos e terminais passarão a rodar dentro da distribuição."
       }
     },
     "jiraUserPicker": {
@@ -24488,7 +24614,8 @@
         "automaticSwitchOnwardMoved": "{{from}} não está conectado. Alternado para {{to}}",
         "permissionNextMessage": "{{mode}} se aplica a partir da sua próxima mensagem. Interrompa esta resposta para aplicar agora.",
         "permissionOwnNextMessage": "As configurações de {{agent}} se aplicam a partir da sua próxima mensagem. Interrompa esta resposta para aplicá-las agora.",
-        "codexModelRerouted": "O Codex trocou de modelo: {{from}} → {{to}}."
+        "codexModelRerouted": "O Codex trocou de modelo: {{from}} → {{to}}.",
+        "dshSandboxKept": "Este chat foi salvo com o sandbox do DeepSeek Harness ativado, então comandos e alterações de arquivos começam no sandbox. Com Acesso total, o Onça aprova automaticamente pedidos para rodar fora dele. Para trabalhar sem o sandbox, inicie um novo chat."
       },
       "composer": {
         "planMode": "Planejar",
@@ -24859,7 +24986,8 @@
         "retryReasonRequestTimedOut": "Tempo limite da solicitação esgotado",
         "retryReasonConnectionRefused": "Conexão recusada",
         "retryReasonConnectionClosed": "Conexão encerrada",
-        "retryReasonNetworkError": "Erro de rede"
+        "retryReasonNetworkError": "Erro de rede",
+        "startingWithMcpServers": "Iniciando {{agent}} com servidores MCP: {{servers}}…"
       },
       "backgroundTasks": {
         "stop": "Parar",
@@ -24945,7 +25073,11 @@
         "attach": "Anexar arquivos",
         "tooManyAttachments": "Uma resposta aceita até {{count}} arquivos.",
         "noAttachments": "Esta pergunta aceita apenas uma escolha, portanto não é possível anexar arquivos.",
-        "attachFolded": "Abra a pergunta para anexar arquivos à resposta."
+        "attachFolded": "Abra a pergunta para anexar arquivos à resposta.",
+        "backToDraft": "Voltar ao rascunho",
+        "less": "Menos",
+        "full": "Completo",
+        "question": "Pergunta"
       },
       "ask": {
         "awaiting": "Aguardando entrada do usuário:",
@@ -25263,7 +25395,9 @@
         "agentSwitchDropsApprovals": "{{targetAgent}} não pode pedir aprovação antes de agir, então este chat continua com {{agent}} enquanto ele solicita aprovação.",
         "agentSwitchFailed": "Não foi possível trocar de agente, então este chat continua com {{agent}}.",
         "permissionCheckUnavailable": "{{agent}} não conseguiu verificar as permissões de ferramentas. Algumas ações não foram executadas. Você pode continuar neste chat.",
-        "antigravityAuthUnreachable": "O Antigravity não conseguiu acessar o Google para verificar seu login."
+        "antigravityAuthUnreachable": "O Antigravity não conseguiu acessar o Google para verificar seu login.",
+        "conversationHeldByOrcaServer": "O servidor Codex do próprio Onça ainda mantém esta conversa. Feche seus outros chats do Codex, espere cerca de dois minutos e tente novamente.",
+        "hostDiskFull": "{{agent}} parou porque o disco do computador que executa este chat está cheio."
       },
       "writeNotice": {
         "notDoneReadHistory": "Não foi possível carregar o histórico deste chat.",
@@ -25371,7 +25505,9 @@
         "terminalChanged": "O terminal executando {{agent}} mudou antes de ser fechado, então o Onça o deixou aberto. Tente novamente.",
         "terminalExitUnproven": "Onça fechou o terminal de {{agent}}, mas não conseguiu confirmar se ele parou, então o chat não abriu. Verifique a conexão do host e abra a conversa no Histórico da Sessão.",
         "resumeFailed": "{{agent}} não conseguiu continuar no chat. Verifique este terminal e a conexão do host e tente novamente.",
-        "workerTaskOpen": "Este terminal ainda tem uma tarefa de worker aberta. Tente novamente quando ela terminar."
+        "workerTaskOpen": "Este terminal ainda tem uma tarefa de worker aberta. Tente novamente quando ela terminar.",
+        "tooltipMove": "Move a conversa para um novo chat.",
+        "tooltipClose": "Se o agente ainda estiver rodando, este terminal fecha."
       },
       "loadingEarlierMessages": "Carregando mensagens anteriores…",
       "prompt": {
@@ -25413,7 +25549,12 @@
         "unavailableNoCheckpoint": "Nenhum snapshot de arquivos foi salvo para esta mensagem.",
         "unavailableExpired": "O snapshot de arquivos desta mensagem não está mais disponível.",
         "filesRestoreFailedAfterRewind": "O chat foi revertido, mas não foi possível restaurar os arquivos do espaço de trabalho. As alterações nos arquivos em disco foram mantidas.",
-        "filesRestorePartialAfterRewind": "O chat foi revertido, mas a restauração e o rollback dos arquivos do espaço de trabalho não foram concluídos corretamente. Um backup dos seus arquivos anteriores foi mantido em disco."
+        "filesRestorePartialAfterRewind": "O chat foi revertido, mas a restauração e o rollback dos arquivos do espaço de trabalho não foram concluídos corretamente. Um backup dos seus arquivos anteriores foi mantido em disco.",
+        "folderUnverified": "O Onça não conseguiu verificar para onde esta unidade leva. Nada foi alterado. Tente novamente. Se continuar, reinicie ou atualize o Onça.",
+        "folderChanged": "O Onça não consegue confirmar se esta letra de unidade ainda leva à pasta onde o snapshot foi feito. Nada foi alterado.",
+        "unavailableFolderUnverified": "O Onça não conseguiu verificar para onde esta unidade leva. Tente novamente. Se continuar, reinicie ou atualize o Onça.",
+        "unavailableFolderChanged": "O Onça não consegue confirmar se esta letra de unidade ainda leva à pasta onde o snapshot foi feito.",
+        "filesPartlyRestored": "O chat voltou no tempo, mas os arquivos em {{folder}} podem ter sido restaurados apenas em parte. Um backup dos arquivos anteriores foi mantido em {{backupDir}}."
       },
       "wrapLines": "Quebrar linhas",
       "disableLineWrap": "Desativar quebra de linha",
@@ -25596,7 +25737,15 @@
         "tooLongToSave": "Longo demais para salvar. Encurte o texto.",
         "tooLongToSaveQuoted": "Longo demais para salvar. Encurte o texto ou remova a citação.",
         "sendAll": "Enviar tudo",
-        "switchesTo": "Muda para {{agent}}"
+        "switchesTo": "Muda para {{agent}}",
+        "autoResumes": "retoma automaticamente",
+        "waitsForLimit": "aguarda o limite",
+        "pausedStopped": "parado",
+        "pausedFailed": "falhou",
+        "stopCommands": "Pare todos os comandos para trocar o harness para {{agent}}",
+        "stopCommandsTitle": "Parar todos os comandos em segundo plano de {{from}} para este chat trocar o harness para {{agent}}?",
+        "stopCommandsWarning": "Isso inclui todos os comandos em execução quando o Codex processa o pedido, até os iniciados depois que você confirmar. Servidores de desenvolvimento podem parar e não reiniciam sozinhos. Sua mensagem continua na fila.",
+        "stopCommandsConfirm": "Parar todos os comandos"
       },
       "thought": "Raciocínio",
       "thoughtForDuration": "Pensou por {{duration}}",
@@ -25620,7 +25769,9 @@
         "startToSend": "Inicie {{distro}} para enviar.",
         "startToLoad": "Iniciar {{distro}} para carregar",
         "startDistro": "Iniciar {{distro}}",
-        "startFailed": "Não foi possível iniciar {{distro}}. Verifique em Configurações → Servidores Onça Remotos."
+        "startFailed": "Não foi possível iniciar {{distro}}. Verifique em Configurações → Servidores Onça Remotos.",
+        "startFailedTitle": "Não foi possível iniciar {{distro}}",
+        "startFailedNext": "Verifique em Configurações → Servidores Onça Remotos."
       },
       "interruptedContinue": {
         "continue": "Continuar",
@@ -25913,7 +26064,9 @@
         "markedName": "{{mark}} {{name}}",
         "accessibleName": "Fork: {{name}}",
         "sourceTooltip": "Ramificação de {{name}}",
-        "unknownSourceTooltip": "Ramificação de outro chat"
+        "unknownSourceTooltip": "Ramificação de outro chat",
+        "sourceRuns": "Os workers ainda se reportam ao chat original",
+        "sourceRunsDetail": "Perguntas e relatórios dos workers para {{runs}} continuam lá. Para coordenar a partir do fork, peça para ele executar {{command}}. O fork então libera qualquer outra Execução que ele coordena."
       },
       "importPlan": {
         "comes": "Será importado",
@@ -25978,7 +26131,9 @@
       "cardKindHidden": {
         "description": "Você pode alterar isso a qualquer momento em",
         "settingsLink": "Configurações > Interface de chat > Atividade do turno",
-        "failed": "Não foi possível salvar. Você pode desativar em Configurações > Interface de chat > Atividade do turno."
+        "failed": "Não foi possível salvar. Você pode desativar em Configurações > Interface de chat > Atividade do turno.",
+        "behaviorSettingsLink": "Configurações > Interface do chat > Comportamento",
+        "behaviorFailed": "Não foi possível salvar isso. Você pode desativar esta opção em Configurações > Interface do chat > Comportamento."
       },
       "ciResultLine": {
         "failingLead": "CI falhando em",
@@ -26225,7 +26380,9 @@
         "signsInCodexAccount": "Faz login nesta conta do Codex",
         "runsCommand": "Executa {{command}} em um terminal",
         "thenSlashCommand": "Entre e depois digite {{slashCommand}}.",
-        "signsInAgy": "Faz login do agy com o Google no seu navegador"
+        "signsInAgy": "Faz login do agy com o Google no seu navegador",
+        "signedInNextAccount": "Conectado. Sua próxima mensagem usa {{nextAccount}}.",
+        "notSignedInNextAccount": "{{agent}} não está conectado em {{account}}. Sua próxima mensagem usa {{nextAccount}}."
       },
       "antigravityAuth": {
         "chipLabel": "O Antigravity entra com {{method}}. Alterar",
@@ -26301,7 +26458,9 @@
         "comments": "{{count}} comentários",
         "unavailable": "Visualização indisponível.",
         "retry": "Tentar novamente",
-        "retryKeyHint": "Prévia indisponível. Pressione {{key}} para tentar novamente."
+        "retryKeyHint": "Prévia indisponível. Pressione {{key}} para tentar novamente.",
+        "bareReferencesStopped": "O Onça não vai mais vincular números como #123",
+        "stopLinkingBareReferences": "Deixar de mostrar esta pré-visualização para números como #123"
       },
       "webPeek": {
         "unavailable": "Nenhuma visualização para esta página."
@@ -26868,6 +27027,26 @@
         "phaseTitle": "Fase {{index}}",
         "phasePosition": "Fase {{position}}/{{phases}}",
         "notListed": "Mais {{count}} não listados"
+      },
+      "piGoal": {
+        "label": "Objetivo",
+        "statusLabel": "Status",
+        "objectiveLabel": "Objetivo",
+        "usageLabel": "Uso",
+        "tokenUsage": "{{used}} / {{budget}} tokens",
+        "status": {
+          "active": "ativo",
+          "continuation": "continuando",
+          "paused": "pausado",
+          "resumed": "retomado",
+          "cleared": "limpo",
+          "budgetLimited": "orçamento atingido",
+          "complete": "alcançado"
+        }
+      },
+      "movedProjectChat": {
+        "text": "Este projeto foi movido para o host {{distro}}, então novos chats começam lá.",
+        "open": "Novo chat lá"
       }
     },
     "tab": {
@@ -27125,6 +27304,18 @@
           "morePaths_many": "e mais {{count}} caminhos somente locais",
           "incompleteNotice": "A verificação parou cedo; outros arquivos somente locais nesta worktree também podem ser excluídos.",
           "listLabel": "Arquivos somente locais que serão excluídos"
+        },
+        "archiveHookOnlyInCheckout": "O script de arquivamento não será executado: ele está no orca.yaml do checkout, mas a raiz do projeto não tem um orca.yaml. Para executá-lo, salve o mesmo comando em Configurações do Projeto › Hooks primeiro.",
+        "lostTexts": {
+          "chatDrafts_one": "{{count}} mensagem de chat não enviada será excluída.",
+          "chatDrafts_other": "{{count}} mensagens de chat não enviadas serão excluídas.",
+          "chatDrafts_many": "{{count}} mensagens de chat não enviadas serão excluídas.",
+          "savedTerminals_one": "O texto salvo de {{count}} terminal será excluído.",
+          "savedTerminals_other": "O texto salvo de {{count}} terminais será excluído.",
+          "savedTerminals_many": "O texto salvo de {{count}} terminais será excluído.",
+          "keptFiles_one": "Edições não salvas em {{count}} arquivo, mantidas de um espaço de trabalho ausente, serão excluídas: {{files}}",
+          "keptFiles_other": "Edições não salvas em {{count}} arquivos, mantidas de um espaço de trabalho ausente, serão excluídas: {{files}}",
+          "keptFiles_many": "Edições não salvas em {{count}} arquivos, mantidas de um espaço de trabalho ausente, serão excluídas: {{files}}"
         }
       },
       "atRiskLocalFiles": {
@@ -27192,7 +27383,13 @@
       },
       "paste": {
         "clipboardUnpastable": "Não foi possível colar o arquivo copiado. Tente arrastá-lo para o terminal."
-      }
+      },
+      "draftRestored": "Rascunho não enviado restaurado no chat",
+      "draftChanged": "O painel ou o rascunho mudou. Reabra o menu para tentar novamente.",
+      "restoreDraft": "Restaurar rascunho de chat anterior",
+      "draftCopied": "Texto do rascunho e referências de arquivos copiados",
+      "draftCopyFailed": "Não foi possível copiar o rascunho",
+      "copyPreviousDraft": "Copiar rascunho de chat anterior"
     },
     "settings": {
       "TerminalInteraction": {
@@ -27351,7 +27548,15 @@
         "backgroundCompactionCopy": "Prepara resumos do contexto enquanto o agente trabalha no Codex, Claude, Pi e OpenCode 2.3.1 ou posterior. Os resumos preparados com antecedência contam para o limite de uso mesmo que o chat termine antes da compactação do contexto.",
         "backgroundCompactionSearchCompact": "compactar",
         "backgroundCompactionSearchBackground": "segundo plano",
-        "backgroundCompactionSearchContext": "contexto"
+        "backgroundCompactionSearchContext": "contexto",
+        "promptSuggestionsPredictorDisabledNote": "{{agent}} está desativado. As sugestões do Sidecar ficam pausadas até você reativá-lo ou escolher outro preditor.",
+        "promptSuggestionsPredictorDisabledRemoteNote": "{{agent}} está desativado em {{host}}. As sugestões do Sidecar ficam pausadas até você reativá-lo ou escolher outro preditor.",
+        "promptSuggestionsSearchAgents": "ACP Antigravity OpenCode Grok",
+        "bareGitHubReferencesTitle": "Vincular #123 ao GitHub no chat",
+        "bareGitHubReferencesCopy": "Abre as issues e pull requests do projeto. owner/repo#123 e URLs completas continuam vinculados.",
+        "bareGitHubReferencesSearchNumber": "número da issue",
+        "bareGitHubReferencesSearchAutolink": "link automático",
+        "bareGitHubReferencesSearchPreview": "pré-visualização"
       },
       "voice": {
         "dictationLanguage": {
@@ -28614,7 +28819,11 @@
       "turnOffAndStop": "Desativar e parar o servidor"
     },
     "paneMove": {
-      "failed": "Não foi possível mover o painel para uma nova aba."
+      "failed": "Não foi possível mover o painel para uma nova aba.",
+      "pending": "Movendo painel… A entrada está pausada.",
+      "toTabFailed": "Não foi possível mover o painel para esta aba.",
+      "unconfirmed": "O Onça não conseguiu confirmar a movimentação do painel. Verifique suas abas antes de tentar novamente.",
+      "draftsUnavailable": "Este painel só pode ser movido depois que o Onça carregar os rascunhos de chat salvos."
     },
     "claudeOldTerminalBanner": {
       "title": "Este terminal foi aberto antes da atualização de contas do Claude no Onça, então o claude aqui usa o login do Padrão do sistema.",
@@ -28723,6 +28932,10 @@
       "runHere": "Executar imediatamente no terminal atual.",
       "insertHere": "Inserir no terminal atual e aguardar até você pressionar Enter.",
       "newTabRun": "A barra de abas sempre executa este comando em um novo terminal."
+    },
+    "manualRecoveryBanner": {
+      "title": "Este terminal parou de responder",
+      "body": "O Onça já reconectou este terminal várias vezes nos últimos minutos."
     }
   },
   "fileExplorer": {
@@ -29060,7 +29273,10 @@
         "heldFreshOther": "{{count}} sessões não têm chat salvo para retomar e continuaram em execução.",
         "restartNowOne": "Reiniciar agora",
         "restartNowOther": "Reiniciar {{count}}",
-        "reasonHooksOff": "Os hooks de status do Claude estão desativados"
+        "reasonHooksOff": "Os hooks de status do Claude estão desativados",
+        "switchedElsewhere": "Trocado de {{previous}} para {{next}} pela linha de comando ou outro dispositivo.",
+        "heldUnsentOne": "1 sessão pode ter texto não enviado e ficou em {{previous}}.",
+        "heldUnsentOther": "{{count}} sessões podem ter texto não enviado e ficaram em {{previous}}."
       },
       "oauthUsage": {
         "title": "Verificar uso do Claude",
@@ -29228,7 +29444,15 @@
         "dotenv": "Chave de API do arquivo .env do Vibe",
         "keyring": "Chave de API salva pelo Vibe no chaveiro do sistema",
         "oidc": "Login no Vibe pelo navegador"
-      }
+      },
+      "title": "Mistral Vibe"
+    },
+    "heldForUnsentText": {
+      "title": "{{agent}} não foi movido para a nova conta",
+      "description": "O prompt dele em {{workspace}} pode ter texto não enviado."
+    },
+    "switchSessions": {
+      "notChecked": "Não foi possível verificar sessões de {{agent}} em execução. As que ainda estiverem rodando ficam na conta anterior até você reiniciá-las."
     }
   },
   "fileSearch": {
@@ -29405,7 +29629,9 @@
       "trustCheckFailed": "O script de arquivamento não foi executado: o Onça não conseguiu verificar a confiança de orca.yaml antes da exclusão.",
       "undecided": "O script de arquivamento não foi executado: a aprovação do hook não foi concluída antes da exclusão.",
       "notAttempted": "O script de arquivamento não foi executado: não foi tentado durante a exclusão.",
-      "openSettings": "Configurações do projeto"
+      "openSettings": "Configurações do projeto",
+      "checkoutOnly": "O script de arquivamento não foi executado: apenas o orca.yaml do checkout excluído o continha.",
+      "checkoutOnlyHowToRun": "Salve o mesmo comando em Configurações do Projeto › Hooks para executá-lo antes da próxima exclusão."
     }
   },
   "projectBoard": {
@@ -30537,6 +30763,11 @@
       "importKittyConfig": "Importar configuração do Kitty",
       "pickAppIcon": "Escolher ícone do app",
       "appIconImage": "Imagem do ícone do app"
+    },
+    "pet": {
+      "openOrca": "Abrir Onça",
+      "moveInside": "Mover de volta para o Onça",
+      "hide": "Ocultar bicho"
     }
   },
   "taskProviders": {
@@ -30675,7 +30906,17 @@
     "pasteImageFile": "Cole a imagem como arquivo para anexá-la no GitHub.",
     "imageUploadFailed": "Não foi possível anexar a imagem: {{message}}",
     "imageUploadError": "O GitHub não conseguiu enviar esta imagem.",
-    "waitForImageUploads": "Aguarde o envio das imagens terminar e tente Criar PR novamente."
+    "waitForImageUploads": "Aguarde o envio das imagens terminar e tente Criar PR novamente.",
+    "hiddenComment": {
+      "abuse": "Comentário de {{author}} marcado como abuso",
+      "duplicate": "Comentário de {{author}} marcado como duplicado",
+      "lowQuality": "Comentário de {{author}} marcado como baixa qualidade",
+      "offTopic": "Comentário de {{author}} marcado como fora do tópico",
+      "outdated": "Comentário de {{author}} marcado como desatualizado",
+      "resolved": "Comentário de {{author}} marcado como resolvido",
+      "spam": "Comentário de {{author}} marcado como spam",
+      "hidden": "Comentário oculto de {{author}}"
+    }
   },
   "agentPicker": {
     "refreshModels": "Atualizar modelos",
@@ -30775,7 +31016,8 @@
       "blockedWslGit": "Todas as worktrees precisam poder ser reparadas. Estas não podem: {{list}}. Se a pasta de uma delas não existir mais, execute git worktree remove --force seguido do caminho dela no projeto, a partir do WSL. Para as demais, confira ali a saída de git worktree list. Depois, selecione “Reparar” novamente.",
       "partial": "Alguns links de worktrees foram reparados, mas estes não: {{paths}}. Selecione “Reparar” novamente.",
       "done": "Links das worktrees reparados.",
-      "failed": "O Onça não conseguiu reparar estas worktrees. Nada foi excluído. Confira-as com git worktree list e tente novamente."
+      "failed": "O Onça não conseguiu reparar estas worktrees. Nada foi excluído. Confira-as com git worktree list e tente novamente.",
+      "recordsUnreadable": "O Onça não conseguiu ler os registros de worktrees deste repositório em {{path}}. Verifique se a pasta está acessível e escolha Reparar novamente."
     },
     "title": "Mover projetos para o host {{distro}}",
     "loading": "Verificando os projetos em {{distro}}…",
@@ -30795,7 +31037,8 @@
       "changed": "Foi movido antes e depois alterado aqui por uma versão anterior do Onça. Não será movido novamente.",
       "chatsStay": "Os chats existentes ficam neste computador. Novos chats neste projeto começam no host WSL.",
       "browserLoginsConflict": "Os logins do navegador não serão levados, porque o perfil do navegador do host já está em uso. Entre novamente nas abas do navegador do host após a movimentação.",
-      "browserLoginsNotCarried": "Os logins do navegador não serão levados para este host. Entre novamente nas abas do navegador dele após a movimentação."
+      "browserLoginsNotCarried": "Os logins do navegador não serão levados para este host. Entre novamente nas abas do navegador dele após a movimentação.",
+      "relayedPhones": "Celulares conectados por meio de outro computador não verão estes projetos depois da movimentação."
     },
     "cancel": "Cancelar",
     "progress": {
@@ -30881,7 +31124,9 @@
       "nothingMovable": "Nenhum destes projetos pode ser movido para o host {{distro}} ainda. Cada um informa o motivo.",
       "unsavedTextNotKept": "Nada foi movido, porque a movimentação não conseguiria manter as alterações não salvas dos arquivos abaixo. Salve ou desfaça essas alterações e tente novamente. Se um arquivo não estiver aberto, reabra a visualização de alterações em que você o editou, como Todas as alterações. Reiniciar o Onça também permite iniciar a movimentação, mas pode descartar essas alterações.",
       "windowNotSaved": "Nada foi movido, porque uma janela do Onça não conseguiu salvar a tempo o texto não salvo. Tente novamente.",
-      "windowNotPaused": "Nada foi movido, porque o Onça não conseguiu pausar a janela “{{window}}”. Tente novamente. Se isso continuar acontecendo, feche essa janela primeiro."
+      "windowNotPaused": "Nada foi movido, porque o Onça não conseguiu pausar a janela “{{window}}”. Tente novamente. Se isso continuar acontecendo, feche essa janela primeiro.",
+      "distroReplaced": "{{distro}} foi substituída, restaurada ou importada novamente desde a última vez que o Onça a usou, então nada foi movido. Para continuar com ela como está agora, escolha Mover para o host no host {{distro}} em Configurações.",
+      "distroUnverified": "O Onça não conseguiu verificar com o Windows se {{distro}} ainda é a mesma distribuição, então nada foi movido. Tente novamente."
     },
     "step": {
       "preparing": "Preparando",
@@ -31031,7 +31276,9 @@
       "autoMovedNoticeSkippedNamed_one": "{{count}} projeto permaneceu neste computador porque a pasta dele já é um projeto no host WSL: {{names}}. Remova a cópia de que você não precisa. Para manter a cópia deste computador, remova primeiro o projeto no host {{distro}} e depois use Mover projetos nesse host em Configurações.",
       "autoMovedNoticeSkippedNamed_many": "{{count}} projetos permaneceram neste computador porque a pasta deles já é um projeto no host WSL: {{names}}. Remova a cópia de que você não precisa. Para manter a cópia deste computador, remova primeiro o projeto no host {{distro}} e depois use Mover projetos nesse host em Configurações.",
       "autoMovedNoticeSkippedNamed_other": "{{count}} projetos permaneceram neste computador porque a pasta deles já é um projeto no host WSL: {{names}}. Remova a cópia de que você não precisa. Para manter a cópia deste computador, remova primeiro o projeto no host {{distro}} e depois use Mover projetos nesse host em Configurações.",
-      "autoMovedNoticeSkippedNamesMore": "{{names}} e mais {{others}}"
+      "autoMovedNoticeSkippedNamesMore": "{{names}} e mais {{others}}",
+      "finishedEarlierMove": "O Onça concluiu uma movimentação anterior para o host {{distro}}. Escolha Verificar novamente para mover os projetos restantes agora.",
+      "distroReplacedOrImported": "{{distro}} foi substituída, restaurada ou importada novamente desde a última vez que o Onça a usou. Se for a distribuição que você quer, escolha Mover para o host e seus projetos seguem para lá. Se não for, remova o host do Onça. Nada dentro da distribuição é excluído."
     },
     "bridgePrompt": {
       "label": "Mover projetos para o host {{distro}}",
@@ -31190,7 +31437,9 @@
       "agentCommandMissing": "O agente de automação não iniciou; este host não conseguiu executar seu comando ({{missingCommandLine}}).",
       "agentNoResultWithin6h": "{{agent}} não informou um resultado em 6 horas. Abra o chat antes de executar novamente.",
       "agentUnconfirmedAfterRestart": "{{agent}} não conseguiu confirmar esta execução após o Onça reiniciar. Abra o espaço de trabalho antes de executar novamente.",
-      "agentStoppedReporting": "{{agent}} parou de informar o resultado desta execução. Abra o chat antes de executar novamente."
+      "agentStoppedReporting": "{{agent}} parou de informar o resultado desta execução. Abra o chat antes de executar novamente.",
+      "precheckExitLine": "Saída {{exitCode}} · {{line}}",
+      "agentStoppedOnError": "{{agent}} parou com um erro antes de concluir esta execução."
     },
     "extraAgentArgs": {
       "errors": {
@@ -31365,7 +31614,11 @@
         "rerunPermissionDenied": "Você não tem permissão para executar verificações novamente neste repositório. Verifique os escopos do seu token do GitHub.",
         "rerunTargetNotFound": "O recurso do GitHub a ser executado novamente não foi encontrado — ele pode ter expirado ou sido excluído.",
         "rerunRejected": "Não foi possível executar as verificações novamente — {{detail}}",
-        "rerunFailed": "Falha ao executar as verificações novamente: {{detail}}"
+        "rerunFailed": "Falha ao executar as verificações novamente: {{detail}}",
+        "reviewBodyRequired": "Escreva um comentário para enviar esta revisão.",
+        "reviewHeadChanged": "Atualize o pull request e revise o commit mais recente antes de enviar.",
+        "reviewOwnPullRequest": "O GitHub não permite aprovar ou solicitar alterações no seu próprio pull request.",
+        "reviewPendingElsewhere": "Você tem uma revisão em andamento no GitHub para este pull request. Envie ou descarte-a no GitHub primeiro."
       },
       "gitlab": {
         "projectUnresolved": "Não foi possível determinar o projeto do GitLab para este repositório",
@@ -31946,7 +32199,12 @@
         "face": "Gerar uma imagem",
         "agent": "Gerar com {{agent}}",
         "setupAgents": "Configure o Codex, o Grok ou o Antigravity para gerar imagens.",
-        "signInForPicture": "Entre para gerar uma imagem"
+        "signInForPicture": "Entre para gerar uma imagem",
+        "tryAgain": "Tentar novamente",
+        "discard": "Descartar",
+        "unsaved": "Nova imagem, ainda não salva: {{description}}",
+        "readyFor": "Nova imagem pronta para {{name}}",
+        "checking": "Verificando…"
       },
       "intake": {
         "tooBig": "Essa imagem tem mais de 10 MB.",
@@ -33152,14 +33410,16 @@
         "replyOrPick": "Responda ou escolha uma opção",
         "replyingTo": "Respondendo a:",
         "hideReplyingTo": "Ocultar",
-        "replyTo": "Responder a {{name}}…"
+        "replyTo": "Responder a {{name}}…",
+        "replyingToSelected": "“Respondendo a” selecionado. Pressione Backspace novamente para ocultar."
       },
       "group": {
         "new": "Novos: {{count}}",
         "closed": "Fechados",
         "showMore": "Mostrar mais {{count}}",
         "stale": "Parados",
-        "snoozed": "Adiados"
+        "snoozed": "Adiados",
+        "showFewer": "Mostrar menos"
       },
       "link": {
         "automation": "Automação",
@@ -33961,7 +34221,8 @@
       },
       "claimWindowFailed": "Não foi possível adicionar este grupo a esta janela.",
       "attachmentsHostUnreachable": "Não é possível alcançar {{host}}. Verifique se ele está online e conectado e tente novamente.",
-      "needsTwoBots": "Um grupo precisa de pelo menos dois bots."
+      "needsTwoBots": "Um grupo precisa de pelo menos dois bots.",
+      "noBotAsked": "Nenhum bot foi chamado. Mencione um com @Nome ou altere Respostas."
     },
     "host": {
       "botWorkspaceUnavailable": "O espaço de trabalho deste agente não está disponível aqui agora, então a página não pode ser aberta nele.",
@@ -34957,7 +35218,8 @@
         "desktopOnly": "Faça login pelo Onça em {{host}}.",
         "denied": "O acesso não foi permitido.",
         "expired": "O login expirou. Tente novamente.",
-        "couldNotSignIn": "Não foi possível fazer login. Tente novamente."
+        "couldNotSignIn": "Não foi possível fazer login. Tente novamente.",
+        "noKeyring": "Este computador não tem chaveiro do sistema, então o Onça não consegue salvar um login aqui."
       },
       "lostLogin": "O login ou a chave salvos estão ausentes"
     },
@@ -35939,7 +36201,8 @@
       "saveFailed": "Não foi possível salvar os itens fixados neste dispositivo.",
       "removed": "Fixação de {{name}} removida",
       "position": "{{name}}, {{at}} de {{count}}",
-      "last": "Última decisão pendente"
+      "last": "Última decisão pendente",
+      "also": "Também fixados:"
     },
     "folders": {
       "none": "Sem pasta",
@@ -35998,6 +36261,15 @@
     "chatAgentSwitch": {
       "thisChatOnly": "Somente este chat",
       "defaultStays": "O padrão de {{name}} continua sendo {{agent}}. Troque no Home Chat para alterá-lo."
+    },
+    "sendTask": {
+      "menu": "Enviar para bot…",
+      "title": "Enviar para bot em um novo chat",
+      "note": "O que ele deve fazer?",
+      "send": "Enviar",
+      "moreWorkspaceActions": "Mais ações do espaço de trabalho",
+      "notSent": "Não foi possível enviar para {{bot}}. Tente novamente.",
+      "unavailable": "{{bot}} não pode receber isso agora. Escolha outro bot."
     }
   },
   "speechModelUpdate": {
@@ -36046,7 +36318,8 @@
       "notWindowsDrive": "Uma pasta deste projeto não está em uma unidade do Windows.",
       "gitMissing": "Git para Windows não está instalado. Instale-o em git-scm.com e tente novamente.",
       "wslWorktrees": "O Git do WSL criou estes espaços de trabalho, que o Git for Windows não consegue ler: {{paths}}. Selecione “Repair” para que apontem para caminhos do Windows. Depois disso, o git nos terminais do WSL não poderá usá-los, assim como acontece com espaços de trabalho criados pelo Git for Windows. Você também pode removê-los ou continuar usando o Git do WSL neste projeto.",
-      "worktreeFolder": "Novos espaços de trabalho para este projeto estão definidos para entrar no WSL. Escolha primeiro uma pasta em uma unidade do Windows nas configurações deste projeto."
+      "worktreeFolder": "Novos espaços de trabalho para este projeto estão definidos para entrar no WSL. Escolha primeiro uma pasta em uma unidade do Windows nas configurações deste projeto.",
+      "worktreeLinksUnreadable": "O Onça não conseguiu ler os registros de worktrees deste repositório em {{path}}, então não converteu. Verifique se a pasta está acessível e tente novamente."
     },
     "legacyDescription": "O Onça executa o Git para este projeto no Windows, exceto comandos do espaço de trabalho, que rodam em {{distro}}. Escolha um único Git para tudo; terminais e agentes permanecem em {{distro}}.",
     "useWslGit": "Usar Git do WSL"
@@ -36060,7 +36333,8 @@
       "useWindows": "Usar Windows",
       "dontAskAgain": "Não perguntar novamente",
       "movedWorkspace": "Os agentes do espaço de trabalho de {{name}} em {{from}} passarão a iniciar com a configuração de {{to}}; os terminais continuam iniciando em {{from}}.",
-      "movedWorkspaceFix": "Se não for isso que você quer, defina antes o projeto como Windows ou como a própria distribuição nas Configurações."
+      "movedWorkspaceFix": "Se não for isso que você quer, defina antes o projeto como Windows ou como a própria distribuição nas Configurações.",
+      "existingKeep": "Os projetos existentes mantêm o runtime que usam agora."
     },
     "project": {
       "title": "Executar {{name}} no Windows",
@@ -37278,7 +37552,9 @@
       "runsOnTargetHost": "A clonagem é executada sem interação (BatchMode=yes) na máquina onde o repositório será armazenado, usando as chaves SSH e o agente dessa máquina em vez dos deste computador.",
       "sshPassphrase": "Uma chave protegida por frase secreta não pode solicitar sua digitação nessa máquina. Carregue-a em um agente nessa máquina (ssh-add) e tente novamente.",
       "untrustedHostKey": "Essa máquina ainda não confia nesta chave de host — conecte-se uma vez a partir de um shell nessa máquina para registrá-la no arquivo known_hosts dela.",
-      "httpsSignIn": "Esta clonagem não pode solicitar que você entre na sua conta, então o Git precisa de uma credencial salva para este host na máquina que realiza a clonagem (para o GitHub, entre com gh auth login e depois execute gh auth setup-git). Se houver várias contas salvas, indique qual usar na URL: https://<username>@<host>/<owner>/<repo>.git"
+      "httpsSignIn": "Esta clonagem não pode solicitar que você entre na sua conta, então o Git precisa de uma credencial salva para este host na máquina que realiza a clonagem (para o GitHub, entre com gh auth login e depois execute gh auth setup-git). Se houver várias contas salvas, indique qual usar na URL: https://<username>@<host>/<owner>/<repo>.git",
+      "destinationNotEmpty": "O destino já existe e não está vazio. Clone em uma pasta com outro nome, exclua a pasta existente ou adicione o repositório existente em vez disso.",
+      "destinationNotEmptyAtPath": "O destino já existe e não está vazio: {{path}}. Clone em uma pasta com outro nome, exclua a pasta existente ou adicione o repositório existente em vez disso."
     }
   },
   "resetUndo": {
