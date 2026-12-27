@@ -42,7 +42,7 @@ const THREAD_TURN: DispatchCreator = {
 const ORCA_TURN: DispatchCreator = { kind: 'terminal', handle: COORDINATOR }
 const BOT_SESSION = '7d3c1e52-9a4b-4f0e-8c21-5b6a7f8e9d01'
 if (!isOrcaSessionId(BOT_SESSION)) {
-  throw new Error('fixture needs an Orca session id')
+  throw new Error('fixture needs an Onça session id')
 }
 
 /** A Run coordinated by `creator`'s terminal or, for a session creator, by that session. */

@@ -217,7 +217,7 @@ describe('settings.json', () => {
     expect(fileValues()).toEqual({ 'terminal.fontSize': 12 })
   })
 
-  it('writes a change on the next launch when Orca stopped before saving the file', async () => {
+  it('writes a change on the next launch when Onça stopped before saving the file', async () => {
     writeFileSync(path, '{"terminal.fontSize": 18}')
     const first = await launch()
     first.store.updateSettings({ terminalFontSize: 22 })

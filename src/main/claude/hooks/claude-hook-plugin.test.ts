@@ -19,7 +19,7 @@ const detects = (command: string): boolean =>
   )
 
 describe('CLAUDE_MANAGED_HOOK_COMMAND_PATTERN', () => {
-  it('recognizes every command form Orca writes for Claude', () => {
+  it('recognizes every command form Onça writes for Claude', () => {
     const posix = '/home/u/.orca/agent-hooks/claude-hook.sh'
     const nativeExe = 'C:\\Users\\u\\.orca\\agent-hooks\\orca-agent-hook.exe'
     const encoded = getWindowsManagedLifecycleHook(
@@ -41,7 +41,7 @@ describe('CLAUDE_MANAGED_HOOK_COMMAND_PATTERN', () => {
   })
 
   // Tools that drop only the `hooks` key leave Orca's statusLine behind (#16771).
-  it("does not take Orca's statusLine for a hook", () => {
+  it("does not take Onça's statusLine for a hook", () => {
     expect(
       detects(getManagedStatusLineCommand('/home/u/.orca/agent-hooks/claude-statusline.sh'))
     ).toBe(false)

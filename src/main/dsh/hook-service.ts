@@ -118,10 +118,10 @@ function writePatchText(configPath: string, text: string): void {
 }
 
 const FLOW_STYLE_DETAIL =
-  'The DSH home patch is a flow-style sequence ([…]); rewrite it as a block sequence (one `- ` entry per line) so Orca can add its hooks without breaking it'
+  'The DSH home patch is a flow-style sequence ([…]); rewrite it as a block sequence (one `- ` entry per line) so Onça can add its hooks without breaking it'
 
 const WITHHELD_DETAIL =
-  'Orca keeps its hooks out of the DSH patch until then: afterwards, restart Orca on this machine to add them.'
+  'Onça keeps its hooks out of the DSH patch until then: afterwards, restart Onça on this machine to add them.'
 
 function status(
   configPath: string,
@@ -147,7 +147,7 @@ async function buildStatus(
   checkPackages: () => Promise<DshHookPackagesCheck>
 ): Promise<AgentHookInstallStatus> {
   if (managedText === null) {
-    return status(configPath, 'error', 'Could not read Orca managed hooks file')
+    return status(configPath, 'error', 'Could not read Onça managed hooks file')
   }
   // Check refusal first: an absent managed pointer would otherwise hide the actionable error.
   if (isDshPatchFileUnappendable(patchText)) {
@@ -171,7 +171,7 @@ async function buildStatus(
       'not_installed',
       pointer === undefined
         ? null
-        : `The Orca patch block points at ${pointer}, not the Orca managed hooks file`
+        : `The Onça patch block points at ${pointer}, not the Onça managed hooks file`
     )
   }
   if (missing.length === 0) {

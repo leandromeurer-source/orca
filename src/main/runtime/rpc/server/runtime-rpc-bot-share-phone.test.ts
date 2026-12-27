@@ -154,7 +154,7 @@ function phoneAsk() {
 }
 
 describe('a teammate’s phone key', () => {
-  it('is refused to a phone’s own key, and leaves no row when Orca Cloud took no credential', async () => {
+  it('is refused to a phone’s own key, and leaves no row when Onça Cloud took no credential', async () => {
     const computer = await teammateComputer()
     const first = await provision(computer, phoneAsk().params)
     const phone = server.getBotShareDevices()!.get(first.deviceId)!
@@ -188,7 +188,7 @@ describe('a phone the share is gone for', () => {
 })
 
 describe('the phone credential outbox', () => {
-  it('keeps a removal Orca Cloud refused, and one whose write failed, until a later drain takes it', async () => {
+  it('keeps a removal Onça Cloud refused, and one whose write failed, until a later drain takes it', async () => {
     let answers = false
     const deletes: string[] = []
     const cloud = {

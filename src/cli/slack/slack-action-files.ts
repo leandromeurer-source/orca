@@ -183,7 +183,7 @@ export async function saveDownload(
     if (!resolved || !isCommittedAgentSessionAttachmentPath(resolved)) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Refused to read a download outside the Orca attachment store.'
+        'Refused to read a download outside the Onça attachment store.'
       )
     }
     storedPath = resolved
@@ -192,7 +192,7 @@ export async function saveDownload(
   if (file.data === undefined && !storedPath && !link) {
     throw new RuntimeClientError(
       'cloud_lacks_direct_files',
-      "Orca Cloud didn't send a link to the file; update Orca and try again."
+      "Onça Cloud didn't send a link to the file; update Onça and try again."
     )
   }
   const { path, handle } = await openDownload(cwd, out, file)
@@ -238,7 +238,7 @@ async function streamDownload(
       }
       throw new RuntimeClientError(
         'unavailable',
-        "Orca Cloud didn't answer; nothing was saved. Try again in a moment."
+        "Onça Cloud didn't answer; nothing was saved. Try again in a moment."
       )
     }
     if (!response.ok || !response.body) {

@@ -253,7 +253,7 @@ describe.skipIf(platform === 'win32')('a Claude account selected for a WSL distr
   it.each([
     ['is stopped', []],
     ['can not be listed', null]
-  ])('outlives an Orca restart while the distro %s', async (_, list) => {
+  ])('outlives an Onça restart while the distro %s', async (_, list) => {
     wsl.run.mockClear()
     // Saved, then Orca quit: its waiting write is gone.
     selected = 'b'

@@ -5,9 +5,9 @@ import {
 
 /** How the text Orca puts ahead of a person's words can open. */
 const ORCA_CONTEXT_OPENINGS = [
-  '[Orca: ',
-  '[Orca rules update: ',
-  '[Orca sent this ',
+  '[Onça: ',
+  '[Onça rules update: ',
+  '[Onça sent this ',
   '[Your MEMORY.md changed outside this chat',
   '[Your memory/ topic files changed outside this chat',
   '[Your SOUL.md was updated;',

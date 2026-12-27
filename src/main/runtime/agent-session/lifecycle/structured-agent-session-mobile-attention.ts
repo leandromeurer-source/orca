@@ -241,7 +241,7 @@ export function createStructuredAttentionMobileDelivery(
         ...(isBotSession ? { agentBotSession: true as const } : {})
       }
       const { title, body } = questionId
-        ? { title: 'Orca', body: 'An agent needs your attention. Open Orca to view.' }
+        ? { title: 'Onça', body: 'An agent needs your attention. Open Onça to view.' }
         : buildNotificationOptions(
             notificationNeedsSlackReplyCheck(request) && deps.repliesInSlack?.(sessionId)
               ? { ...request, agentRepliesInSlack: true }

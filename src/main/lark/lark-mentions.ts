@@ -118,6 +118,6 @@ export function larkMentionNote(
     }
   }
   return tagged.size > 0
-    ? `[Orca: tagged in their message: ${[...tagged.values()].slice(0, MAX_NOTED_MENTIONS).join(', ')}]`
+    ? `[Onça: tagged in their message: ${[...tagged.values()].slice(0, MAX_NOTED_MENTIONS).join(', ')}]`
     : undefined
 }

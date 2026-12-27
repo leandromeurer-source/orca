@@ -26,13 +26,13 @@ import type { OrcaRuntimeRpcServer } from '../runtime-rpc'
 const DELEGATED_OFFER_TTL_MS = 10 * 60 * 1000
 
 const NO_LAN_ROUTE_GUIDANCE =
-  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with Orca Relay on your computer, or open this server to your network.'
+  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with Onça Relay on your computer, or open this server to your network.'
 
 const DESKTOP_NO_LAN_ROUTE_GUIDANCE =
-  'This host only listens on itself, so your phone can’t reach it on your local network. Use Orca Relay instead.'
+  'This host only listens on itself, so your phone can’t reach it on your local network. Use Onça Relay instead.'
 
 const NO_ROUTE_GUIDANCE =
-  'Sign this server in to Orca so your phone can reach it through Orca Relay while your computer sleeps.'
+  'Sign this server in to Onça so your phone can reach it through Onça Relay while your computer sleeps.'
 
 export type ChainedOfferServer = Pick<
   OrcaRuntimeRpcServer,
@@ -216,9 +216,9 @@ function phoneGuidance(offer: PairingOfferUnavailable): string {
     case 'relay_signed_out':
       return NO_ROUTE_GUIDANCE
     case 'relay_not_entitled':
-      return 'Orca Relay isn’t included with the Orca account this server is signed in to.'
+      return 'Onça Relay isn’t included with the Onça account this server is signed in to.'
     default:
-      return 'Orca Relay could not create a pairing invite for this server. Try again.'
+      return 'Onça Relay could not create a pairing invite for this server. Try again.'
   }
 }
 

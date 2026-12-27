@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron'
+import { BrowserWindow } from 'electron'
 import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
 import { setMainUiLanguage } from '../../i18n/main-i18n'
 import {
@@ -110,7 +110,7 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
   logStartupMilestone('i18n-ready')
   wireWindowMenuRegistrySync()
   registerAppMenu({
-    appMenuLabel: state.devInstanceIdentity?.name ?? app.name,
+    appMenuLabel: state.devInstanceIdentity?.name ?? 'Onça',
     ...getAppMenuQuitHandlers(),
     onCheckForUpdates: (options) => {
       runUserInitiatedUpdateCheck(options)

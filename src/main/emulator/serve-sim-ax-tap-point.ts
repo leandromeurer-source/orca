@@ -38,7 +38,7 @@ export async function deviceTapPointForAxPoint(
   if (!mapped) {
     throw new EmulatorError(
       'emulator_error',
-      `Nothing was tapped: the app is drawn ${appOrientation} and Orca cannot tell which way the simulator is turned. Run \`orca emulator rotate ${appOrientation === 'landscape' ? 'landscape_left' : 'portrait'}\` and retry.`
+      `Nothing was tapped: the app is drawn ${appOrientation} and Onça cannot tell which way the simulator is turned. Run \`orca emulator rotate ${appOrientation === 'landscape' ? 'landscape_left' : 'portrait'}\` and retry.`
     )
   }
   return mapped

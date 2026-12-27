@@ -15,7 +15,7 @@ import { botToolRedirectUri } from './bot-tool-sign-in-flows'
 import { FakeApp, form } from './bot-tool-oauth-fake-app.test-support'
 import { orcaClientMetadata } from './bot-tool-oauth-client-metadata.test-support'
 
-describe('signing in with Orca’s client ID metadata document', () => {
+describe('signing in with Onça’s client ID metadata document', () => {
   // Every sign-in made with Orca's client ID metadata document names this address: it must never move.
   const CLIENT_METADATA_URL = 'https://orca.dev/docs/oauth/client-metadata.json'
   const REDIRECT = 'http://127.0.0.1:43210/callback'

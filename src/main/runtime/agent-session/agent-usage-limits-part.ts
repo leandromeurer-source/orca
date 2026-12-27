@@ -127,7 +127,7 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
     }
     const detail = submitted
       ? 'Enter was sent, but no turn was observed.'
-      : 'Orca could not submit the continuation.'
+      : 'Onça could not submit the continuation.'
     observeWithheldRestartContinue(
       db,
       dispatchId,

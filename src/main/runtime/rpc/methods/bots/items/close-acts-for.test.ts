@@ -149,7 +149,7 @@ describe('whom a close keeps its item acting for', () => {
     ).toBe('for Dana via Slack, not your owner')
   })
 
-  it('keeps a paired device Orca cannot place as the owner as someone unknown', async () => {
+  it('keeps a paired device Onça cannot place as the owner as someone unknown', async () => {
     records = { home: OWNER }
     host.newest = [message({ typedBy: { by: 'device', deviceId: 'd1' } })]
     expect(await closing('home', await added('home'))).toEqual([...OWNER, { kind: 'unknown' }])

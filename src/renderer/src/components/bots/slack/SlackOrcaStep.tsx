@@ -51,7 +51,7 @@ export function SlackOrcaStep({
         <p className="text-sm">
           {t(
             'bots.slack.orca.already',
-            '{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.',
+            '{{workspace}} already has Onça in Slack. Press Allow there to add {{name}}.',
             { workspace: step.teamName ?? step.teamId, name: botName }
           )}
         </p>
@@ -66,7 +66,7 @@ export function SlackOrcaStep({
           <p className="text-sm text-muted-foreground">
             {t(
               'bots.slack.orca.waitingDetail',
-              'Finish in Slack. If an admin has to approve Orca, come back here once they do.'
+              'Finish in Slack. If an admin has to approve Onça, come back here once they do.'
             )}
           </p>
         </div>

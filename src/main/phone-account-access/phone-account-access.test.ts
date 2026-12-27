@@ -318,7 +318,7 @@ afterEach(async () => {
   rmSync(root, { recursive: true, force: true })
 })
 
-describe('when a computer calls Orca Cloud', () => {
+describe('when a computer calls Onça Cloud', () => {
   it('makes no request signed out, switched off or on a server, and stops at once when turned off', async () => {
     access.start()
     await settle(2 * HOUR_MS)
@@ -500,7 +500,7 @@ describe('a phone that asks to open this computer', () => {
     expect(rows()).toEqual([])
   })
 
-  it('is the phone its pass names, whatever Orca Cloud claims, and no other can read its code', async () => {
+  it('is the phone its pass names, whatever Onça Cloud claims, and no other can read its code', async () => {
     await start()
     cloud.removed = ['rtf_lost']
     cloud.asks = [ask({ accountId: 'bob', sessionId: 'rtf_lost', sealKey: b64(thief.publicKey) })]

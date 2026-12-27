@@ -135,18 +135,18 @@ export function withConversationNotes(
   const itemMail = sender === BOT_ITEM_MAIL_SENDER
   const itemAnswer = `if this needs an answer, give it on the item with \`${cliCommand} bot item comment <n> --text '...'\`, attaching any files with \`--file <path>\` on that comment.`
   const place = itemMail
-    ? `[Orca: ${itemAnswer}${
+    ? `[Onça: ${itemAnswer}${
         !bound
           ? ''
           : bound.answersThere
             ? ` Your final message goes to ${bound.place} with the outcome.`
-            : ` This mail did not come from ${bound.place}, so your final message stays in Orca.`
+            : ` This mail did not come from ${bound.place}, so your final message stays in Onça.`
       }]`
     : !bound
       ? null
       : bound.answersThere
-        ? `[Orca: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
-        : `[Orca: this mail did not come from ${bound.place}, so your final message stays in Orca.]`
+        ? `[Onça: your final message and \`${cliCommand} bot reply\` (with any files) go to ${bound.place}.]`
+        : `[Onça: this mail did not come from ${bound.place}, so your final message stays in Onça.]`
   const placed = [{ type: 'text' as const, text: place ? `${text}\n\n${place}` : text }]
   if (itemMail || bound?.answersThere) {
     return [placed]

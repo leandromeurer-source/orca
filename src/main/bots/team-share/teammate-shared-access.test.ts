@@ -231,7 +231,7 @@ describe('teammate share removal', () => {
     }
   })
 
-  it('ends at startup a teammate’s workspace whose share went while Orca was off, a terminal no run registered too', async () => {
+  it('ends at startup a teammate’s workspace whose share went while Onça was off, a terminal no run registered too', async () => {
     const r = await rig()
     startTerminalsOnTheHost(r)
     const K = homeKey(r)

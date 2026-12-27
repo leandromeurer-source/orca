@@ -47,7 +47,7 @@ describe('browser tunnel destination policy', () => {
     expect(browserTunnelTargetBlockReason(host, port)).toBe('link_local')
   })
 
-  it("blocks only the host's own reserved Orca listener ports, and only while reserved", () => {
+  it("blocks only the host's own reserved Onça listener ports, and only while reserved", () => {
     const release = reserveBrowserTunnelOrcaListenerPort(6768)
     cleanups.push(release)
 

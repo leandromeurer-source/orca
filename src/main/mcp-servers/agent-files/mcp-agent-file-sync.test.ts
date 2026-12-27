@@ -126,7 +126,7 @@ async function setUp() {
   return { homeDir, folder, paths }
 }
 
-describe("Orca's servers in agents' own MCP files", () => {
+describe("Onça's servers in agents' own MCP files", () => {
   it('keeps every original Cursor server in the backup across Move all and its bridge syncs', async () => {
     const { homeDir, folder, paths } = await setUp()
     const original =
@@ -249,7 +249,7 @@ describe("Orca's servers in agents' own MCP files", () => {
       expect(readdirSync(dirname(paths.droid))).toEqual(['mcp.json'])
     }
   )
-  it('rebuilds a file Orca wrote that a crash left blank from the user’s text, keeping the backup', async () => {
+  it('rebuilds a file Onça wrote that a crash left blank from the user’s text, keeping the backup', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'orca'))
     for (const agent of ['grok', 'cursor'] as const) {

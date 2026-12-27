@@ -150,7 +150,7 @@ describe('Lark prompt lifecycle', () => {
     return { server, service, stateStore, fake }
   }
 
-  it('posts prompts without an in-memory turn and masks Orca-raised prompts in groups', async () => {
+  it('posts prompts without an in-memory turn and masks Onça-raised prompts in groups', async () => {
     const { server, stateStore, fake } = await createHarness()
     const dmExternalId = larkConversationExternalId(APP_SCOUT, 'oc_dm_no_turn')
     stateStore.upsertThread({
@@ -248,7 +248,7 @@ describe('Lark prompt lifecycle', () => {
           (op) =>
             op.kind === 'reply' &&
             op.targetId === 'om_group_root_saved' &&
-            op.content?.includes('Needs attention in Orca.')
+            op.content?.includes('Needs attention in Onça.')
         )
       ).toBe(true)
     )
@@ -262,7 +262,7 @@ describe('Lark prompt lifecycle', () => {
       )
     ).toHaveLength(1)
   })
-  it('closes a card answered in Orca mid-post and refuses stale taps without reopening', async () => {
+  it('closes a card answered in Onça mid-post and refuses stale taps without reopening', async () => {
     const { server, fake } = await createHarness()
     const externalId = larkConversationExternalId(APP_SCOUT, 'oc_dm_race')
     const base = {

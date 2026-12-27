@@ -49,7 +49,7 @@ function loadEmittedModule(
   options: { env: Record<string, string | undefined>; argv?: string[] }
 ): SentinelRuntime {
   const fsCalls = vi.fn((op: string, path: string) => {
-    throw new Error(`unexpected ${op}(${path}) outside Orca`)
+    throw new Error(`unexpected ${op}(${path}) outside Onça`)
   })
   const fsMock = {
     statSync: (path: string) => fsCalls('statSync', path),
@@ -57,13 +57,13 @@ function loadEmittedModule(
     existsSync: (path: string) => fsCalls('existsSync', path)
   }
   const connectMock = vi.fn(() => {
-    throw new Error('unexpected connection outside Orca')
+    throw new Error('unexpected connection outside Onça')
   })
   const setTimeoutMock = vi.fn(() => {
-    throw new Error('unexpected setTimeout outside Orca')
+    throw new Error('unexpected setTimeout outside Onça')
   })
   const setIntervalMock = vi.fn(() => {
-    throw new Error('unexpected setInterval outside Orca')
+    throw new Error('unexpected setInterval outside Onça')
   })
   const env: Record<string, string | undefined> = { ...options.env }
   const module: { exports: Record<string, unknown> } = { exports: {} }
@@ -87,7 +87,7 @@ function loadEmittedModule(
       platform: 'linux',
       cwd: () => '/tmp/worktree',
       kill: () => {
-        throw new Error('unexpected process.kill outside Orca')
+        throw new Error('unexpected process.kill outside Onça')
       }
     },
     console: { warn: vi.fn(), error: vi.fn(), log: vi.fn() },
@@ -113,7 +113,7 @@ const ENDPOINT_ONLY_ENV = {
   ORCA_AGENT_HOOK_TOKEN: 'secret-token'
 }
 
-describe('Amp plugin outside Orca', () => {
+describe('Amp plugin outside Onça', () => {
   it.each([undefined, ''])(
     'registers zero handlers and never allows tool.call when ORCA_PANE_KEY is %j',
     (paneKey) => {

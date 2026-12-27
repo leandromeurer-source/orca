@@ -35,7 +35,7 @@ function folder(): string {
 }
 
 it.skipIf(process.platform === 'win32')(
-  'replaces a destination symlink and never traverses a symlinked config directory outside Orca home',
+  'replaces a destination symlink and never traverses a symlinked config directory outside Onça home',
   async () => {
     const home = folder()
     const user = folder()

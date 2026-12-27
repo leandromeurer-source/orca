@@ -197,7 +197,7 @@ it('refuses a stale Telegram tap without reopening the card', async () => {
   ).toHaveLength(1)
 })
 
-it('never rewrites a settled Telegram card on double tap, two people, or after Orca answers', async () => {
+it('never rewrites a settled Telegram card on double tap, two people, or after Onça answers', async () => {
   const h = await createHarness()
   h.bot.members.push({
     id: '500002',
@@ -244,5 +244,5 @@ it('never rewrites a settled Telegram card on double tap, two people, or after O
   })
   await vi.waitFor(() => expect(h.edits('Edit summary')).toHaveLength(1))
   await h.tap('Edit summary')
-  expect(h.edits('Edit summary')).toEqual(['Edit\n\nEdit summary\n\n✓ Allow in Orca'])
+  expect(h.edits('Edit summary')).toEqual(['Edit\n\nEdit summary\n\n✓ Allow in Onça'])
 })

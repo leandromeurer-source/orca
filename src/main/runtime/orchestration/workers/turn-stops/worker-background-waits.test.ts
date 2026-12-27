@@ -224,7 +224,7 @@ describe('a worker waiting on its own background task', () => {
 
     beforeEach(() => {
       if (!isOrcaSessionId(SESSION)) {
-        throw new Error('test session id must be an Orca session id')
+        throw new Error('test session id must be an Onça session id')
       }
       chatDispatch = db.dispatches.createDispatchContext({
         taskId: db.tasks.createTask({ spec: 'watch CI', runId }).id,

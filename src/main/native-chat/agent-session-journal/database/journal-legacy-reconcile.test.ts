@@ -97,7 +97,7 @@ function items(db: Database.Database, sessionId: string): string[] {
     .map((row) => String(row.item_id))
 }
 
-it('keeps every chat and turn an older Orca saved after a downgrade, without changing either side', async () => {
+it('keeps every chat and turn an older Onça saved after a downgrade, without changing either side', async () => {
   const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))
@@ -246,7 +246,7 @@ it('fills in revisions for chats converted before they were kept, then still kee
   ).toEqual({ value: '1' })
 })
 
-it('records a chat it cannot keep and does not retry it until the older Orca writes it again', async () => {
+it('records a chat it cannot keep and does not retry it until the older Onça writes it again', async () => {
   const root = mkdtempSync(join(tmpdir(), 'orca-legacy-reconcile-'))
   cleanup.push(() => rmSync(root, { recursive: true, force: true }))
   const { db: original } = openJournalDatabase(journalDatabasePath(root))

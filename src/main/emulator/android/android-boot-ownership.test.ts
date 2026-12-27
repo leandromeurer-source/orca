@@ -63,7 +63,7 @@ const backend = (bootTimeoutMs = 5_000): AndroidEmulatorBackend =>
 const closePane = (android: AndroidEmulatorBackend): Promise<void> =>
   android.shutdownDevice('emulator-5554', { onlyIfBootedByOrca: true })
 
-describe('which Android emulators Orca powers off', () => {
+describe('which Android emulators Onça powers off', () => {
   let child = new EventEmitter()
   beforeEach(() => {
     host.instances = []
@@ -74,7 +74,7 @@ describe('which Android emulators Orca powers off', () => {
   })
 
   it.each(['Tablet', 'Pixel'])(
-    "leaves the user's %s running after it takes over the serial of one Orca booted",
+    "leaves the user's %s running after it takes over the serial of one Onça booted",
     async (avd) => {
       const android = backend()
       await android.ensureBooted('Pixel')
@@ -88,7 +88,7 @@ describe('which Android emulators Orca powers off', () => {
     }
   )
 
-  it("leaves the user's emulator running when Orca's own launch lost the AVD lock to it", async () => {
+  it("leaves the user's emulator running when Onça's own launch lost the AVD lock to it", async () => {
     host.launched = (launched) => {
       start('Pixel')
       queueMicrotask(() => launched.emit('exit', 1, null))

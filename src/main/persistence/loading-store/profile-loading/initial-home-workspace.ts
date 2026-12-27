@@ -85,7 +85,7 @@ async function createHomeFolder(): Promise<HomeReservation> {
     return reservation
   } catch (error) {
     console.warn('[startup] Default projects directory unavailable, trying ~/Orca Home:', error)
-    const reservation: HomeReservation = [await reserveWorkspaceFolder(home, 'Orca Home')]
+    const reservation: HomeReservation = [await reserveWorkspaceFolder(home, 'Onça Home')]
     await assertUntouched(reservation)
     return reservation
   }

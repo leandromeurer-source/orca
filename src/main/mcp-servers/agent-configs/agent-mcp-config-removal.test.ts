@@ -175,7 +175,7 @@ describe('agent MCP config discovery and move', () => {
     expect(read('orca-data/claude-profiles/edited/home/.claude.json')).toContain('github')
   })
 
-  it('keeps an agent’s copy when Orca stops reaching that agent while Move adds the server', async () => {
+  it('keeps an agent’s copy when Onça stops reaching that agent while Move adds the server', async () => {
     const reached = new Set(['cursor'])
     const host: AgentMcpImportHost = {
       context: context(),

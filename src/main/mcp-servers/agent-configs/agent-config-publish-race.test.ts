@@ -91,7 +91,7 @@ it('keeps a Codex config save that lands just before Move replaces the file', as
   expect(readFileSync(config, 'utf8')).toBe('model = "user-just-saved"\n')
 })
 
-it('puts back a config Orca held aside when it quit mid-publish', async () => {
+it('puts back a config Onça held aside when it quit mid-publish', async () => {
   const config = join(home, 'mcp.json')
   writeFileSync(`${config}.orca-publishing`, '{ "mcpServers": { "mine": { "command": "m" } } }')
 

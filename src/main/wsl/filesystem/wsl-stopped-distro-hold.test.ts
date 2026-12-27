@@ -75,7 +75,7 @@ describe('the held "stopped" answer for background WSL readers', () => {
     expect(runningSince! - 120).toBeLessThanOrEqual(WSL_STOPPED_DISTRO_HOLD_MS / 1000)
   })
 
-  it('ends when Orca runs wsl.exe in the distro, including the home probe that remembers a home', async () => {
+  it('ends when Onça runs wsl.exe in the distro, including the home probe that remembers a home', async () => {
     await resolveRunningWslDistros(async () => [])
     await ask()
     signalWslDistroLaunched(distro)

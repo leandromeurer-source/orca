@@ -16,7 +16,7 @@ const DISPATCH = 'ctx_legacy_home'
 const WORKTREE = 'repo::shared'
 const REFUSED = { effectsApplied: false }
 
-describe('mail to a terminal working another Orca Task', () => {
+describe('mail to a terminal working another Onça Task', () => {
   const harness = createOrchestrationRpcHarness()
   let db: OrchestrationDb
   let runtime: OrcaRuntimeService
@@ -79,7 +79,7 @@ describe('mail to a terminal working another Orca Task', () => {
     attachLegacy()
     await expect(send(LEGACY)).rejects.toMatchObject({
       code: 'capability_unsupported',
-      message: `${LEGACY} is working a Task for another Orca; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
+      message: `${LEGACY} is working a Task for another Onça; mail can't reach it there. Message that Task's coordinator. Nothing was sent.`,
       data: REFUSED
     })
     delete livePanes[LEGACY]

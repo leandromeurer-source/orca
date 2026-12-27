@@ -22,7 +22,7 @@ export function SlackUncertainStep({
       <p className="text-sm">
         {t(
           'bots.slack.setup.uncertain',
-          'Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.',
+          'Slack may have created an app named {{name}} that Onça cannot use. Delete it in Slack app settings if it is there, then set up again.',
           { name: botName }
         )}
       </p>

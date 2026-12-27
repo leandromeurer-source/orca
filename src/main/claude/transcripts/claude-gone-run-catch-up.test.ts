@@ -222,7 +222,7 @@ async function relaunchAfter(
   }
 }
 
-it('a turn Claude finished in its transcript after Orca quit settles as finished, not cut', async () => {
+it('a turn Claude finished in its transcript after Onça quit settles as finished, not cut', async () => {
   const relaunched = await relaunchAfter([
     ...before,
     asked,
@@ -281,7 +281,7 @@ it('admits no terminal append when retirement races the exact turn read', async 
 })
 
 it('an external follow-up prompt that finishes does not complete an earlier interrupted user turn', async () => {
-  const followUp = prompt('u2', 'a1', 5, 'Follow-up outside Orca')
+  const followUp = prompt('u2', 'a1', 5, 'Follow-up outside Onça')
   const followUpReply = reply('a2', 'u2', 6, 'Follow-up answer', 'end_turn')
   const relaunched = await relaunchAfter([
     ...before,

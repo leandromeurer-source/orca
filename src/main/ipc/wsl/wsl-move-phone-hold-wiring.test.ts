@@ -43,7 +43,7 @@ import { registerWslMoveWiring } from './wsl-move-driver-wiring'
 
 afterEach(() => void vi.useRealTimers())
 
-it("holds Orca's own moves for a relayed phone, and warns in the dialog's preview", () => {
+it("holds Onça's own moves for a relayed phone, and warns in the dialog's preview", () => {
   vi.useFakeTimers({ toFake: ['Date'], now: 0 })
   const paired = { name: '', pairedAt: 0, lastSeenAt: 0 }
   const devices: DeviceEntry[] = [{ ...paired, deviceId: 'computer', scope: 'runtime' }]

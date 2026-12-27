@@ -71,7 +71,7 @@ export function writeConfigFile(configPath: string, content: string): void {
 }
 
 export const UNMANAGED_HERMES_PLUGIN_DETAIL =
-  'Hermes orca-status plugin exists but is not Orca-managed'
+  'Hermes orca-status plugin exists but is not Onça-managed'
 
 export function getPluginFilesState(pluginDir = getPluginDir()): {
   present: boolean

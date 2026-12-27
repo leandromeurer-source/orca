@@ -78,7 +78,7 @@ export function botItemChangeMail(
           ? 'Your other chat'
           : (reassignedFromName(lead?.event, actor.botId) ?? 'Another agent')
         : actor?.kind === 'orca'
-          ? 'Orca'
+          ? 'Onça'
           : null
   const lines = changes.flatMap((change) => {
     const what = changeWords(change.event)
@@ -185,7 +185,7 @@ function skippedNote(skipped: unknown): string {
     questions.length === 1
       ? `this question is closed unanswered: ${named}. If it still matters, re-ask only it`
       : `these questions are closed unanswered: ${named}. If any still matter, re-ask only those`
-  return `\n  [Orca: they skipped the rest of that set, so ${closed} with one short --comment line saying what you took from the answers — don't re-ask answered ones.]`
+  return `\n  [Onça: they skipped the rest of that set, so ${closed} with one short --comment line saying what you took from the answers — don't re-ask answered ones.]`
 }
 
 const quoted = (text: string): string => text.replaceAll('"', '\\"')
@@ -200,7 +200,7 @@ function skillsNote(skills: readonly BotItemCommentSkill[]): string {
     .map(({ name, path }) => `${inlineUntrusted(name)} "${quoted(inlineUntrusted(path, 4096))}"`)
     .join(', ')
   const which = skills.length === 1 ? 'a skill' : `${skills.length} skills`
-  return `\n  [Orca: they picked ${which} for this; load each from its file and follow it: ${named}]`
+  return `\n  [Onça: they picked ${which} for this; load each from its file and follow it: ${named}]`
 }
 
 /** `sent`: the images go with the mail as image-refs; otherwise only their paths do. */
@@ -216,7 +216,7 @@ function imagesNote(images: readonly BotItemCommentImage[], imagesBefore = 0, se
   const count = images.length === 1 ? 'an image' : `${images.length} images`
   const them = images.length === 1 ? 'it' : 'them'
   const see = sent ? `, sent with this message. If you can't see ${them}, open` : `; open ${them}`
-  return `\n  [Orca: they attached ${count}${see} with your image tool: ${paths}]`
+  return `\n  [Onça: they attached ${count}${see} with your image tool: ${paths}]`
 }
 
 /** Every image the owner's comments in this mail attached, oldest first. */

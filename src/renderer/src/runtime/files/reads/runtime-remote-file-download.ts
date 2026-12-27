@@ -30,7 +30,7 @@ function remoteFileWasReplaced(previous: RemoteFileVersion, current: RemoteFileV
 function remoteDownloadUpdateRequiredMessage(): string {
   return translate(
     'auto.runtime.errors.remoteDownloadUpdateRequired',
-    'Remote file download requires a newer Orca server. Update the headless server and try again.'
+    'Remote file download requires a newer Onça server. Update the headless server and try again.'
   )
 }
 

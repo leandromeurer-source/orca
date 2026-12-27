@@ -66,13 +66,13 @@ beforeEach(async () => {
   git(root, ['init', '-q', '--bare', '-b', 'main', 'origin.git'])
   await mkdir(pusher)
   git(pusher, ['init', '-q', '-b', 'main'])
-  git(pusher, ['config', 'user.name', 'Orca Test'])
+  git(pusher, ['config', 'user.name', 'Onça Test'])
   git(pusher, ['config', 'user.email', 'orca@example.invalid'])
   await commitFile(pusher, 'base.txt')
   git(pusher, ['remote', 'add', 'origin', join(root, 'origin.git')])
   git(pusher, ['push', '-q', 'origin', 'main'])
   git(root, ['clone', '-q', join(root, 'origin.git'), 'work'])
-  git(work, ['config', 'user.name', 'Orca Test'])
+  git(work, ['config', 'user.name', 'Onça Test'])
   git(work, ['config', 'user.email', 'orca@example.invalid'])
   git(work, ['worktree', 'add', '-q', '-b', 'feat', sibling, 'main'])
   await commitFile(sibling, 'local.txt')
@@ -134,7 +134,7 @@ describe('gone upstream', () => {
     expect(await getUpstreamStatus(sibling)).toEqual(expected)
   })
 
-  it('reports a gone origin/<other> upstream again once its ref returns outside Orca', async () => {
+  it('reports a gone origin/<other> upstream again once its ref returns outside Onça', async () => {
     git(sibling, ['push', '-q', '-u', 'origin', 'feat:other'])
     git(sibling, ['push', '-q', 'origin', '--delete', 'other'])
     expect(await poll(sibling)).toMatchObject({ hasUpstream: false })
@@ -149,7 +149,7 @@ describe('gone upstream', () => {
     })
   })
 
-  it('stops offering a linked review Push once a push setting changed outside Orca', async () => {
+  it('stops offering a linked review Push once a push setting changed outside Onça', async () => {
     git(root, ['init', '-q', '--bare', '-b', 'main', 'fork.git'])
     git(sibling, ['remote', 'add', 'fork', join(root, 'fork.git')])
     git(sibling, ['push', '-q', '-u', 'origin', 'feat'])

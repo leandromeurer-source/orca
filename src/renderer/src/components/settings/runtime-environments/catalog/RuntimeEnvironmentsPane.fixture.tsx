@@ -196,8 +196,8 @@ function Harness({
       <SettingsSection
         id="servers"
         forceVisible
-        title="Remote Orca servers"
-        description={web ? 'Connect to a saved Orca server.' : 'Work on another machine from here.'}
+        title="Remote Onça servers"
+        description={web ? 'Connect to a saved Onça server.' : 'Work on another machine from here.'}
         fullWidthDescriptionOnNarrow
       >
         <RuntimeEnvironmentsPane

@@ -128,7 +128,7 @@ describe('report turn continuation keeps its connector thread link', () => {
     expect(r.postedThreadReplies().turnEndedMessages).toEqual([])
   })
 
-  it('case (e): cut report turn stays in Orca when unlinked, relinked to another thread, or linked to home chat', async () => {
+  it('case (e): cut report turn stays in Onça when unlinked, relinked to another thread, or linked to home chat', async () => {
     const r = rig!
     const opener1 = r.admitMessage('msg-worker-done', r.buildRealWorkerDoneBody())
     expect(r.startTurn(opener1, NOW)).toBe(true)
@@ -177,7 +177,7 @@ describe('report turn continuation keeps its connector thread link', () => {
     ).toBe(false)
   })
 
-  it('ordering invariant: unlink or relink during final await (workers.check) before emit keeps reply in Orca', async () => {
+  it('ordering invariant: unlink or relink during final await (workers.check) before emit keeps reply in Onça', async () => {
     const r = rig!
     const reportBody = r.buildRealWorkerDoneBody()
     const opener1 = r.admitMessage('msg-worker-done-race', reportBody)

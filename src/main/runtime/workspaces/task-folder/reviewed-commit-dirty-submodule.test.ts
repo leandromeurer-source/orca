@@ -73,7 +73,7 @@ async function commitAllListed(root: string) {
   }
 }
 
-it('still refuses when another program stages a file while Orca stages the review', async () => {
+it('still refuses when another program stages a file while Onça stages the review', async () => {
   const { root, lib } = await memberWithSubmodule()
   await fs.writeFile(path.join(root, 'app.ts'), 'two\n')
   await fs.writeFile(path.join(lib, 'build.log'), 'out\n')

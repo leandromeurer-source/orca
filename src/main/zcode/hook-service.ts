@@ -158,7 +158,7 @@ function combineHookFilePair(
     ...incomplete,
     state: 'partial',
     managedHooksPresent: true,
-    detail: incomplete.detail ?? 'Orca hooks are missing from this file'
+    detail: incomplete.detail ?? 'Onça hooks are missing from this file'
   }
 }
 

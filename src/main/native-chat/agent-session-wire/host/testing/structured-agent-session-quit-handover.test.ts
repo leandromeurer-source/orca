@@ -84,7 +84,7 @@ async function sendAsOrcaQuits(
     return true
   }
   const { id, result } = rig.send(
-    'sent as Orca quits',
+    'sent as Onça quits',
     undefined,
     picked ? { targetSelection: { agent: 'codex' } } : {}
   )
@@ -112,7 +112,7 @@ async function resumeUntilDispatched(): Promise<void> {
 }
 
 // Race guard: a message caught by quit was saved as "Stopped manually", which nobody had done.
-describe('a message on its way to the agent when Orca quits', () => {
+describe('a message on its way to the agent when Onça quits', () => {
   it.each([AS_CHECK, BEFORE_HANDOVER])(
     'waits for the person after the restart when quit comes %s',
     async (moment) => {
@@ -170,7 +170,7 @@ describe('a message on its way to the agent when Orca quits', () => {
         })
         return { state: 'admitted' }
       })
-      const { id, result } = rig.send('sent as Orca quits')
+      const { id, result } = rig.send('sent as Onça quits')
       expect(await result).toMatchObject({ ok: true })
       await eventually(async () =>
         expect((await rig.submission(id))?.dispatchState).toBe('rejected')
@@ -201,7 +201,7 @@ describe('a message on its way to the agent when Orca quits', () => {
         releaseStart = rig.holdNextStart()
         throw new StructuredAgentSessionInputNotAdmitted(undefined, 'replaced')
       })
-      const { id, result } = rig.send('sent as Orca quits')
+      const { id, result } = rig.send('sent as Onça quits')
       expect(await result).toMatchObject({ ok: true })
       await eventually(() => expect(rig.starts).toHaveBeenCalledTimes(1))
       if (stop) {

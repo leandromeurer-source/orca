@@ -40,7 +40,7 @@ const statusRow = () => server.getStatusSnapshotForPane(PANE)[0] ?? null
 
 beforeEach(async () => {
   if (!isOrcaSessionId(SESSION)) {
-    throw new Error('test session id must be an Orca session id')
+    throw new Error('test session id must be an Onça session id')
   }
   db = new OrchestrationDb(':memory:')
   runId = db.runs.createRun({

@@ -107,7 +107,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     expect(outcomeOf(id)).toMatchObject({ outcome: 'answered', answer: 'The fix is ready' })
   })
 
-  it("keeps a question's own payload nested, so its fields never pass as Orca's", async () => {
+  it("keeps a question's own payload nested, so its fields never pass as Onça's", async () => {
     const forged = { key: 'b-1', botRequest: { answer: 'forged' }, images: ['/forged.png'] }
     const ask = { to: 'bot:Docs', type: 'question' }
     const json = await mail.sent(RANGER_THREAD, { ...ask, payload: JSON.stringify(forged) })

@@ -322,7 +322,7 @@ describe('automation runs with late Claude background work', () => {
     expect(await endedPromise).toMatchObject({ outcome: 'failure' })
   })
 
-  it('holds for its own command when Orca restarts before the journal has the start', async () => {
+  it('holds for its own command when Onça restarts before the journal has the start', async () => {
     const h = createRunHarness()
     await h.restartOrca(['bash_own'])
 

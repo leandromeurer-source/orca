@@ -129,7 +129,7 @@ async function writeRecord(fields: { attempts: number; lastAt: number }) {
   )
 }
 
-it('updates an older Orca install to the pinned release without a click', async () => {
+it('updates an older Onça install to the pinned release without a click', async () => {
   await seedRelease(OLD)
   const fetcher = serve()
   const subject = installation(fetcher)

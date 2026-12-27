@@ -149,7 +149,7 @@ export default function OnboardingFlow({
         <section
           ref={flow.setLifecycleRootRef}
           role="dialog"
-          aria-label={t('auto.components.onboarding.OnboardingFlow.277ba45540', 'Orca onboarding')}
+          aria-label={t('auto.components.onboarding.OnboardingFlow.277ba45540', 'Onça onboarding')}
           aria-modal="true"
           data-onboarding-modal
           className={cn(
