@@ -1,5 +1,7 @@
 # Never steal focus
 
+- Onça local instalado neste Mac: antes de mudar ou reconstruir o app, leia [`ONCA-LOCAL.md`](./ONCA-LOCAL.md).
+
 - Run tests and agent-launched apps with `ORCA_BACKGROUND_LAUNCH=1`. Never show, focus or activate windows on the user's desktop; use CDP screenshots of hidden renderers.
 
 # Checks
