@@ -102,6 +102,14 @@ describe('rich markdown round trip', () => {
     expect(roundTripMarkdown(saved)).toBe(saved)
   })
 
+  it('keeps an indented first block in a collapsible section', () => {
+    const section = (body: string) => `<details>\n<summary>Steps</summary>\n\n${body}\n\n</details>`
+    expect(roundTripMarkdown(section('    npm install\n    npm test'))).toBe(
+      section('```\nnpm install\nnpm test\n```')
+    )
+    expect(roundTripMarkdown(section('  - one\n  - two'))).toBe(section('- one\n- two'))
+  })
+
   it('preserves an image in a details summary across an edit', () => {
     expect(
       markdownAfterTextReplace(
@@ -291,7 +299,7 @@ describe('rich markdown ordered list start numbers', () => {
     [' 9. Run tests\n10. Publish\n11. Verify', '9. Run tests\n10. Publish\n11. Verify'],
     [
       '1. Release\n\n    9. Run tests\n   10. Publish\n   11. Verify\n2. Done',
-      '1. Release\n   \n   9. Run tests\n   10. Publish\n   11. Verify\n2. Done'
+      '1. Release\n   9. Run tests\n   10. Publish\n   11. Verify\n2. Done'
     ],
     ['  1. a\n1. b\n2. c', '1. a\n2. b\n3. c'],
     [' 1. a\n2. b\n 3. c', '1. a\n2. b\n3. c']
@@ -490,6 +498,24 @@ describe('rich markdown links around inline HTML', () => {
     '<b>bold</b> next to [text](https://a.b)'
   ])('keeps the link in %j', (source) => {
     expect(roundTripMarkdown(source)).toBe(source)
+  })
+})
+
+describe('rich markdown underline', () => {
+  it('keeps saved underlines and reads no underline between the pluses of other text', () => {
+    const source = '++under **bold**++ C++ and C++, `gcc-c++` (or `CXX=g++-13`)'
+    const editor = new Editor({
+      element: null,
+      extensions: createRichMarkdownExtensions({ codec: createRichMarkdownEditorCodec() }),
+      content: source,
+      contentType: 'markdown'
+    })
+    try {
+      expect(editor.getMarkdown()).toBe(source)
+      expect(editor.getHTML().match(/<u>.*?<\/u>/g)).toEqual(['<u>under </u>', '<u>bold</u>'])
+    } finally {
+      editor.destroy()
+    }
   })
 })
 

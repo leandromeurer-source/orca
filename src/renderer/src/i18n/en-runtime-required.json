@@ -3423,7 +3423,8 @@
       "sshTargetRemoveFailed": "Failed to remove the hidden SSH target.",
       "startRefUnresolved": "Could not resolve provisioned-root start ref: {{ref}}",
       "suspendExited": "Suspend exited with code {{exitCode}}.",
-      "suspendExitedWithoutCode": "Suspend exited with code unknown."
+      "suspendExitedWithoutCode": "Suspend exited with code unknown.",
+      "recipeTrustMismatch": "Recipe {{recipeId}} changed in orca.yaml and needs approval before running."
     }
   },
   "fileExplorer": {

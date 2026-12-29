@@ -65,6 +65,8 @@ export type NativeChatStructuredComposerTransport = {
   commandsChecking?: boolean
   /** False when the agent takes no image input, as its host registered it. */
   acceptsImages?: boolean
+  /** Text-only launches resolve chip IDs to host paths after upload. */
+  preserveImageReferences?: boolean
   /** The session's context usage; null until the journal can state it. */
   contextUsage?: StructuredAgentContextUsage | null
   /** Token totals summed from the loaded turn facts; feeds the sidebar's cost estimate. */
@@ -99,6 +101,7 @@ export type NativeChatStructuredComposerTransport = {
   /** The session behind this composer; a real user send relinquishes orchestration ownership. */
   sessionId: string
   attachmentStagingScope?: string
+  keepDraftUntilAccepted?: boolean
   /** Owning runtime for that report; null is the local runtime. */
   runtimeEnvironmentId: string | null
   /** The host has not confirmed this chat: session uploads wait for publication. */

@@ -136,6 +136,8 @@ export type AgentStatusEntry = {
   sessionBoundary?: boolean
   /** See AgentStatusPayload. */
   hasEarlierTurns?: true
+  /** See AgentStatusPayload. */
+  permissionSettled?: true
   /** Dispatch hierarchy belongs to panes, not worktrees: workers can share the coordinator's worktree. */
   orchestration?: AgentStatusOrchestrationContext
   /** Live in-process subagents/teammates of this pane's session. Absent when
@@ -221,6 +223,10 @@ export type AgentStatusPayload = {
   contextUsage?: AgentStatusContextUsage
   /** Cumulative session cost in USD from a terminal agent status line (Claude), when available. */
   costUsd?: number
+  /** The permission request this `working` run followed ended itself. Absent when another agent's
+   *  event moved the row while the request may still wait, and from older hosts. A relay sets it on every
+   *  `working` row with no request open; the receiving host keeps it only after a wait. */
+  permissionSettled?: true
 }
 
 /** Parsing always supplies prompt (empty if omitted); optional tool/assistant fields distinguish no update from explicit clearing. */
@@ -257,7 +263,8 @@ export function pickParsedAgentStatusPayload(
       ? { claudeTaskWakeupPending: row.claudeTaskWakeupPending }
       : {}),
     ...(row.contextUsage !== undefined ? { contextUsage: row.contextUsage } : {}),
-    ...(row.costUsd !== undefined ? { costUsd: row.costUsd } : {})
+    ...(row.costUsd !== undefined ? { costUsd: row.costUsd } : {}),
+    ...(row.permissionSettled ? { permissionSettled: row.permissionSettled } : {})
   }
 }
 
@@ -445,7 +452,10 @@ function normalizeAgentStatusObject(parsed: unknown): ParsedAgentStatusPayload |
       : {}),
     ...(typeof obj.composerDraft === 'boolean' ? { composerDraft: obj.composerDraft } : {}),
     ...(contextUsage ? { contextUsage } : {}),
-    ...(costUsd !== undefined ? { costUsd } : {})
+    ...(costUsd !== undefined ? { costUsd } : {}),
+    ...(obj.permissionSettled === true && state === 'working'
+      ? { permissionSettled: true as const }
+      : {})
   }
 }
 

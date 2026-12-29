@@ -256,16 +256,16 @@ function describeNextStep(
     return ['Do not start it again unless the user asks.']
   }
   if (stop.settled === 'failed') {
-    // A Task Orca put back to ready starts afresh; --retry-of also takes a local attempt's, keeping its retry chain.
+    // A Task Onça put back to ready starts afresh; --retry-of also takes a local attempt's, keeping its retry chain.
     const start = `orchestration worker-start --task ${taskId}${taskReady ? '' : ` --retry-of ${dispatchId}`}`
     if (stop.reason === 'never-ready') {
       return [
-        `Its Dispatch is closed as failed. A retry (your Onça CLI's \`${start}\`, with the same placement and agent) starts a new agent, which helps when this one launch hung. If its screen below shows a sign-in, trust or other prompt, or this machine is overloaded, the retry stops at the same place, so tell the user instead.`,
+        `Its Dispatch is closed as failed. If you already started this work again, do not start it again. A retry (your Onça CLI's \`${start}\`, with the same placement and agent) starts a new agent, which helps when this one launch hung. If its screen below shows a sign-in, trust or other prompt, or this machine is overloaded, the retry stops at the same place, so tell the user instead.`,
         `Its terminal is left open so you can look; close it with \`orchestration worker-release --dispatch ${dispatchId}\`.`
       ]
     }
     return [
-      `Its Dispatch is closed as failed. Start it again with your Onça CLI's \`${start}\` and the same placement and agent, or tell the user.`
+      `Its Dispatch is closed as failed. If you already started this work again, do not start it again. Otherwise start it with your Onça CLI's \`${start}\` and the same placement and agent, or tell the user.`
     ]
   }
   if (stop.restartsOnMail) {

@@ -1,6 +1,6 @@
-// A bot's message as its agent reads it: Orca's line on who asked and where, then each part of what
-// came before and the message itself, fenced under its own Orca line so no part can pose as
-// another's or as Orca, then Orca's notes for the agent (where it was asked, an automation the
+// A bot's message as its agent reads it: Onça's line on who asked and where, then each part of what
+// came before and the message itself, fenced under its own Onça line so no part can pose as
+// another's or as Onça, then Onça's notes for the agent (where it was asked, an automation the
 // message matched).
 // The chat shows only the message (connectorMessageShownText).
 import type {
@@ -12,6 +12,11 @@ import {
   CONNECTOR_SOURCE_NAMES,
   type ConnectorSource
 } from './connectors/external-conversation-link'
+import {
+  discordPlaceOf,
+  slackThreadOf,
+  threadReadCommand
+} from './connectors/connector-thread-read'
 import type { NativeChatBlock } from './native-chat/native-chat-types'
 import { fenceQuotedText, joinQuotedParts } from './quoted-text-fence'
 import { slackMarkupShownText } from './connectors/slack-message-markup'
@@ -44,7 +49,13 @@ const sourceId = (id: string): string | null => (SOURCE_ID.test(id) ? id : null)
 
 const shownName = shownConnectorName
 
-function placeText(source: ConnectorSource, { kind, id }: ConnectorAsker['place']): string {
+function placeText(source: ConnectorSource, asker: ConnectorAsker): string {
+  const { kind, id } = asker.place
+  // A bare Discord id names no server, so `orca discord read` can't take it.
+  const discordPlace = source === 'discord' ? discordPlaceOf(asker) : null
+  if (discordPlace) {
+    return `${discordPlace} (${PLACE_KINDS[kind]})`
+  }
   const shown = kind === 'direct_message' ? null : sourceId(id)
   if (shown === null) {
     return PLACE_KINDS[kind]
@@ -96,31 +107,11 @@ export function connectorAskerHeader(source: ConnectorSource, asker: ConnectorAs
   // as an app's.
   const person = asker.role === 'owner' ? ' (your owner)' : ', who has access (not your owner)'
   const role = asker.app ? APP_ROLE : person
-  // Another Orca bot wrote it for them: its words, which may carry what that bot read.
+  // Another Onça bot wrote it for them: its words, which may carry what that bot read.
   const via = asker.via
     ? ` · written for them by their Onça bot ${personText(source, asker.via)}, so the words are that bot's`
     : ''
-  return `[Onça: ${CONNECTOR_SOURCE_NAMES[source]} · ${placeText(source, asker.place)} · from ${personText(source, asker)}${role}${via}]`
-}
-
-// A Slack message's ref as its thread's ref and the message's own ts; only source ids pass.
-function slackThreadOf(asker: ConnectorAsker): { thread: string; reply: boolean } | null {
-  const ref = /^(slack:[A-Z0-9]+:[A-Z0-9]+:(\d+\.\d+))(?::(\d+\.\d+))?$/.exec(
-    asker.messageRef ?? ''
-  )
-  return ref ? { thread: ref[1], reply: ref[3] !== undefined && ref[3] !== ref[2] } : null
-}
-
-// How the bot reads the whole thread where more was posted than its context carries.
-function threadReadCommand(source: ConnectorSource, asker: ConnectorAsker): string | null {
-  if (source === 'slack') {
-    const thread = slackThreadOf(asker)
-    return thread ? `orca slack read ${thread.thread}` : null
-  }
-  const issue = source === 'github' ? /^([\w.-]+\/[\w.-]+)#(\d+)$/.exec(asker.place.id) : null
-  return issue
-    ? `gh ${asker.place.kind === 'pull_request' ? 'pr' : 'issue'} view ${issue[2]} --repo ${issue[1]} --comments`
-    : null
+  return `[Onça: ${CONNECTOR_SOURCE_NAMES[source]} · ${placeText(source, asker)} · from ${personText(source, asker)}${role}${via}]`
 }
 
 function contextPart(
@@ -154,14 +145,14 @@ function contextPart(
   }
 }
 
-// What may go on an Orca line from a bare mention's request: anything else is left out, never escaped.
+// What may go on an Onça line from a bare mention's request: anything else is left out, never escaped.
 const SLACK_MESSAGE_REF = /^slack:[A-Z0-9]+:[A-Z0-9]+:\d+\.\d+:\d+\.\d+$/
 
-// A part of the request Orca doesn't carry: the bot asks for it rather than guessing.
+// A part of the request Onça doesn't carry: the bot asks for it rather than guessing.
 const notShown = (what: string) =>
   `[Onça: part of their request isn't shown here (${what}); ask them for it before acting on that part]`
 
-// A bare mention's request: the asker's own messages before it, each fenced under its own Orca line.
+// A bare mention's request: the asker's own messages before it, each fenced under its own Onça line.
 function earlierOwnParts(earlier: ConnectorEarlierOwn): string[] {
   return [
     ...(earlier.more ? [notShown('they wrote more before these')] : []),
@@ -196,7 +187,7 @@ export function isThreadPost(item: ConnectorContextItem): boolean {
   return item.kind === 'earlier' || item.kind === 'no_access' || item.kind === 'bot'
 }
 
-/** Orca's note on a chat's first message when it was a reply partway through a Slack thread: where
+/** Onça's note on a chat's first message when it was a reply partway through a Slack thread: where
  *  the thread is, and a bounded way to read it. What the cloud read of the thread can be partial or
  *  empty, and without this the bot can't tell it is in one. Where the `more` line already names the
  *  read, the note only bounds it. Null for a top-level post, a DM, or any other source. */
@@ -233,7 +224,7 @@ function waitedText(ms: number): string {
   return hours === 1 ? '1 hour' : `${hours} hours`
 }
 
-/** Orca's line on when a message was sent, for the agent to judge whether it still applies. Null
+/** Onça's line on when a message was sent, for the agent to judge whether it still applies. Null
  *  for a live message, unless it is one of several sent together. */
 export function connectorSentLine(
   sent: ConnectorMessageTiming | undefined,
@@ -249,7 +240,7 @@ export function connectorSentLine(
 }
 
 /** Messages without an asker (an older cloud's, or a thread no bot answers) that waited together,
- *  each under when it was sent where that says something, then Orca's note. */
+ *  each under when it was sent where that says something, then Onça's note. */
 export function connectorPlainMessages(
   messages: readonly { text: string; sent?: ConnectorMessageTiming }[],
   note?: string
@@ -309,7 +300,7 @@ export function connectorMessageShownText(text: string): string | null {
   let index = 2
   while (index < lines.length) {
     const label = lines[index] ?? ''
-    // Only Orca's note can follow the messages, after a blank line.
+    // Only Onça's note can follow the messages, after a blank line.
     if (label === '' && messages.length > 0) {
       break
     }
@@ -340,7 +331,7 @@ type ShownMessage = {
   asker?: { source?: string }
 }
 
-/** A message as the chat shows it: one Orca delivered to a bot as its asker's words alone. Keyed on
+/** A message as the chat shows it: one Onça delivered to a bot as its asker's words alone. Keyed on
  *  the host-written flag, so typed text shaped like a prompt shows as typed. A Slack message's
  *  blocks read as Slack shows it (copy, titles), and `drawnMarkdown` is the form the chat draws. */
 export function connectorMessageShown(message: ShownMessage): {
