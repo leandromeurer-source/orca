@@ -144,7 +144,7 @@ describe('orca discord CLI registration and /files/discord download streaming', 
     expect(printed).toContain('Alex wrote, 2023-11-14T22:13:20.000Z')
     expect(printed).toContain('the app DeployBot posted, 2023-11-14T22:14:20.000Z')
     expect(printed).toContain(
-      `[Orca: file ${FILE_ID}: bug.png, image/png, 2 KB; --download ${FILE_ID} saves it]`
+      `[Onça: file ${FILE_ID}: bug.png, image/png, 2 KB; --download ${FILE_ID} saves it]`
     )
     expect(printed).toContain(`Older: --before ${OLDER_REF}`)
   })

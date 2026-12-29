@@ -5,6 +5,7 @@ import { useShallow } from '@/store/shallow'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { sidebarSectionVisibility } from '../../sidebar-section-visibility'
+import { selectSidebarShowingAgents } from '@/lib/activity-center-enabled'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import {
   isProjectWindow,
@@ -31,11 +32,12 @@ export function selectSidebarCycleOrigin(
 
 /** Bots open in their own screen, so the main project sidebar has no Bots rows to fold or reveal. */
 export function selectSidebarBotsShown(
-  state: Pick<AppState, 'sidebarBody' | 'settings' | 'orcaProfileAuthStatus'>
+  state: Pick<AppState, 'sidebarBody' | 'settings' | 'orcaProfileAuthStatus'> &
+    Partial<Pick<AppState, 'appRailIntroStage'>>
 ): boolean {
   return (
     isSecondaryAppWindow() &&
-    (state.sidebarBody ?? 'workspaces') !== 'agents' &&
+    !selectSidebarShowingAgents(state) &&
     sidebarSectionVisibility(state.settings, selectBotsEnabled(state)).bots
   )
 }
@@ -44,7 +46,7 @@ export function selectSidebarBotsShown(
 export function selectSidebarProjectsShown(
   state: Parameters<typeof selectSidebarBotsShown>[0] & Pick<AppState, 'collapsedGroups'>
 ): boolean {
-  if (!isSecondaryAppWindow() && state.sidebarBody !== 'agents') {
+  if (!isSecondaryAppWindow() && !selectSidebarShowingAgents(state)) {
     return sidebarSectionVisibility(state.settings, selectBotsEnabled(state)).projects
   }
   return (

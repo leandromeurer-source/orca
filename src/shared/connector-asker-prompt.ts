@@ -97,6 +97,10 @@ function personText(
   if (source === 'discord' && DISCORD_USER_ID.test(person.userId)) {
     return name === null ? `<@${person.userId}>` : `${name} (<@${person.userId}>)`
   }
+  // A shown name has no digits in brackets, so only the real id can read as one.
+  if (source === 'telegram' && /^\d+$/.test(person.userId)) {
+    return `${name ?? ''} (${person.userId})`.trim()
+  }
   // A GitHub name is the login.
   return name === null ? 'someone' : source === 'github' ? `@${name}` : name
 }
@@ -125,8 +129,9 @@ function contextPart(
     case 'no_access':
       return `[Onça: from ${personText(source, item)}, who does not have access ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'issue':
+      return `[Onça: the issue as written ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'forwarded':
-      return `[Onça: ${item.kind === 'issue' ? 'the issue as written' : 'forwarded messages'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
+      return `[Onça: ${shownName(item.name) ? `forwarded message from ${shownName(item.name)}` : 'forwarded messages'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'unreadable':
       return '[Onça: the earlier messages in this thread couldn’t be read]'
     case 'quoted': {

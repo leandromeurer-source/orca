@@ -63,6 +63,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     state,
     stateRef,
     readCurrent,
+    catchUpFailed,
     loadingOlder,
     olderHistoryGeneration,
     initialHistoryAutoLoad,
@@ -124,7 +125,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
   // Harnesses whose steer cancels the active turn always queue plain follow-ups instead of interrupting.
   const queue = {
     capability: queueCapability,
-    followUpsQueue: queueFollowUps || options.sessionSupport.steerInterrupts,
+    followUpsQueue: queueFollowUps || options.agentSteerInterrupts,
     isWorking,
     stopping: stopControl.stopping,
     session: transportState,
@@ -139,6 +140,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     cursor: state.cursor,
     submissions: transportState.submissions,
     queuedMessageIds,
+    queuedMessages: transportState.queuedMessages,
     queue,
     historyLoaded: transportEnabled && state.status === 'ready',
     isWorking: transportState.isWorking,
@@ -250,6 +252,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     contextClear: transcript.contextClear,
     /** The transcript has caught up with the host since this pane last started reading. */
     readCurrent: transportEnabled && readCurrent,
+    catchUpFailed,
     rewind,
     conversationCommands: options.conversationCommands,
     accountUsage: options.accountUsage,
