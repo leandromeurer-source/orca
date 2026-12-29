@@ -27,6 +27,7 @@ import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-in
 import { LinuxPackageRecoveryActions } from '../linux-package/updater-package-recovery'
 import { configureMacShipItScheduling } from '../mac-install/macos-shipit-scheduling'
 import type { UpdateNudgeStore } from '../nudges/update-nudge-campaign'
+import { isAppUpdaterAvailable } from '../updater-availability'
 import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
 import { reportUpdateBlockedMarker } from '../update-blocked-marker'
 import { createUpdaterCollaborators } from '../updater-collaborators'
@@ -220,7 +221,7 @@ export class UpdaterSetup {
       })
     }
 
-    if (!app.isPackaged) {
+    if (!isAppUpdaterAvailable()) {
       return
     }
 
