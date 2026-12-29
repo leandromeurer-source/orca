@@ -398,6 +398,8 @@ module.exports = {
     '!.tmp{,/**/*}',
     '!.mcp.json',
     '!docs{,/**/*}',
+    // Local brand explorations stay out of the installed app.
+    '!design{,/**/*}',
     '!mobile{,/**/*}',
     '!native{,/**/*}',
     '!skills{,/**/*}',
