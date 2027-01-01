@@ -89,7 +89,7 @@
 18 src/main/runtime/orchestration/db/bot-requests/bot-request-store.ts
 2 src/main/runtime/orchestration/db/bot-requests/bot-run-resend-store.ts
 18 src/main/runtime/orchestration/db/cache-revisions/orchestration-cache-revisions.ts # one-time install and scoped cache reads, with the moved TEMP debt query needed separately only on fallback
-14 src/main/runtime/orchestration/db/change-packages/change-package-store.ts # delivery packages: single-row writes and one Run-scoped list, one per package command
+16 src/main/runtime/orchestration/db/change-packages/change-package-store.ts # delivery packages: single-row writes and one Run-scoped list, one per package command
 8 src/main/runtime/orchestration/db/check-runs/check-run-store.ts # one-row check run read and write, one per checks or package command
 2 src/main/runtime/orchestration/db/connector-workers/connector-worker-candidates.ts
 14 src/main/runtime/orchestration/db/coordinator-runs/coordinator-run-store.ts
