@@ -4,6 +4,7 @@ import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca
 import { getOptionalStringFlag } from '../arguments/flags'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { createChatCallerEvidence } from '../orchestration/identity/orchestration-compatibility-envelope'
+import { resolveCoordinatorTerminalHandle } from '../orchestration/identity/terminal-identity'
 import { printResult } from '../output/command-result-output'
 import {
   getOptionalWorktreeSelector,
@@ -12,12 +13,14 @@ import {
 
 export const CHECKS_HANDLERS: Record<string, CommandHandler> = {
   'checks run': async ({ flags, client, cwd, json }) => {
+    const task = getOptionalStringFlag(flags, 'task')
     const response = await client.call<ChecksRunResult>('checks.run', {
       worktree:
         (await getOptionalWorktreeSelector(flags, 'worktree', cwd, client)) ??
         (await resolveCurrentWorktreeSelector(cwd, client)),
-      task: getOptionalStringFlag(flags, 'task'),
-      from: callerName()
+      task,
+      // Recording under a task needs the coordinator's live handle, as the gate commands do.
+      from: task ? await resolveCoordinatorTerminalHandle(flags, client) : callerName()
     })
     printResult(response, json, ({ run }) =>
       run ? formatRun(run) : 'nenhum invariante declarado (orca.yaml has no `checks`).'

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { lstat, stat } from 'node:fs/promises'
+import { lstat, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { readNodeFileWithinLimit } from '#shared/file-content/node-bounded-file-reader'
 import type { CheckOutcome, CheckRunView } from '#shared/checks/check-run'
@@ -22,11 +22,18 @@ export type RepositoryChecksRun = Pick<
   'commit_sha' | 'worktree_dirty' | 'checks_sha256' | 'status' | 'results_json'
 >
 
-/** Empty when the folder declares no checks; throws when orca.yaml cannot be trusted to say. */
-export async function readDeclaredChecks(place: CheckPlace): Promise<OrcaCheck[]> {
+export type DeclaredChecks = {
+  /** HEAD as it was before orca.yaml was read; null outside Git or before the first commit. */
+  commit: string | null
+  checks: OrcaCheck[]
+}
+
+/** No checks when the folder declares none; throws when orca.yaml cannot be trusted to say. */
+export async function readDeclaredChecks(place: CheckPlace): Promise<DeclaredChecks> {
   const { cwd } = place
   // A folder that is gone must not read as "nothing to check".
   await stat(cwd)
+  const commit = await readHead(gitPlace(place))
   let content: string
   try {
     const { buffer } = await readNodeFileWithinLimit(orcaYamlPath(cwd), MAX_ORCA_YAML_BYTES, {
@@ -34,14 +41,23 @@ export async function readDeclaredChecks(place: CheckPlace): Promise<OrcaCheck[]
     })
     content = buffer.toString('utf-8')
   } catch (error) {
-    if (isENOENT(error)) {
-      if (await isCommitted(gitPlace(place), 'orca.yaml')) {
-        throw new Error('orca.yaml is committed but missing from the workspace.')
-      }
-      return []
+    if (!isENOENT(error)) {
+      throw error
     }
-    throw error
+    if (commit !== null && (await isCommitted(gitPlace(place), commit, 'orca.yaml'))) {
+      throw new Error('orca.yaml is committed but missing from the workspace.')
+    }
+    if (commit === null && (await holdsRepositories(cwd))) {
+      throw new Error(
+        'This folder holds several repositories, so it has no checks of its own. Run them in one repository.'
+      )
+    }
+    return { commit, checks: [] }
   }
+  return { commit, checks: parseDeclaredChecks(content) }
+}
+
+function parseDeclaredChecks(content: string): OrcaCheck[] {
   const hooks = parseOrcaYamlFile(content)
   if (hooks === undefined) {
     throw new Error('orca.yaml could not be parsed.')
@@ -52,17 +68,48 @@ export async function readDeclaredChecks(place: CheckPlace): Promise<OrcaCheck[]
   return hooks?.checks ?? []
 }
 
+async function holdsRepositories(folder: string): Promise<boolean> {
+  for (const entry of await readdir(folder, { withFileTypes: true })) {
+    if (
+      entry.isDirectory() &&
+      ((await isPresent(join(folder, entry.name, '.git'))) ||
+        (await isPresent(orcaYamlPath(join(folder, entry.name)))))
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+/** The checks `ref` declares, or null when it has no readable list. */
+export async function readChecksAtRef(place: CheckPlace, ref: string): Promise<OrcaCheck[] | null> {
+  // A ref is an argument to Git: one that looks like an option is not a branch.
+  if (ref.startsWith('-')) {
+    return null
+  }
+  try {
+    const { stdout } = await gitExecFileAsync(
+      ['cat-file', 'blob', `${ref}:./orca.yaml`],
+      gitPlace(place)
+    )
+    return parseDeclaredChecks(String(stdout))
+  } catch {
+    return null
+  }
+}
+
 export function hashChecks(checks: readonly OrcaCheck[]): string {
   return createHash('sha256').update(JSON.stringify(checks)).digest('hex')
 }
 
 export async function runRepositoryChecks(
-  checks: readonly OrcaCheck[],
+  { commit, checks }: DeclaredChecks,
   place: CheckPlace
 ): Promise<RepositoryChecksRun> {
   const git = gitPlace(place)
-  const commit = await readHead(git)
-  const dirtyBefore = commit !== null && (await hasChanges(git, 'normal'))
+  // An orca.yaml the commit does not carry (ignored, excluded) is not what that commit declares.
+  const dirtyBefore =
+    commit !== null && (!(await isCommitted(git, commit, 'orca.yaml')) || (await hasChanges(git)))
 
   const tailBytes = Math.min(TAIL_BYTES_PER_CHECK, Math.floor(TAIL_BYTES_PER_RUN / checks.length))
   const results: CheckOutcome[] = []
@@ -86,9 +133,8 @@ export async function runRepositoryChecks(
     blocked = check.blocking && result.status !== 'passed'
   }
 
-  // Build output a check leaves untracked is expected; tracked edits or a new HEAD are not.
-  const moved =
-    commit !== null && ((await readHead(git)) !== commit || (await hasChanges(git, 'no')))
+  // New files count too: a later check may only pass because of them. Build output belongs in .gitignore.
+  const moved = commit !== null && ((await readHead(git)) !== commit || (await hasChanges(git)))
   return {
     commit_sha: commit,
     worktree_dirty: dirtyBefore || moved ? 1 : 0,
@@ -104,9 +150,9 @@ function gitPlace(place: CheckPlace): GitPlace {
   return { cwd: place.cwd, wslDistro: place.runtimeTarget?.wslDistro ?? undefined }
 }
 
-async function isCommitted(git: GitPlace, path: string): Promise<boolean> {
+async function isCommitted(git: GitPlace, commit: string, path: string): Promise<boolean> {
   try {
-    await gitExecFileAsync(['cat-file', '-e', `HEAD:./${path}`], git)
+    await gitExecFileAsync(['cat-file', '-e', `${commit}:./${path}`], git)
     return true
   } catch {
     return false
@@ -125,14 +171,20 @@ async function readHead(git: GitPlace): Promise<string | null> {
 
 /** `git status` stays silent about files the index was told not to look at. */
 async function hidesChanges(git: GitPlace): Promise<boolean> {
-  const { stdout } = await gitExecFileAsync(['ls-files', '-v', '-z'], {
-    ...git,
-    maxBuffer: 64 * 1024 * 1024
-  })
+  // The whole repository, not only the subfolder the workspace may be.
+  const { stdout: up } = await gitExecFileAsync(['rev-parse', '--show-cdup'], git)
+  const root = join(git.cwd, String(up).trim())
+  const { stdout } = await gitExecFileAsync(
+    ['ls-files', '-v', '-z', '--full-name', '--recurse-submodules', '--', ':/'],
+    {
+      ...git,
+      maxBuffer: 64 * 1024 * 1024
+    }
+  )
   for (const entry of String(stdout).split('\0')) {
     const tag = entry.charAt(0)
     // Lowercase is assume-unchanged; `S` is skip-worktree, legitimate only for absent sparse files.
-    if (/[a-z]/.test(tag) || (tag === 'S' && (await isPresent(join(git.cwd, entry.slice(2)))))) {
+    if (/[a-z]/.test(tag) || (tag === 'S' && (await isPresent(join(root, entry.slice(2)))))) {
       return true
     }
   }
@@ -151,9 +203,10 @@ async function isPresent(path: string): Promise<boolean> {
   }
 }
 
-async function hasChanges(git: GitPlace, untracked: 'normal' | 'no'): Promise<boolean> {
+async function hasChanges(git: GitPlace): Promise<boolean> {
   const { stdout } = await gitExecFileAsync(
-    ['status', '--porcelain', `--untracked-files=${untracked}`],
+    // `--ignore-submodules=none` overrides a .gitmodules that hides edits.
+    ['status', '--porcelain', '--untracked-files=normal', '--ignore-submodules=none'],
     // A huge change list still answers: any output means there are changes.
     { ...git, allowTruncatedOutput: true, terminationBarrier: true }
   )

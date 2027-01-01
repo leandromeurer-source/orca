@@ -87,13 +87,32 @@ orca checks run [--worktree <selector>] [--task <id>] [--json]
 orca checks show [--worktree <selector>] [--task <id>] [--json]
 ```
 
-`run` reads `orca.yaml` from the selected workspace (by default, the one containing the current directory) and runs the commands there, one at a time, on the host that holds the files. The first blocking check that fails or times out skips the rest. It exits `0` when every blocking check passed and `1` otherwise. With no checks declared, it reports that and exits `0` without recording anything. SSH projects are not supported yet. A committed `orca.yaml` that is missing from the workspace is an error, and `--task` is refused for a workspace other than the one the task's worker was placed in.
+`run` reads `orca.yaml` from the selected workspace (by default, the one containing the current directory) and runs the commands there, one at a time, on the host that holds the files. The first blocking check that fails or times out skips the rest. It exits `0` when every blocking check passed and `1` otherwise. With no checks declared, it reports that and exits `0` without recording anything.
 
-Each run is recorded with its status (`PASS` or `FAIL`), the commit, a hash of the check list, the task, the caller's self-reported identity (not verified), and per check the exit code, duration, and end of the output. Recorded rows cannot be updated or deleted. `show` prints the latest one. A run flagged as having uncommitted changes does not vouch for the commit alone, so before relying on a result compare the commit, that flag, and the check list hash against the base branch; no recorded run is not a pass. The flag does not see files excluded by `.gitignore` or `.git/info/exclude`. Do not print secrets from a check: its output is stored.
+`run` refuses, instead of reporting "no checks":
+
+- SSH projects, which are not supported yet;
+- a workspace that spans several repositories;
+- a committed `orca.yaml` that is missing from the workspace.
+
+### Which branches may run checks
+
+Checks run without the prompt the setup script asks for, so a list is only run when one of these holds:
+
+- the repository has **Always trust** saved for its `orca.yaml` commands; or
+- the workspace's `checks` list is identical to the one on the repository's base branch (the base ref set for the repository, or its default branch).
+
+Anything else is refused, including folder workspaces without a repository. Orca cannot tell reliably whether a branch is yours, so it does not try. The comparison covers the list, not the scripts it calls: review a third party's branch before running its checks.
+
+### What is recorded
+
+Each run is recorded with its status (`PASS` or `FAIL`), the commit, a hash of the check list, the task, the caller, and per check the exit code, duration, and end of the output. Common credential formats are removed from the output before it is stored, but that filter cannot recognise every secret, so do not print secrets from a check. Recorded rows cannot be updated or deleted. `show` prints the latest one.
+
+`--task` records the run as a task's evidence. Only the coordinator of the task's Run may pass it, and it is refused for a workspace other than the one the task's worker was placed in.
+
+A run is flagged as having uncommitted changes when tracked or new files differ from the commit before or after it, including files the index was told to skip and edits in submodules, or when `orca.yaml` is not in the commit. Add build output to `.gitignore`, or every run is flagged. Files excluded by `.gitignore` or `.git/info/exclude` are not seen. Before relying on a result, require an unflagged run of the expected commit and compare the check list hash with the base branch; no recorded run is not a pass.
 
 Checks run without `pipefail`, so `test | tee log` passes when `test` fails; add `set -o pipefail` where it matters. A whole run is capped at 4 hours by the CLI. Background processes a check starts are not stopped when it succeeds, and in WSL a timed-out Linux process may outlive the check.
-
-These commands run as written, without the setup script's approval prompt. Read them before running checks on a branch you do not trust.
 
 ## Which checkout supplies the configuration?
 

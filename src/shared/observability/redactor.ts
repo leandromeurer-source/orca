@@ -35,7 +35,8 @@ const PROVIDER_PATTERNS: ProviderPattern[] = [
 ]
 
 // Strip both user:pass@ and token@ while retaining host/path diagnostics.
-const URL_USERINFO = /(https?:\/\/)([^/@\s]+)@/g
+const URL_USERINFO =
+  /((?:https?|postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?):\/\/)([^/@\s]+)@/g
 
 // Match whole multiline .env values, including Bearer tails, but skip empty values.
 const ENV_LINE =

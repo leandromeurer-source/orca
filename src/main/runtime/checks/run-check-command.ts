@@ -2,6 +2,7 @@ import { access } from 'node:fs/promises'
 import { createOutputSink } from '@orca/process-host/bounded-output-sink'
 import { windowsComSpec } from '@orca/process-host/windows-system-binary'
 import { runProcess } from '@orca/process-host'
+import { redactString, redactTextTail } from '#shared/observability/redactor'
 import { errorMessage } from '#shared/errors/error-message'
 import type { CheckOutcome } from '#shared/checks/check-run'
 import type { OrcaCheck } from '#shared/workspace-setup/orca-yaml-hook-types'
@@ -47,7 +48,10 @@ export async function runCheckCommand(
     status: timedOut ? 'timed_out' : code === 0 ? 'passed' : 'failed',
     exitCode: code,
     durationMs: Math.round(performance.now() - startedAt),
-    outputTail: sink.truncated() ? `[earlier output dropped]\n${text}` : text
+    // The row cannot be deleted, so a credential must never reach it.
+    outputTail: sink.truncated()
+      ? `[earlier output dropped]\n${redactTextTail(text)}`
+      : redactString(text)
   }
 }
 

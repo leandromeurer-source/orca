@@ -1,5 +1,5 @@
 // Evidence of what ran on a commit: rows are only added. REPLACE would skip the delete trigger,
-// so an insert over an existing id is refused too.
+// so an insert over an existing id or rowid is refused too.
 export const CHECK_RUN_SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS check_runs (
   id              TEXT PRIMARY KEY,
@@ -30,9 +30,12 @@ BEGIN
   SELECT RAISE(ABORT, 'check_runs rows are immutable');
 END;
 
-CREATE TRIGGER IF NOT EXISTS trg_check_runs_no_replace
+-- The first build of v60 matched the id only, which a REPLACE by rowid slipped past.
+DROP TRIGGER IF EXISTS trg_check_runs_no_replace;
+
+CREATE TRIGGER IF NOT EXISTS trg_check_runs_no_overwrite
 BEFORE INSERT ON check_runs
-WHEN EXISTS (SELECT 1 FROM check_runs WHERE id = NEW.id)
+WHEN EXISTS (SELECT 1 FROM check_runs WHERE id = NEW.id OR rowid = NEW.rowid)
 BEGIN
   SELECT RAISE(ABORT, 'check_runs rows are immutable');
 END;

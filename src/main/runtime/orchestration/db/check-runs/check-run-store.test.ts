@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import Database from '../../../../sqlite/sync-database'
 import { OrchestrationDb } from '../orchestration-db'
+import { migrateV60 } from '../schema/migrate-v60'
 
 const RUN = {
   run_id: null,
@@ -39,7 +40,10 @@ describe('check_runs is an append-only record', () => {
         "UPDATE check_runs SET status = 'PASS'",
         'DELETE FROM check_runs',
         `INSERT OR REPLACE INTO check_runs SELECT id, run_id, task_id, worktree, commit_sha,
-           worktree_dirty, checks_sha256, 'PASS', results_json, created_at, created_by FROM check_runs`
+           worktree_dirty, checks_sha256, 'PASS', results_json, created_at, created_by FROM check_runs`,
+        `INSERT OR REPLACE INTO check_runs (rowid, id, worktree, worktree_dirty, checks_sha256,
+           status, results_json, created_by)
+         SELECT rowid, 'check_other', worktree, 0, checks_sha256, 'PASS', '[]', 'x' FROM check_runs`
       ]) {
         expect(() => db.db.exec(sql)).toThrow('check_runs rows are immutable')
       }
@@ -49,19 +53,14 @@ describe('check_runs is an append-only record', () => {
     }
   })
 
-  it('is added, protected, to a v59 database', () => {
-    const path = dbPath()
-    new OrchestrationDb(path).close()
-    const raw = new Database(path)
-    raw.exec('DROP TABLE check_runs')
-    raw.pragma('user_version = 59')
-    raw.close()
-
-    const db = new OrchestrationDb(path)
+  it('is created and protected by the v60 step alone', () => {
+    const db = new Database(dbPath())
     try {
-      expect(db.db.pragma('user_version', { simple: true })).toBe(60)
-      db.checkRuns.recordCheckRun(RUN)
-      expect(() => db.db.exec('DELETE FROM check_runs')).toThrow('check_runs rows are immutable')
+      // `createTables` also makes the table on open, so the step is run by itself here.
+      migrateV60(db, 59)
+      db.exec(`INSERT INTO check_runs (id, worktree, worktree_dirty, checks_sha256, status,
+        results_json, created_by) VALUES ('check_1', '/repo', 0, 'x', 'FAIL', '[]', 'cli')`)
+      expect(() => db.exec('DELETE FROM check_runs')).toThrow('check_runs rows are immutable')
     } finally {
       db.close()
     }
