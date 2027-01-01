@@ -1,3 +1,4 @@
+import type { TrailAction, TrailEntity } from '#shared/orchestration/event-trail'
 import type { GateSubjectKind } from '#shared/orchestration/decision-gate-approval'
 import type { PackageEvalResult, PackageKind } from '#shared/orchestration/change-package'
 import type { TerminalExitCause } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
@@ -416,4 +417,18 @@ export type CheckRunRow = {
   results_json: string
   created_at: string
   created_by: string
+}
+
+export type OrchestrationEventRow = {
+  id: number
+  occurred_at: string
+  run_id: string | null
+  task_id: string | null
+  actor: string | null
+  entity: TrailEntity
+  entity_id: string
+  action: TrailAction
+  before_json: string | null
+  after_json: string
+  request_id: string | null
 }

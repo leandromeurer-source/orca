@@ -255,7 +255,9 @@ CREATE TABLE IF NOT EXISTS decision_gates (
   approval_option TEXT CHECK((approval_option IS NULL) = (subject_sha256 IS NULL)),
   expires_at    TEXT,
   consumed_at   TEXT,
-  consumed_by   TEXT
+  consumed_by   TEXT,
+  created_by    TEXT,
+  resolved_by   TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_gates_task ON decision_gates(task_id);

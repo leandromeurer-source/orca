@@ -125,13 +125,14 @@ export const ORCHESTRATION_GATE_METHODS = [
       targets: { task: 'task', run: 'run' },
       rule: gateCreateAccess
     },
-    handler: (params, { runtime }, { options, approval }) => {
+    handler: (params, { runtime }, { run, options, approval }) => {
       const db = runtime.getOrchestrationDb()
       const gate = db.decisionGates.createGate({
         taskId: params.task,
         question: params.question,
         options,
-        approval
+        approval,
+        createdBy: params.from ?? run.coordinator_handle ?? `run:${run.id}`
       })
       return { gate: withSituation(gate) }
     }
@@ -149,9 +150,13 @@ export const ORCHESTRATION_GATE_METHODS = [
       targets: { id: 'gate', run: 'run' },
       rule: gateResolveAccess
     },
-    handler: (params, { runtime }) => {
+    handler: (params, { runtime }, { run }) => {
       const db = runtime.getOrchestrationDb()
-      const gate = db.decisionGates.resolveGate(params.id, params.resolution)
+      const gate = db.decisionGates.resolveGate(
+        params.id,
+        params.resolution,
+        params.from ?? run.coordinator_handle ?? `run:${run.id}`
+      )
       if (!gate) {
         throw new Error(`Gate not found: ${params.id}`)
       }

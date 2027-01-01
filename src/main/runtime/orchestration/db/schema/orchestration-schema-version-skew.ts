@@ -74,7 +74,9 @@ const VERSIONED_POST_V6_COLUMNS = [
   { version: 59, table: 'decision_gates', column: 'approval_option' },
   { version: 59, table: 'decision_gates', column: 'expires_at' },
   { version: 59, table: 'decision_gates', column: 'consumed_at' },
-  { version: 59, table: 'decision_gates', column: 'consumed_by' }
+  { version: 59, table: 'decision_gates', column: 'consumed_by' },
+  { version: 62, table: 'decision_gates', column: 'created_by' },
+  { version: 62, table: 'decision_gates', column: 'resolved_by' }
 ] as const
 
 // v34 stamps can lack these repairs; v35 probes must verify their stored defaults.

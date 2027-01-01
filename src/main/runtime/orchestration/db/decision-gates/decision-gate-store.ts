@@ -34,6 +34,7 @@ export class DecisionGateStore extends OrchestrationStore {
     question: string
     options?: string[]
     approval?: GateApproval
+    createdBy?: string
     requester?: { handle: string; paneKey?: string | null; dispatchId: string }
   }): DecisionGateRow {
     return this.notifyCrewAfter('createGate', gate, () => {
@@ -113,8 +114,8 @@ export class DecisionGateStore extends OrchestrationStore {
           .prepare(
             // datetime() with a NULL modifier is NULL: no expiry.
             `INSERT INTO decision_gates (id, run_id, task_id, question, options, subject_kind,
-               subject_sha256, subject_ref, approval_option, expires_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?))`
+               subject_sha256, subject_ref, approval_option, expires_at, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?), ?)`
           )
           .run(
             id,
@@ -126,7 +127,8 @@ export class DecisionGateStore extends OrchestrationStore {
             approval?.sha256 ?? null,
             approval?.ref ?? null,
             approval?.option ?? null,
-            approval?.expiresMinutes ? `+${approval.expiresMinutes} minutes` : null
+            approval?.expiresMinutes ? `+${approval.expiresMinutes} minutes` : null,
+            gate.createdBy ?? gate.requester?.handle ?? null
           )
         this.orchestration.dispatchCompletion.completeActiveDispatchesForTask(gate.taskId)
         transitionLifecycleWithDb(this.db, {
@@ -150,16 +152,20 @@ export class DecisionGateStore extends OrchestrationStore {
     })
   }
 
-  resolveGate(gateId: string, resolution: string): DecisionGateRow | undefined {
+  resolveGate(
+    gateId: string,
+    resolution: string,
+    resolvedBy?: string
+  ): DecisionGateRow | undefined {
     return this.notifyCrewAfter('resolveGate', gateId, () => {
       this.db.exec('SAVEPOINT resolve_gate')
       try {
         // First answer wins: only a pending gate is claimed, and replaying the stored answer is a no-op.
         const claimed = this.db
           .prepare(
-            "UPDATE decision_gates SET status = 'resolved', resolution = ?, resolved_at = datetime('now') WHERE id = ? AND status = 'pending' AND (expires_at IS NULL OR expires_at > datetime('now'))"
+            "UPDATE decision_gates SET status = 'resolved', resolution = ?, resolved_at = datetime('now'), resolved_by = ? WHERE id = ? AND status = 'pending' AND (expires_at IS NULL OR expires_at > datetime('now'))"
           )
-          .run(resolution, gateId)
+          .run(resolution, resolvedBy ?? null, gateId)
         const gate = this.getGate(gateId)
         if (gate && claimed.changes === 1) {
           // The answer lifts only the gate's block, once no other gate holds the task; a task that

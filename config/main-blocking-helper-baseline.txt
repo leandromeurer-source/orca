@@ -1109,7 +1109,7 @@
 3 src/main/runtime/orchestration/db/maintenance/settled-run-retention.ts
 1 src/main/runtime/orchestration/db/maintenance/settled-run-retirement-holds.ts
 4 src/main/runtime/orchestration/db/maintenance/settled-run-retirement-scan.ts
-17 src/main/runtime/orchestration/db/maintenance/settled-run-retirement.ts
+19 src/main/runtime/orchestration/db/maintenance/settled-run-retirement.ts
 6 src/main/runtime/orchestration/db/messages/dispatch-outbound-coordinator-report.ts
 6 src/main/runtime/orchestration/db/messages/dispatch-read-mail.ts
 1 src/main/runtime/orchestration/db/messages/helper-mailbox-hand-back.ts
@@ -1169,7 +1169,8 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v56.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v58.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v59.ts # one-shot schema migration on database open
-32 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
+2 src/main/runtime/orchestration/db/schema/migrate-v62.ts # one-shot schema migration on database open
+33 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
 10 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
 16 src/main/runtime/orchestration/db/schema/schema-column-probes.ts
 1 src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts
@@ -1428,6 +1429,7 @@
 1 src/main/runtime/rpc/methods/orchestration/runs/mutation-request-show.ts
 4 src/main/runtime/rpc/methods/orchestration/runs/reset-methods.ts
 6 src/main/runtime/rpc/methods/orchestration/runs/runs.ts
+1 src/main/runtime/rpc/methods/orchestration/trail/trail.ts # defineOrchestrationMethod, run once at registration
 13 src/main/runtime/rpc/methods/orchestration/worker-dock-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/worker/fleet/worker-list-projection.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-follow-up-choice.ts

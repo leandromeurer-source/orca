@@ -8,6 +8,7 @@ import {
   summarizeRemovedWorkSince
 } from './removed-orchestration-work-read'
 import { OWE_REMOTE_RUN_CANCELS_SQL } from '../remote-owned/remote-run-links'
+import { permittingGateDeletes } from '../event-trail/event-trail-schema'
 
 export class OrchestrationResetStore extends OrchestrationStore {
   /** Returns the removed-work watermark, read inside the transaction so the reply counts only this reset. */
@@ -49,7 +50,7 @@ export class OrchestrationResetStore extends OrchestrationStore {
     ${OWE_REMOTE_RUN_CANCELS_SQL}
     DELETE FROM coordinator_runs;
     DELETE FROM worker_dock_delegations;
-    DELETE FROM decision_gates;
+    ${permittingGateDeletes('reset', 'DELETE FROM decision_gates;')}
     DELETE FROM remote_questions;
     DELETE FROM question_threads;
     DELETE FROM deliveries;
@@ -90,7 +91,7 @@ export class OrchestrationResetStore extends OrchestrationStore {
         `
     ${OWE_REMOTE_RUN_CANCELS_SQL}
     DELETE FROM coordinator_runs;
-    DELETE FROM decision_gates;
+    ${permittingGateDeletes('reset', 'DELETE FROM decision_gates;')}
     DELETE FROM remote_questions;
     UPDATE question_threads
       SET status = 'closed', closed_at = COALESCE(closed_at, datetime('now')), awaiting = NULL

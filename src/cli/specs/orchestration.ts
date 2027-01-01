@@ -8,6 +8,7 @@ import {
 import { CANCELLED_TASK_RESULT } from '../../shared/orchestration/orchestration-task-cancellation'
 import { ORCHESTRATION_GATE_COMMAND_SPECS } from './orchestration-gate-specs'
 import { ORCHESTRATION_PACKAGE_COMMAND_SPECS } from './orchestration-package-specs'
+import { ORCHESTRATION_TRAIL_COMMAND_SPECS } from './orchestration-trail-specs'
 import { ORCHESTRATION_WORKER_COMMAND_SPECS } from './orchestration-worker-specs'
 
 const REPLY_FLAGS = ['id', 'body', 'body-file', 'run', 'from', 'on', 'retry-request']
@@ -281,6 +282,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
   },
   ...ORCHESTRATION_GATE_COMMAND_SPECS,
   ...ORCHESTRATION_PACKAGE_COMMAND_SPECS,
+  ...ORCHESTRATION_TRAIL_COMMAND_SPECS,
   {
     path: ['orchestration', 'reset'],
     destructive: true,

@@ -48,8 +48,12 @@ describe('settled Run retention', () => {
   }
 
   function ageEveryTimestamp(): void {
+    // Back-dating is not an edit the gate guard or the immutable trail accept.
+    db!.db.exec('DROP TRIGGER IF EXISTS trg_decision_gates_guard_update')
     const tables = db!.db
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'orchestration_events'"
+      )
       .all()
       .map((row) => String(row.name))
     for (const table of tables) {
@@ -154,6 +158,12 @@ describe('settled Run retention', () => {
     const settled = createRunWithWorker('settled')
     const live = createRunWithWorker('live')
     settle(settled.run.id)
+    db!.db
+      .prepare(
+        `INSERT INTO decision_gates (id, run_id, task_id, question, status, resolution)
+         VALUES ('gate_old', ?, ?, 'Ship?', 'resolved', 'yes')`
+      )
+      .run(settled.run.id, settled.task.id)
     ageEveryTimestamp()
 
     expect(listRetiredRunCandidates(db!, '', 10).candidates).toContain(settled.run.id)
@@ -177,6 +187,8 @@ describe('settled Run retention', () => {
       expect(count(table, settled.dispatchId)).toBe(0)
     }
     expect(count('removed_orchestration_work')).toBe(0)
+    expect(count('decision_gates WHERE run_id = ?', settled.run.id)).toBe(0)
+    expect(count('orchestration_events WHERE entity_id = ?', 'gate_old')).toBe(1)
 
     expect(db!.runs.getRun(live.run.id)).toBeDefined()
     expect(db!.tasks.getTask(live.task.id)).toBeDefined()
