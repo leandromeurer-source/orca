@@ -208,6 +208,38 @@ orca orchestration gate-consume --id <gateId> --subject <sha256-of-what-you-are-
 
 The approval expires after 24 hours (`--expires-minutes <n>` changes it; `0` never expires), and an expired gate cannot be answered: create a new one, which retires it. `gate-consume` works once and refuses with `pendente`, `negado`, `vencido`, `ja_usado`, `conteudo_mudou`, `nao_encontrado` or `nao_e_aprovacao`. The gate records what was approved, not who answered: a coordinator agent can answer its own gate. Orca records the approval; the step that merges or publishes has to call `gate-consume` and stop on a refusal.
 
+### Delivery packages
+
+A package is the versioned record of one delivery: what changed, what proved it, how to undo it, and what a second pair of eyes said. The next agent reads the package instead of the conversation.
+
+```bash
+orca orchestration package-create --task <taskId> --code FIN-1 --version 1 \
+  --title "Fix invoice totals" --kind code --rollback-file rollback.md
+orca orchestration package-eval --package <packageId> --result PASS --notes "Totals checked"
+orca orchestration package-list [--task <taskId>]
+orca orchestration package-show --package <packageId>
+```
+
+`package-create` packages `HEAD` of the task's workspace, so commit first. The base is where the branch left the repository's base branch; `--base <sha>` may only move it further back. A package and its evaluation cannot be changed or deleted, and `(code, version)` is unique: new content is a new version, and an older version's evaluation does not carry over. `--kind` is `code`, `ddl`, `data`, `config` or `docs`. `tier` stays empty until risk tiers exist.
+
+**The hash.** `content_sha256` is the lowercase hex SHA-256 of `git diff <base> <commit>` with every setting pinned (`--no-color --no-ext-diff --no-textconv --binary --text --full-index --no-renames --diff-algorithm=myers --unified=3`, fixed `a/` and `b/` prefixes, replace objects ignored), after turning CRLF into LF and removing the function name from hunk headers. The same two commits give the same hash in any checkout. It describes content, not commit ids: amending only a commit message keeps it.
+
+**Who may do what.** The Run's coordinator or the worker of the task creates a package. The coordinator or a worker of another task in the Run evaluates it; whoever proposed it or worked its task is refused. The first evaluation stands: repeating returns it with `repeated`.
+
+**What a PASS needs.** The latest [`orca checks run`](/docs/model/orca-yaml) of the same commit is a `PASS` without uncommitted changes, and it ran the list the base branch declares. A branch that removes, weakens or changes a check cannot get a PASS. If neither the base nor the commit declares checks, the package says `declarado: false` and a PASS needs no run. A `FAIL` is always accepted.
+
+**Approval.** Bind a gate to the package hash, and consume it with the package right before merging:
+
+```bash
+orca orchestration gate-create --task <taskId> --question "Merge FIN-1 v1?" \
+  --options '["yes","no"]' --approval-option yes \
+  --subject <contentSha256> --subject-kind package --subject-ref <packageId>
+orca orchestration gate-resolve --id <gateId> --resolution yes
+orca orchestration gate-consume --id <gateId> --package <packageId> --commit <headSha>
+```
+
+With `--package`, Orca itself hashes the package base up to `--commit` (default: `HEAD` of its workspace), so any new content refuses with `conteudo_mudou`. Pass the pull request's head commit, and merge exactly that one. Consuming does not re-read the evaluation: check `package-show` before asking for approval.
+
 ## Recovery
 
 ```bash

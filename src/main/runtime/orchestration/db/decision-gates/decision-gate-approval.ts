@@ -155,6 +155,6 @@ export function gateConsumeRefusal(
   }
   return refuse(
     'conteudo_mudou',
-    `The content changed: --subject does not match the hash approved on gate ${gateId}.`
+    `The content changed: its hash does not match the one approved on gate ${gateId}.`
   )
 }

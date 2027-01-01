@@ -3,6 +3,7 @@ import { hasColumn, createMailboxDeliveryIndexesIfPossible } from './schema-colu
 import { createCoreTablesSql } from './create-core-tables-sql'
 import { createGraphTablesSql } from './create-graph-tables-sql'
 import { CHECK_RUN_SCHEMA_SQL } from '../check-runs/check-run-schema'
+import { CHANGE_PACKAGE_SCHEMA_SQL } from '../change-packages/change-package-schema'
 import { DERIVED_DELIVERY_SCHEMA_SQL } from './migrate-v41'
 import { REMOVED_WORK_SCHEMA_SQL } from '../reset/removed-orchestration-work-store'
 import { BOT_REQUEST_SCHEMA_SQL } from '../bot-requests/bot-request-store'
@@ -20,7 +21,7 @@ import { WORKER_BOUND_TERMINAL_SCHEMA_SQL } from '../worker-terminal/worker-boun
 
 export function createTables(db: Database.Database): void {
   db.exec(
-    `${createCoreTablesSql()}\n${createGraphTablesSql()}\n${REMOVED_WORK_SCHEMA_SQL}\n${BOT_REQUEST_SCHEMA_SQL}\n${BOT_REQUEST_OUTCOME_SCHEMA_SQL}\n${BOT_REQUEST_PENDING_NOTICE_SCHEMA_SQL}\n${BOT_CONVERSATION_ACTS_FOR_SCHEMA_SQL}\n${BOT_RUN_RESEND_SCHEMA_SQL}\n${MAIL_WAKE_ATTEMPT_SCHEMA_SQL}\n${REMOTE_OWNED_SCHEMA_SQL}\n${PEER_RUN_SCHEMA_SQL}\n${WORKER_PRESENCE_SCHEMA_SQL}\n${PAIRED_SERVER_ASKS_SCHEMA_SQL}\n${REPLACED_CLIENT_PAIRINGS_SCHEMA_SQL}\n${WORKER_BOUND_TERMINAL_SCHEMA_SQL}\n${CHECK_RUN_SCHEMA_SQL}`
+    `${createCoreTablesSql()}\n${createGraphTablesSql()}\n${REMOVED_WORK_SCHEMA_SQL}\n${BOT_REQUEST_SCHEMA_SQL}\n${BOT_REQUEST_OUTCOME_SCHEMA_SQL}\n${BOT_REQUEST_PENDING_NOTICE_SCHEMA_SQL}\n${BOT_CONVERSATION_ACTS_FOR_SCHEMA_SQL}\n${BOT_RUN_RESEND_SCHEMA_SQL}\n${MAIL_WAKE_ATTEMPT_SCHEMA_SQL}\n${REMOTE_OWNED_SCHEMA_SQL}\n${PEER_RUN_SCHEMA_SQL}\n${WORKER_PRESENCE_SCHEMA_SQL}\n${PAIRED_SERVER_ASKS_SCHEMA_SQL}\n${REPLACED_CLIENT_PAIRINGS_SCHEMA_SQL}\n${WORKER_BOUND_TERMINAL_SCHEMA_SQL}\n${CHECK_RUN_SCHEMA_SQL}\n${CHANGE_PACKAGE_SCHEMA_SQL}`
   )
   // Unreleased builds saved each send's fence as NOT NULL; nothing reads it, and new rows carry none.
   if (hasColumn(db, 'structured_mail_sends', 'fence')) {

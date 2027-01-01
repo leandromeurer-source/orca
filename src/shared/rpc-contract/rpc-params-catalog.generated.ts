@@ -838,6 +838,12 @@ import {
   RunStopParams
 } from './orchestration/orchestration-gates-params'
 import {
+  PackageCreateParams,
+  PackageEvalParams,
+  PackageListParams,
+  PackageShowParams
+} from './orchestration/orchestration-package-params'
+import {
   AskParams,
   BriefParams,
   CheckParams,
@@ -2354,6 +2360,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,
   'orchestration.inbox': InboxParams,
+  'orchestration.packageCreate': PackageCreateParams,
+  'orchestration.packageEval': PackageEvalParams,
+  'orchestration.packageList': PackageListParams,
+  'orchestration.packageShow': PackageShowParams,
   'orchestration.partyLocation': PartyLocationParams,
   'orchestration.partyOpen': PartyLocationParams,
   'orchestration.peerMailAck': PeerMailAckParams,

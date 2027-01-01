@@ -2189,6 +2189,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.gateList': { phone: 'refused', teammate: 'refused' },
   'orchestration.gateResolve': { phone: 'refused', teammate: 'refused' },
   'orchestration.inbox': { phone: 'refused', teammate: 'refused' },
+  'orchestration.packageCreate': { phone: 'refused', teammate: 'refused' },
+  'orchestration.packageEval': { phone: 'refused', teammate: 'refused' },
+  'orchestration.packageList': { phone: 'refused', teammate: 'refused' },
+  'orchestration.packageShow': { phone: 'refused', teammate: 'refused' },
   'orchestration.partyLocation': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }

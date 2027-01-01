@@ -33,7 +33,10 @@ export const GateCreateParams = lazyZodSchema(() =>
 export const GateConsumeParams = lazyZodSchema(() =>
   z.object({
     id: requiredString('Missing --id'),
-    subject: requiredString('Missing --subject'),
+    // Exactly one of subject and package; the access rule says which is missing.
+    subject: z.string().optional(),
+    package: z.string().optional(),
+    commit: z.string().optional(),
     from: OptionalString,
     run: OptionalString
   })

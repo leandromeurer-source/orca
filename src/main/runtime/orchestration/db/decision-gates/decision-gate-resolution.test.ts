@@ -292,7 +292,7 @@ describe('approval bound to content', () => {
       raw.close()
 
       db = new OrchestrationDb(path)
-      expect(db.db.pragma('user_version', { simple: true })).toBe(60)
+      expect(db.db.pragma('user_version', { simple: true })).toBe(61)
       expect(db.decisionGates.getGate(gate.id)).toMatchObject({
         question: 'Proceed?',
         subject_sha256: null,

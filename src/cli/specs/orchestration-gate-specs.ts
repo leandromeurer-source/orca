@@ -42,10 +42,11 @@ export const ORCHESTRATION_GATE_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Use an approved gate once, for the content it approved',
     rootHelp: { section: 'Orchestration' },
     usage:
-      'orca orchestration gate-consume --id <gate_id> --subject <sha256> [--from <handle>] [--retry-request <id>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'id', 'subject', 'from', 'retry-request'],
+      'orca orchestration gate-consume --id <gate_id> (--subject <sha256> | --package <package_id> [--commit <sha>]) [--from <handle>] [--retry-request <id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'subject', 'package', 'commit', 'from', 'retry-request'],
     identityFlagRoles: { from: 'caller' },
     notes: [
+      '--package has this host hash the package base up to --commit (default: HEAD of its workspace).',
       'Refuses with pendente, negado, vencido, ja_usado, conteudo_mudou, nao_encontrado or nao_e_aprovacao.'
     ]
   },

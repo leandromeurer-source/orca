@@ -1,4 +1,5 @@
 import type { GateSubjectKind } from '#shared/orchestration/decision-gate-approval'
+import type { PackageEvalResult, PackageKind } from '#shared/orchestration/change-package'
 import type { TerminalExitCause } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
 import type { WorkerDispatchState } from './worker-dispatch/worker-dispatch-state'
@@ -362,6 +363,41 @@ export type DecisionGateRow = {
   expires_at: string | null
   consumed_at: string | null
   consumed_by: string | null
+}
+
+export type ChangePackageRow = {
+  id: string
+  run_id: string
+  task_id: string
+  code: string
+  version: number
+  kind: PackageKind
+  title: string
+  base_sha: string
+  commit_sha: string
+  content_sha256: string
+  checks_json: string
+  rollback_plan: string
+  /** Null until the risk tiers (OBJ-7) exist. */
+  tier: 1 | 2 | null
+  tier_reasons_json: string | null
+  /** Workspace id whose repository holds both commits. */
+  worktree: string
+  proposed_by: string
+  proposer_pane_key: string | null
+  created_at: string
+}
+
+export type PackageEvalRow = {
+  id: string
+  package_id: string
+  package_sha256: string
+  reviewer: string
+  result: PackageEvalResult
+  notes: string
+  /** The check run a PASS stood on; null on FAIL or when no checks are declared. */
+  check_run_id: string | null
+  created_at: string
 }
 
 export type CheckRunRow = {

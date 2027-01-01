@@ -57,6 +57,7 @@ import { MailboxPointerStore } from './messages/mailbox-pointer-enter-state'
 import { DirectMailStore } from './messages/direct-mailbox-routing'
 import { ForeignDirectMailStore } from './messages/foreign-direct-mailbox-routing'
 import { QuestionStore } from './questions/question-threads'
+import { ChangePackageStore } from './change-packages/change-package-store'
 import { CheckRunStore } from './check-runs/check-run-store'
 import { DecisionGateStore } from './decision-gates/decision-gate-store'
 import { TaskStore } from './tasks/task-store'
@@ -127,6 +128,7 @@ export class OrchestrationDb extends OrchestrationConnection {
   readonly questions = new QuestionStore(this)
   readonly decisionGates = new DecisionGateStore(this)
   readonly checkRuns = new CheckRunStore(this)
+  readonly changePackages = new ChangePackageStore(this)
   readonly tasks = new TaskStore(this)
   readonly taskStatus = new TaskStatusStore(this)
   readonly lifecycle = new LifecycleStore(this)

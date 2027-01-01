@@ -106,7 +106,7 @@ export async function requireChecksApproval(
  * The base branch as a full ref, or null when none can be named for certain. A short name would
  * let a fetched tag called `origin/main` stand in for the branch.
  */
-async function baseBranchRef(
+export async function baseBranchRef(
   repo: NonNullable<Workspace['repo']>,
   place: CheckPlace
 ): Promise<string | null> {

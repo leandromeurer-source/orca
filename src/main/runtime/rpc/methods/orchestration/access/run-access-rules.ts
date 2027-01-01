@@ -1,4 +1,5 @@
 import type {
+  ChangePackageRow,
   DispatchContextRow,
   RunRow,
   TaskRow
@@ -6,6 +7,7 @@ import type {
 import { isSelfCreatedDispatch } from '../../../../orchestration/db/dispatch-creator-evaluation'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { taskNotFoundError } from '../../../../orchestration/coordinator/dispatch/task-dispatch-refusal'
+import { requireRunPackage } from '../packages/package-access'
 import { resolveRunScope } from '../runs/run-scope'
 import { parseOrchestrationTaskDepsFlag } from '../../../../orchestration/coordinator/dispatch/task-deps-flag'
 import { assertWorkerCanReport } from '../../../../orchestration/workers/reports/worker-report-admission'
@@ -243,8 +245,20 @@ export function gateResolveAccess(
 
 /** Consuming is held to gate-resolve's rule, refusing with the consume codes. */
 export function gateConsumeAccess(
-  input: OrchestrationAccessRuleInput<RunScopedParams & { id: string }>
-): RunAccess {
+  input: OrchestrationAccessRuleInput<
+    RunScopedParams & { id: string; subject?: string; package?: string; commit?: string }
+  >
+): RunAccess & { pkg: ChangePackageRow | undefined } {
+  const { subject, package: packageId, commit } = input.params
+  if ((subject === undefined) === (packageId === undefined)) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      subject === undefined ? 'Missing --subject' : 'Pass --subject or --package, not both.'
+    )
+  }
+  if (commit !== undefined && packageId === undefined) {
+    throw new OrchestrationError('invalid_argument', '--commit requires --package.')
+  }
   const existing = input.ctx.runtime.getOrchestrationDb().decisionGates.getGate(input.params.id)
   if (!existing) {
     throw gateConsumeRefusal(input.params.id, undefined)
@@ -253,5 +267,8 @@ export function gateConsumeAccess(
   if (existing.run_id !== run.id) {
     throw gateConsumeRefusal(input.params.id, undefined)
   }
-  return { run }
+  return {
+    run,
+    pkg: packageId === undefined ? undefined : requireRunPackage(input, run, packageId)
+  }
 }

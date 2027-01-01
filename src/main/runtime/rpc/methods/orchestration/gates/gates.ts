@@ -15,6 +15,7 @@ import type {
   DecisionGateRow,
   GateStatus
 } from '../../../../orchestration/db/orchestration-records'
+import { currentPackageSha256 } from '../../../../packages/package-rules'
 import { Coordinator } from '../../../../orchestration/coordinator/coordinator'
 import {
   GateConsumeParams,
@@ -166,20 +167,26 @@ export const ORCHESTRATION_GATE_METHODS = [
       targets: { id: 'gate', run: 'run' },
       rule: gateConsumeAccess
     },
-    handler: (params, { runtime, recordMutationReceipt }, { run }) => {
+    handler: (params, { runtime, recordMutationReceipt }, { run, pkg }) => {
       const db = runtime.getOrchestrationDb()
-      let receipt: { gate: ReturnType<typeof withSituation> } | undefined
-      const gate = db.decisionGates.consumeGate({
-        id: params.id,
-        sha256: normalizeSubjectHash(params.subject),
-        consumedBy: params.from ?? run.coordinator_handle ?? `run:${run.id}`,
-        // The receipt commits with the consume, so a retry never finds one without the other.
-        record: (consumed) => {
-          receipt = { gate: withSituation(consumed) }
-          recordMutationReceipt?.(receipt)
-        }
-      })
-      return receipt ?? { gate: withSituation(gate) }
+      const consume = (sha256: string) => {
+        let receipt: { gate: ReturnType<typeof withSituation> } | undefined
+        const gate = db.decisionGates.consumeGate({
+          id: params.id,
+          sha256,
+          consumedBy: params.from ?? run.coordinator_handle ?? `run:${run.id}`,
+          // The receipt commits with the consume, so a retry never finds one without the other.
+          record: (consumed) => {
+            receipt = { gate: withSituation(consumed) }
+            recordMutationReceipt?.(receipt)
+          }
+        })
+        return receipt ?? { gate: withSituation(gate) }
+      }
+      // With a package, this host hashes what is about to be merged; the caller's word is not taken.
+      return pkg
+        ? currentPackageSha256(runtime, pkg, params.commit).then(consume)
+        : consume(normalizeSubjectHash(params.subject ?? ''))
     }
   }),
 

@@ -97,7 +97,10 @@ export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
       'orchestration.gateConsume',
       {
         id: getRequiredStringFlag(flags, 'id'),
-        subject: getRequiredStringFlag(flags, 'subject'),
+        // The host refuses when neither or both of --subject and --package come.
+        subject: getOptionalStringFlagAllowingEmpty(flags, 'subject'),
+        package: getOptionalStringFlagAllowingEmpty(flags, 'package'),
+        commit: getOptionalStringFlagAllowingEmpty(flags, 'commit'),
         from: await resolveCoordinatorTerminalHandle(flags, client)
       }
     )
