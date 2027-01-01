@@ -58,7 +58,10 @@ const RESUMABLE_PENDING_METHODS: ReadonlySet<string> = new Set([
   'orchestration.workerStop',
   'orchestration.peerRunCancel',
   // Its consume and receipt commit together, so a pending receipt means nothing was spent.
-  'orchestration.gateConsume'
+  'orchestration.gateConsume',
+  // Same for a package and its evaluation: row and receipt commit together.
+  'orchestration.packageCreate',
+  'orchestration.packageEval'
 ])
 
 type InFlightMutation = {

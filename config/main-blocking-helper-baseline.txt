@@ -1084,6 +1084,7 @@
 11 src/main/runtime/orchestration/db/bot-groups/bot-group-store-db.ts
 1 src/main/runtime/orchestration/db/bot-requests/bot-request-outcomes.ts
 17 src/main/runtime/orchestration/db/cache-revisions/orchestration-cache-revisions.ts # one-time install and scoped cache reads, with the moved TEMP debt query needed separately only on fallback
+2 src/main/runtime/orchestration/db/change-packages/change-package-store.ts # package row and its mutation receipt commit in one short transaction
 5 src/main/runtime/orchestration/db/connector-workers/connector-worker-candidates.ts
 1 src/main/runtime/orchestration/db/database-file-permissions.ts
 3 src/main/runtime/orchestration/db/decision-gates/decision-gate-store.ts # consume and its mutation receipt commit in one short transaction
@@ -1168,7 +1169,7 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v56.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v58.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v59.ts # one-shot schema migration on database open
-31 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
+32 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
 10 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
 16 src/main/runtime/orchestration/db/schema/schema-column-probes.ts
 1 src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts
@@ -1421,6 +1422,7 @@
 1 src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up-item.ts
 5 src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/worker-status-note.ts
+4 src/main/runtime/rpc/methods/orchestration/packages/packages.ts # defineOrchestrationMethod for the four package methods, run once at registration
 1 src/main/runtime/rpc/methods/orchestration/runs/dispatch-brief-method.ts
 4 src/main/runtime/rpc/methods/orchestration/runs/dispatch-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/runs/mutation-request-show.ts

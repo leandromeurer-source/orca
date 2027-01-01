@@ -110,7 +110,7 @@ Each run is recorded with its status (`PASS` or `FAIL`), the commit, a hash of t
 
 `--task` records the run as a task's evidence. Only the coordinator of the task's Run may pass it, and it is refused for a workspace other than the one the task's worker was placed in.
 
-A run is flagged as having uncommitted changes when tracked or new files differ from the commit before or after it, including files the index was told to skip and edits in submodules, or when `orca.yaml` is not in the commit. Add build output to `.gitignore`, or every run is flagged. Files excluded by `.gitignore` or `.git/info/exclude` are not seen. Before relying on a result, require an unflagged run of the expected commit and compare the check list hash with the base branch; no recorded run is not a pass.
+A run is flagged as having uncommitted changes when tracked or new files differ from the commit before or after it, including files the index was told to skip and edits in submodules, or when `orca.yaml` is not in the commit. Add build output to `.gitignore`, or every run is flagged. Files excluded by `.gitignore` or `.git/info/exclude` are not seen. Before relying on a result, require an unflagged run of the expected commit and compare the check list hash with the base branch; no recorded run is not a pass. [Delivery packages](/docs/cli/orchestration#delivery-packages) enforce this for their PASS.
 
 Checks run without `pipefail`, so `test | tee log` passes when `test` fails; add `set -o pipefail` where it matters. A whole run is capped at 4 hours by the CLI. Background processes a check starts are not stopped when it succeeds, and in WSL a timed-out Linux process may outlive the check.
 

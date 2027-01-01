@@ -38,6 +38,8 @@ const ORCHESTRATION_MUTATION_METHODS = new Set([
   'orchestration.gateCreate',
   'orchestration.gateResolve',
   'orchestration.gateConsume',
+  'orchestration.packageCreate',
+  'orchestration.packageEval',
   'orchestration.reset',
   'orchestration.federationAttachStart',
   'orchestration.federationAck',

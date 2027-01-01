@@ -55,6 +55,18 @@ export class CheckRunStore extends OrchestrationStore {
     return (rows as { id: string }[]).map((row) => row.id)
   }
 
+  /** Newest first: a later red or dirty run of the same commit outranks an older PASS. */
+  latestCheckRunForCommit(commitSha: string): CheckRunRow | undefined {
+    const row = this.db
+      .prepare(
+        `SELECT ${CHECK_RUN_COLUMN_LIST} FROM check_runs WHERE commit_sha = ?
+         ORDER BY rowid DESC LIMIT 1`
+      )
+      .get(commitSha)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The schema-pinned projection returns one CheckRunRow or undefined.
+    return row as CheckRunRow | undefined
+  }
+
   latestCheckRun(filter: { worktree?: string; taskId?: string }): CheckRunRow | undefined {
     const row = this.db
       .prepare(

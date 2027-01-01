@@ -15,6 +15,11 @@ import type {
   DecisionGateRow,
   GateStatus
 } from '../../../../orchestration/db/orchestration-records'
+import {
+  packagedContentSha256,
+  requireMergeablePackage,
+  requirePassEvidence
+} from '../../../../packages/package-rules'
 import { Coordinator } from '../../../../orchestration/coordinator/coordinator'
 import {
   GateConsumeParams,
@@ -166,20 +171,34 @@ export const ORCHESTRATION_GATE_METHODS = [
       targets: { id: 'gate', run: 'run' },
       rule: gateConsumeAccess
     },
-    handler: (params, { runtime, recordMutationReceipt }, { run }) => {
+    handler: (params, { runtime, recordMutationReceipt }, { run, pkg }) => {
       const db = runtime.getOrchestrationDb()
-      let receipt: { gate: ReturnType<typeof withSituation> } | undefined
-      const gate = db.decisionGates.consumeGate({
-        id: params.id,
-        sha256: normalizeSubjectHash(params.subject),
-        consumedBy: params.from ?? run.coordinator_handle ?? `run:${run.id}`,
-        // The receipt commits with the consume, so a retry never finds one without the other.
-        record: (consumed) => {
-          receipt = { gate: withSituation(consumed) }
-          recordMutationReceipt?.(receipt)
-        }
-      })
-      return receipt ?? { gate: withSituation(gate) }
+      const consume = (sha256: string) => {
+        let receipt: { gate: ReturnType<typeof withSituation> } | undefined
+        const gate = db.decisionGates.consumeGate({
+          id: params.id,
+          sha256,
+          consumedBy: params.from ?? run.coordinator_handle ?? `run:${run.id}`,
+          // The receipt commits with the consume, so a retry never finds one without the other.
+          record: (consumed) => {
+            receipt = { gate: withSituation(consumed) }
+            recordMutationReceipt?.(receipt)
+          }
+        })
+        return receipt ?? { gate: withSituation(gate) }
+      }
+      // `--commit` is the caller's word for what will be merged; it must be the packaged commit, and
+      // the hash spent is then the stored one.
+      return pkg
+        ? packagedContentSha256(runtime, pkg, params.commit).then(async (sha256) => {
+            requireMergeablePackage(db, pkg)
+            // A red or dirty run recorded after the PASS withdraws what it stood on.
+            await requirePassEvidence(runtime, pkg)
+            // Read in the same turn as the consume: a newer version cannot slip between them.
+            requireMergeablePackage(db, pkg)
+            return consume(sha256)
+          })
+        : consume(normalizeSubjectHash(params.subject ?? ''))
     }
   }),
 

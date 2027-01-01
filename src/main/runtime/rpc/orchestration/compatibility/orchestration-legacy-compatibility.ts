@@ -24,6 +24,8 @@ const COORDINATOR_PREFLIGHT_METHODS = new Set([
   'orchestration.gateCreate',
   'orchestration.gateResolve',
   'orchestration.gateConsume',
+  'orchestration.packageCreate',
+  'orchestration.packageEval',
   'orchestration.runUse',
   'orchestration.requestShow',
   'orchestration.send',
