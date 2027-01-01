@@ -6,6 +6,7 @@ import { transitionLifecycleWithDb } from '../lifecycle-transition'
 import { DISPATCH_CONTEXT_COLUMN_LIST, everyColumnOf } from '../row-column-lists'
 import { remoteHoldOnTask } from '../remote-owned/remote-placements'
 import { unmetTaskDependencies } from '../../coordinator/dispatch/task-dispatch-refusal'
+import { gateConsumeRefusal, gateExpiredError, type GateApproval } from './decision-gate-approval'
 
 const DECISION_GATE_COLUMN_LIST = everyColumnOf<DecisionGateRow>()([
   'id',
@@ -16,7 +17,14 @@ const DECISION_GATE_COLUMN_LIST = everyColumnOf<DecisionGateRow>()([
   'status',
   'resolution',
   'created_at',
-  'resolved_at'
+  'resolved_at',
+  'subject_kind',
+  'subject_sha256',
+  'subject_ref',
+  'approval_option',
+  'expires_at',
+  'consumed_at',
+  'consumed_by'
 ])
 
 export class DecisionGateStore extends OrchestrationStore {
@@ -24,6 +32,7 @@ export class DecisionGateStore extends OrchestrationStore {
     taskId: string
     question: string
     options?: string[]
+    approval?: GateApproval
     requester?: { handle: string; paneKey?: string | null; dispatchId: string }
   }): DecisionGateRow {
     return this.notifyCrewAfter('createGate', gate, () => {
@@ -91,11 +100,33 @@ export class DecisionGateStore extends OrchestrationStore {
         }
         const id = generateId('gate')
         const optionsJson = JSON.stringify(gate.options ?? [])
+        const { approval } = gate
+        // An expired approval can never be answered; the gate replacing it retires it so the Task is not held forever.
         this.db
           .prepare(
-            'INSERT INTO decision_gates (id, run_id, task_id, question, options) VALUES (?, ?, ?, ?, ?)'
+            `UPDATE decision_gates SET status = 'timeout', resolved_at = datetime('now')
+             WHERE task_id = ? AND status = 'pending' AND expires_at <= datetime('now')`
           )
-          .run(id, runId, gate.taskId, gate.question, optionsJson)
+          .run(gate.taskId)
+        this.db
+          .prepare(
+            // datetime() with a NULL modifier is NULL: no expiry.
+            `INSERT INTO decision_gates (id, run_id, task_id, question, options, subject_kind,
+               subject_sha256, subject_ref, approval_option, expires_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?))`
+          )
+          .run(
+            id,
+            runId,
+            gate.taskId,
+            gate.question,
+            optionsJson,
+            approval?.kind ?? null,
+            approval?.sha256 ?? null,
+            approval?.ref ?? null,
+            approval?.option ?? null,
+            approval?.expiresMinutes ? `+${approval.expiresMinutes} minutes` : null
+          )
         this.orchestration.dispatchCompletion.completeActiveDispatchesForTask(gate.taskId)
         transitionLifecycleWithDb(this.db, {
           entity: 'task',
@@ -125,7 +156,7 @@ export class DecisionGateStore extends OrchestrationStore {
         // First answer wins: only a pending gate is claimed, and replaying the stored answer is a no-op.
         const claimed = this.db
           .prepare(
-            "UPDATE decision_gates SET status = 'resolved', resolution = ?, resolved_at = datetime('now') WHERE id = ? AND status = 'pending'"
+            "UPDATE decision_gates SET status = 'resolved', resolution = ?, resolved_at = datetime('now') WHERE id = ? AND status = 'pending' AND (expires_at IS NULL OR expires_at > datetime('now'))"
           )
           .run(resolution, gateId)
         const gate = this.getGate(gateId)
@@ -143,6 +174,8 @@ export class DecisionGateStore extends OrchestrationStore {
               hasUnmetDeps ? 'pending' : 'ready'
             )
           }
+        } else if (gate?.status === 'pending') {
+          throw gateExpiredError(gate)
         } else if (gate && !(gate.status === 'resolved' && gate.resolution === resolution)) {
           throw new OrchestrationError(
             'answer_conflict',
@@ -157,6 +190,25 @@ export class DecisionGateStore extends OrchestrationStore {
         this.db.exec('RELEASE resolve_gate')
         throw error
       }
+    })
+  }
+
+  /** Spends an approval exactly once; one statement, so two consumers cannot both win. */
+  consumeGate(consume: { id: string; sha256: string; consumedBy: string }): DecisionGateRow {
+    return this.notifyCrewAfter('consumeGate', consume.id, () => {
+      const claimed = this.db
+        .prepare(
+          `UPDATE decision_gates SET consumed_at = datetime('now'), consumed_by = ?
+           WHERE id = ? AND status = 'resolved' AND resolution = approval_option
+             AND consumed_at IS NULL AND subject_sha256 = ?
+             AND (expires_at IS NULL OR expires_at > datetime('now'))`
+        )
+        .run(consume.consumedBy, consume.id, consume.sha256)
+      const gate = this.getGate(consume.id)
+      if (!gate || claimed.changes !== 1) {
+        throw gateConsumeRefusal(consume.id, gate)
+      }
+      return gate
     })
   }
 

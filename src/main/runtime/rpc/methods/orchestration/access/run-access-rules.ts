@@ -12,6 +12,12 @@ import { assertWorkerCanReport } from '../../../../orchestration/workers/reports
 import { resolveWorkerReporterIdentity } from '../../../../orchestration/workers/reports/reminted-worker-reporter'
 import { assertLifecycleCallerIsNotAnotherParty } from '../messaging/lifecycle-caller-fence'
 import type { OrchestrationAccessRuleInput } from './orchestration-method-access'
+import {
+  gateConsumeRefusal,
+  parseGateApproval,
+  type GateApproval,
+  type GateApprovalInput
+} from '../../../../orchestration/db/decision-gates/decision-gate-approval'
 
 /** The Run a Run-scoped method acts in, under the one Run-binding rule tasks and gates share. */
 export type RunAccess = { run: RunRow }
@@ -188,9 +194,12 @@ export function dispatchAccess(
 
 /** Malformed --options is refused before the Task and Run are checked, as before. */
 export function gateCreateAccess(
-  input: OrchestrationAccessRuleInput<RunScopedParams & { task: string; options?: string }>
-): RunAccess & { options: string[] | undefined } {
+  input: OrchestrationAccessRuleInput<
+    RunScopedParams & GateApprovalInput & { task: string; options?: string }
+  >
+): RunAccess & { options: string[] | undefined; approval: GateApproval | undefined } {
   const options = input.params.options ? parseGateOptions(input.params.options) : undefined
+  const approval = parseGateApproval(input.params, options)
   const task = input.ctx.runtime.getOrchestrationDb().tasks.getTask(input.params.task)
   if (!task) {
     throw new Error(`Task not found: ${input.params.task}`)
@@ -202,7 +211,7 @@ export function gateCreateAccess(
       runId: run.id
     })
   }
-  return { run, options }
+  return { run, options, approval }
 }
 
 function parseGateOptions(raw: string): string[] {
@@ -228,6 +237,21 @@ export function gateResolveAccess(
   // Hide foreign gates as missing so probes cannot map other Runs.
   if (existing.run_id !== run.id) {
     throw new Error(`Gate not found: ${input.params.id}`)
+  }
+  return { run }
+}
+
+/** Consuming is held to gate-resolve's rule, refusing with the consume codes. */
+export function gateConsumeAccess(
+  input: OrchestrationAccessRuleInput<RunScopedParams & { id: string }>
+): RunAccess {
+  const existing = input.ctx.runtime.getOrchestrationDb().decisionGates.getGate(input.params.id)
+  if (!existing) {
+    throw gateConsumeRefusal(input.params.id, undefined)
+  }
+  const { run } = coordinatedRunAccess(input)
+  if (existing.run_id !== run.id) {
+    throw gateConsumeRefusal(input.params.id, undefined)
   }
   return { run }
 }

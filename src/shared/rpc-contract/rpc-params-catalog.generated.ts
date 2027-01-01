@@ -829,6 +829,7 @@ import {
 } from './orchestration/orchestration-federation-relay-params'
 import { FederationAttachStartParams } from './orchestration/orchestration-federation-start-params'
 import {
+  GateConsumeParams,
   GateCreateParams,
   GateListParams,
   GateResolveParams,
@@ -2345,6 +2346,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.federationRetain': FederationDispatchParams,
   'orchestration.federationShow': FederationDispatchParams,
   'orchestration.federationStop': FederationDispatchParams,
+  'orchestration.gateConsume': GateConsumeParams,
   'orchestration.gateCreate': GateCreateParams,
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,

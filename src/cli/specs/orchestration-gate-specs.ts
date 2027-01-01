@@ -7,9 +7,26 @@ export const ORCHESTRATION_GATE_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Create a decision gate blocking a task',
     rootHelp: { section: 'Orchestration' },
     usage:
-      'orca orchestration gate-create --task <task_id> --question <text> [--options <json_array>] [--from <handle>] [--retry-request <id>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'task', 'question', 'options', 'from', 'retry-request'],
-    identityFlagRoles: { from: 'caller' }
+      'orca orchestration gate-create --task <task_id> --question <text> [--options <json_array>] [--subject <sha256> --approval-option <text> [--subject-kind <kind>] [--subject-ref <text>] [--expires-minutes <n>]] [--from <handle>] [--retry-request <id>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'task',
+      'question',
+      'options',
+      'subject',
+      'subject-kind',
+      'subject-ref',
+      'approval-option',
+      'expires-minutes',
+      'from',
+      'retry-request'
+    ],
+    identityFlagRoles: { from: 'caller' },
+    notes: [
+      '--subject binds the answer to that content: only --approval-option approves it.',
+      '--subject-kind is result, commit, diff, plan, spec, package or other (default).',
+      'An approval gate expires after 1440 minutes; --expires-minutes 0 never expires.'
+    ]
   },
   {
     path: ['orchestration', 'gate-resolve'],
@@ -19,6 +36,18 @@ export const ORCHESTRATION_GATE_COMMAND_SPECS: CommandSpec[] = [
       'orca orchestration gate-resolve --id <gate_id> --resolution <text> [--from <handle>] [--retry-request <id>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id', 'resolution', 'from', 'retry-request'],
     identityFlagRoles: { from: 'caller' }
+  },
+  {
+    path: ['orchestration', 'gate-consume'],
+    summary: 'Use an approved gate once, for the content it approved',
+    rootHelp: { section: 'Orchestration' },
+    usage:
+      'orca orchestration gate-consume --id <gate_id> --subject <sha256> [--from <handle>] [--retry-request <id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'subject', 'from', 'retry-request'],
+    identityFlagRoles: { from: 'caller' },
+    notes: [
+      'Refuses with pendente, negado, vencido, ja_usado, conteudo_mudou, nao_encontrado or nao_e_aprovacao.'
+    ]
   },
   {
     path: ['orchestration', 'gate-list'],

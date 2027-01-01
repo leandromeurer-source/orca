@@ -77,6 +77,7 @@ const TRAFFIC_MUTATIONS = [
   'closeQuestionsForDispatch',
   'createGate',
   'resolveGate',
+  'consumeGate',
   'timeoutGate'
 ] as const
 

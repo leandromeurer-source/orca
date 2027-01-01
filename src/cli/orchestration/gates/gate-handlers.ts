@@ -3,7 +3,9 @@ import { printResult } from '../../output/command-result-output'
 import { printOrchestrationResult } from '../agent-view'
 import {
   getOptionalJsonFlag,
+  getOptionalNonNegativeIntegerFlag,
   getOptionalStringFlag,
+  getOptionalStringFlagAllowingEmpty,
   getRequiredStringFlag
 } from '../../arguments/flags'
 import { callOrchestrationMutation } from '../recovery/mutation-request'
@@ -11,15 +13,38 @@ import {
   resolveCoordinatorTerminalHandle,
   runScopedSessionCaller
 } from '../identity/terminal-identity'
+import {
+  SHORT_SUBJECT_HASH_LENGTH,
+  type GateSituation
+} from '../../../shared/orchestration/decision-gate-approval'
+
+type GateView = {
+  id: string
+  task_id: string
+  status: string
+  situation?: GateSituation
+  subject_kind?: string | null
+  subject_sha256?: string | null
+  subject_ref?: string | null
+  expires_at?: string | null
+  consumed_at?: string | null
+  consumed_by?: string | null
+}
 
 export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
   'orchestration gate-create': async ({ flags, client, json }) => {
     const result = await callOrchestrationMutation<{
-      gate: { id: string; task_id: string; status: string }
+      gate: GateView
     }>(client, flags, 'orchestration.gateCreate', {
       task: getRequiredStringFlag(flags, 'task'),
       question: getRequiredStringFlag(flags, 'question'),
       options: getOptionalJsonFlag(flags, 'options'),
+      // Empty values are sent so the host refuses them instead of opening a common gate.
+      subject: getOptionalStringFlagAllowingEmpty(flags, 'subject'),
+      subjectKind: getOptionalStringFlagAllowingEmpty(flags, 'subject-kind'),
+      subjectRef: getOptionalStringFlagAllowingEmpty(flags, 'subject-ref'),
+      approvalOption: getOptionalStringFlagAllowingEmpty(flags, 'approval-option'),
+      expiresMinutes: getOptionalNonNegativeIntegerFlag(flags, 'expires-minutes'),
       from: await resolveCoordinatorTerminalHandle(flags, client)
     })
     // The row echoes the question and options the caller just sent.
@@ -37,7 +62,7 @@ export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
 
   'orchestration gate-resolve': async ({ flags, client, json }) => {
     const result = await callOrchestrationMutation<{
-      gate: { id: string; task_id: string; status: string; resolution: string }
+      gate: GateView & { resolution: string }
     }>(client, flags, 'orchestration.gateResolve', {
       id: getRequiredStringFlag(flags, 'id'),
       resolution: getRequiredStringFlag(flags, 'resolution'),
@@ -50,6 +75,30 @@ export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
     printResult(result, json, (value) => `Gate ${value.gate.id} resolved: ${value.gate.resolution}`)
   },
 
+  'orchestration gate-consume': async ({ flags, client, json }) => {
+    const result = await callOrchestrationMutation<{ gate: GateView }>(
+      client,
+      flags,
+      'orchestration.gateConsume',
+      {
+        id: getRequiredStringFlag(flags, 'id'),
+        subject: getRequiredStringFlag(flags, 'subject'),
+        from: await resolveCoordinatorTerminalHandle(flags, client)
+      }
+    )
+    if (!flags.has('full')) {
+      printOrchestrationResult(result, json, {
+        fields: (value) => ({
+          ...gateReceipt(value.gate),
+          consumedAt: value.gate.consumed_at,
+          consumedBy: value.gate.consumed_by
+        })
+      })
+      return
+    }
+    printResult(result, json, (value) => `Gate ${value.gate.id} consumed`)
+  },
+
   'orchestration gate-list': async ({ flags, client, json }) => {
     const run = getOptionalStringFlag(flags, 'run')
     // Named runs can be inspected without resolving a pane identity.
@@ -57,7 +106,7 @@ export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
       ? runScopedSessionCaller(flags)
       : await resolveCoordinatorTerminalHandle(flags, client)
     const result = await client.call<{
-      gates: { id: string; task_id: string; question: string; options?: string; status: string }[]
+      gates: (GateView & { question: string; options?: string })[]
       count: number
       runId?: string
     }>('orchestration.gateList', {
@@ -74,6 +123,7 @@ export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
             id: gate.id,
             taskId: gate.task_id,
             status: gate.status,
+            ...approvalFields(gate),
             question: gate.question,
             options: gate.options && gate.options !== '[]' ? gate.options : undefined
           })),
@@ -87,12 +137,35 @@ export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
         return 'No gates found.'
       }
       return value.gates
-        .map((gate) => `${gate.id} task=${gate.task_id} [${gate.status}] "${gate.question}"`)
+        .map((gate) => {
+          const hash = shortHash(gate.subject_sha256)
+          const subject = hash ? ` ${gate.subject_kind}=${hash}` : ''
+          return `${gate.id} task=${gate.task_id} [${gate.situation ?? gate.status}]${subject} "${gate.question}"`
+        })
         .join('\n')
     })
   }
 }
 
-function gateReceipt(gate: { id: string; task_id: string; status: string }) {
-  return { gateId: gate.id, taskId: gate.task_id, status: gate.status }
+function shortHash(sha256: string | null | undefined): string | undefined {
+  return sha256?.slice(0, SHORT_SUBJECT_HASH_LENGTH)
+}
+
+/** Empty for a common gate, so its receipt is unchanged. */
+function approvalFields(gate: GateView) {
+  if (!gate.subject_sha256) {
+    return {}
+  }
+  return {
+    situation: gate.situation,
+    subject: shortHash(gate.subject_sha256),
+    subjectKind: gate.subject_kind,
+    subjectRef: gate.subject_ref ?? undefined,
+    // Null is said out loud: this approval never expires.
+    expiresAt: gate.expires_at
+  }
+}
+
+function gateReceipt(gate: GateView) {
+  return { gateId: gate.id, taskId: gate.task_id, status: gate.status, ...approvalFields(gate) }
 }
