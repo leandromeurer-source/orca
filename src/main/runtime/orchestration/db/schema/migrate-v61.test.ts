@@ -30,7 +30,7 @@ describe('v61 delivery packages', () => {
 
       const db = new OrchestrationDb(path)
       try {
-        expect(db.db.pragma('user_version', { simple: true })).toBe(61)
+        expect(db.db.pragma('user_version', { simple: true })).toBe(62)
         expect(db.checkRuns.latestCheckRunForCommit('a'.repeat(40))?.id).toBe(check.id)
         db.db
           .exec(`INSERT INTO package_evals (id, package_id, package_sha256, reviewer, result, notes)

@@ -180,6 +180,8 @@ function approvalGate(resolution?: string, expiresMinutes?: number) {
 }
 
 function expire(gateId: string): void {
+  // Stands in for time passing, which the stored row refuses to be edited for.
+  db?.db.exec('DROP TRIGGER IF EXISTS trg_decision_gates_guard_update')
   db?.db
     .prepare("UPDATE decision_gates SET expires_at = datetime('now', '-1 minute') WHERE id = ?")
     .run(gateId)
@@ -276,6 +278,14 @@ describe('approval bound to content', () => {
       const gate = seeded.decisionGates.createGate({ taskId: task.id, question: 'Proceed?' })
       seeded.close()
       const raw = new Database(path)
+      // A v58 file has none of the later triggers, which name the dropped columns.
+      for (const row of raw
+        .prepare(
+          "SELECT name FROM sqlite_master WHERE type = 'trigger' AND sql LIKE '%decision_gates%'"
+        )
+        .all()) {
+        raw.exec(`DROP TRIGGER ${String(row.name)}`)
+      }
       // approval_option first: its CHECK names subject_sha256.
       for (const column of [
         'approval_option',
@@ -292,7 +302,7 @@ describe('approval bound to content', () => {
       raw.close()
 
       db = new OrchestrationDb(path)
-      expect(db.db.pragma('user_version', { simple: true })).toBe(61)
+      expect(db.db.pragma('user_version', { simple: true })).toBe(62)
       expect(db.decisionGates.getGate(gate.id)).toMatchObject({
         question: 'Proceed?',
         subject_sha256: null,

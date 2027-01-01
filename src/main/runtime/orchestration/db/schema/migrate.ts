@@ -33,6 +33,7 @@ import { migrateV58 } from './migrate-v58'
 import { migrateV59 } from './migrate-v59'
 import { migrateV60 } from './migrate-v60'
 import { migrateV61 } from './migrate-v61'
+import { migrateV62 } from './migrate-v62'
 import { DROP_REMOVED_WORK_TRIGGERS_SQL } from '../reset/removed-orchestration-work-store'
 
 // CREATE TABLE IF NOT EXISTS won't alter existing tables; migrate atomically before bumping user_version.
@@ -83,6 +84,7 @@ export function migrate(orchestration: OrchestrationDb): void {
     migrateV59(db, current)
     migrateV60(db, current)
     migrateV61(db, current)
+    migrateV62(db, current)
     createMailboxDeliveryIndexesIfPossible(db)
     // Recreate derived objects after table rebuilds; existing views would prevent RENAME.
     db.exec(DERIVED_DELIVERY_SCHEMA_SQL)

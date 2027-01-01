@@ -242,6 +242,23 @@ orca orchestration gate-consume --id <gateId> --package <packageId> --commit <he
 
 **Limits.** The base branch and the caller's `--from` are read from the local host, scripts that checks call can change under an unchanged list, `reset --tasks` erases the record of who worked, and the coordinator can answer its own gate.
 
+### Decision and delivery trail
+
+Every gate created, answered or consumed, every package, evaluation and check run is recorded in an append-only trail in the orchestration database. Nothing can change or delete an event.
+
+```bash
+orca orchestration trail
+orca orchestration trail --run <runId> --task <taskId> --entity decision_gate --json
+```
+
+- Events come oldest first, 200 by default and at most 1000. `--after <eventId>` continues from the last one read.
+- Each event says when, who, which entity, the action (`created`, `resolved`, `consumed`, `evaluated`, `recorded`) and the decision fields before and after. `--full --json` prints them all.
+- Questions, options, evaluation notes, package titles, rollback plans and check output are never copied into the trail. A gate's answer is, cut at 500 characters.
+- Who can read a Run's gates can read its trail. Naming a Run that a reset or retention removed still shows its history.
+- A gate is never deleted by hand: only `orchestration reset` and the retention of long-settled Runs remove gates, and their events stay.
+- A check run with no `--task` belongs to no Run, so it is not listed.
+- Recording starts when this version first opens the database; nothing earlier is back-filled.
+
 ## Recovery
 
 ```bash

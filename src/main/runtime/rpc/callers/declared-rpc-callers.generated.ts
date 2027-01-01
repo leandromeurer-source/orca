@@ -2235,6 +2235,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.taskCreate': { phone: 'refused', teammate: 'refused' },
   'orchestration.taskList': { phone: 'refused', teammate: 'refused' },
   'orchestration.taskUpdate': { phone: 'refused', teammate: 'refused' },
+  'orchestration.trail': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerAbandon': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerApprovalsSubscribe': {
     phone: 'execution-host',

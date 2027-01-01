@@ -1,0 +1,78 @@
+import type { TrailEventView } from '#shared/orchestration/event-trail'
+import type { CommandHandler } from '../../dispatch/dispatch'
+import { printResult } from '../../output/command-result-output'
+import { printOrchestrationResult } from '../agent-view'
+import { getOptionalPositiveIntegerFlag, getOptionalStringFlag } from '../../arguments/flags'
+import {
+  resolveCoordinatorTerminalHandle,
+  runScopedSessionCaller
+} from '../identity/terminal-identity'
+
+type TrailResult = {
+  runId: string
+  events: TrailEventView[]
+  count: number
+  nextAfter: number | null
+}
+
+export const ORCHESTRATION_TRAIL_HANDLERS: Record<string, CommandHandler> = {
+  'orchestration trail': async ({ flags, client, json }) => {
+    const run = getOptionalStringFlag(flags, 'run')
+    const response = await client.call<TrailResult>('orchestration.trail', {
+      run,
+      task: getOptionalStringFlag(flags, 'task'),
+      entity: getOptionalStringFlag(flags, 'entity'),
+      limit: getOptionalPositiveIntegerFlag(flags, 'limit'),
+      after: getOptionalPositiveIntegerFlag(flags, 'after'),
+      from: run
+        ? runScopedSessionCaller(flags)
+        : await resolveCoordinatorTerminalHandle(flags, client)
+    })
+    if (!flags.has('full')) {
+      printOrchestrationResult(response, json, {
+        fields: (value) => ({
+          events: value.events.map((event) => ({
+            id: event.id,
+            at: event.occurredAt,
+            by: event.actor ?? undefined,
+            entity: event.entity,
+            entityId: event.entityId,
+            action: event.action,
+            taskId: event.taskId ?? undefined,
+            change: describeChange(event)
+          })),
+          runId: value.runId,
+          nextAfter: value.nextAfter ?? undefined
+        })
+      })
+      return
+    }
+    printResult(response, json, ({ events, nextAfter }) => {
+      if (events.length === 0) {
+        return 'No events found.'
+      }
+      const lines = events.map(
+        (event) =>
+          `#${event.id} ${event.occurredAt} ${event.entity} ${event.action} ${event.entityId} task=${event.taskId ?? '-'} by=${event.actor ?? '-'} ${describeChange(event)}`
+      )
+      if (nextAfter !== null) {
+        lines.push(`More events: --after ${nextAfter}`)
+      }
+      return lines.join('\n')
+    })
+  }
+}
+
+/** The decision in a few words; the whole before and after are in --json --full. */
+function describeChange({ before, after }: TrailEventView): string {
+  const state = (snapshot: Record<string, unknown>) =>
+    [snapshot.consumed_at ? 'consumed' : (snapshot.status ?? snapshot.result), snapshot.resolution]
+      .filter((value) => typeof value === 'string')
+      .join(':')
+  const hash = after.subject_sha256 ?? after.content_sha256 ?? after.package_sha256
+  const parts = [
+    before ? `${state(before)} -> ${state(after)}` : state(after),
+    typeof hash === 'string' ? `sha=${hash.slice(0, 12)}` : ''
+  ]
+  return parts.filter(Boolean).join(' ')
+}

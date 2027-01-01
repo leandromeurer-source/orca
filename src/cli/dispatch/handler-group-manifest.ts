@@ -167,6 +167,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'orchestration package-eval',
       'orchestration package-list',
       'orchestration package-show',
+      'orchestration trail',
       'orchestration reset'
     ],
     load: async () =>

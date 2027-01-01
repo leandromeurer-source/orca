@@ -59,6 +59,7 @@ import { ForeignDirectMailStore } from './messages/foreign-direct-mailbox-routin
 import { QuestionStore } from './questions/question-threads'
 import { ChangePackageStore } from './change-packages/change-package-store'
 import { CheckRunStore } from './check-runs/check-run-store'
+import { EventTrailStore } from './event-trail/event-trail-store'
 import { DecisionGateStore } from './decision-gates/decision-gate-store'
 import { TaskStore } from './tasks/task-store'
 import { TaskStatusStore } from './tasks/task-status-transition'
@@ -129,6 +130,7 @@ export class OrchestrationDb extends OrchestrationConnection {
   readonly decisionGates = new DecisionGateStore(this)
   readonly checkRuns = new CheckRunStore(this)
   readonly changePackages = new ChangePackageStore(this)
+  readonly eventTrail = new EventTrailStore(this)
   readonly tasks = new TaskStore(this)
   readonly taskStatus = new TaskStatusStore(this)
   readonly lifecycle = new LifecycleStore(this)

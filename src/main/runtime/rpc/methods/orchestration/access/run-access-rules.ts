@@ -60,6 +60,18 @@ export function inspectedRunAccess(
   return { run: callerRun(input, runId, runId === undefined) }
 }
 
+/** The trail outlives its Run: a removed one is still readable by name. */
+export function trailAccess(input: OrchestrationAccessRuleInput<RunScopedParams>): {
+  runId: string
+} {
+  const db = input.ctx.runtime.getOrchestrationDb()
+  const { run: runId } = input.params
+  if (runId && !db.runs.getRun(runId) && db.eventTrail.hasRun(runId)) {
+    return { runId }
+  }
+  return { runId: inspectedRunAccess(input).run.id }
+}
+
 /** Malformed --deps is refused before the Run is checked, as before. */
 export function taskCreateAccess(
   input: OrchestrationAccessRuleInput<RunScopedParams & { deps?: string }>
