@@ -111,6 +111,8 @@
 14 src/main/runtime/orchestration/db/dispatch-context/worker-report-settlement.ts
 4 src/main/runtime/orchestration/db/dispatch-depth.ts
 6 src/main/runtime/orchestration/db/dispatch-row-writer.ts
+5 src/main/runtime/orchestration/db/event-trail/event-trail-schema.ts # event trail: schema install on database open, and the one-row gate delete permit of reset and retention
+4 src/main/runtime/orchestration/db/event-trail/event-trail-store.ts # one bounded, Run-indexed page per trail command
 1 src/main/runtime/orchestration/db/federation/federated-stub-home-run-backfill.ts
 9 src/main/runtime/orchestration/db/federation/federation-relay-ack.ts
 3 src/main/runtime/orchestration/db/federation/paired-server-access-migration.ts # one-shot carryover of paired_server_allowances to paired_server_access at orchestration DB open; later opens exit after one primary-key lookup
@@ -225,6 +227,7 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v59.ts # one-shot schema migration on database open
 1 src/main/runtime/orchestration/db/schema/migrate-v60.ts # one-shot schema migration on database open
 1 src/main/runtime/orchestration/db/schema/migrate-v61.ts # one-shot schema migration on database open
+1 src/main/runtime/orchestration/db/schema/migrate-v62.ts # one-shot schema migration on database open
 9 src/main/runtime/orchestration/db/schema/migrate.ts
 15 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
 19 src/main/runtime/orchestration/db/schema/schema-column-probes.ts

@@ -3,7 +3,7 @@ import {
   MAX_TRAIL_LIMIT,
   type TrailEventView
 } from '#shared/orchestration/event-trail'
-import { TrailParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-trail-params'
+import { TrailParams } from '#shared/rpc-contract/orchestration/orchestration-trail-params'
 import type { OrchestrationEventRow } from '../../../../orchestration/db/orchestration-records'
 import { exposeUtcTimestamp } from '../../../../orchestration/db/utc-timestamp'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
