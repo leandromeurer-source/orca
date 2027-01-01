@@ -36,13 +36,20 @@ type GateView = {
 export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
   'orchestration gate-create': async ({ flags, client, json }) => {
     // Empty values are sent so the host refuses them instead of opening a common gate.
-    const subject = getOptionalStringFlagAllowingEmpty(flags, 'subject')
-    if (subject !== undefined) {
+    const approval = {
+      subject: getOptionalStringFlagAllowingEmpty(flags, 'subject'),
+      subjectKind: getOptionalStringFlagAllowingEmpty(flags, 'subject-kind'),
+      subjectRef: getOptionalStringFlagAllowingEmpty(flags, 'subject-ref'),
+      approvalOption: getOptionalStringFlagAllowingEmpty(flags, 'approval-option'),
+      expiresMinutes: getPresentNonNegativeIntegerFlag(flags, 'expires-minutes')
+    }
+    // An older host drops these fields and would open a common gate.
+    if (Object.values(approval).some((value) => value !== undefined)) {
       const { capabilities } = await client.ensureOrchestrationContractCompatible()
       if (!capabilities.includes(ORCHESTRATION_GATE_APPROVAL_RUNTIME_CAPABILITY)) {
         throw new RuntimeClientError(
           'unsupported_capability',
-          "This Orca doesn't support orchestration gate-create --subject yet."
+          "This Orca doesn't support approval gates (gate-create --subject) yet."
         )
       }
     }
@@ -52,11 +59,7 @@ export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
       task: getRequiredStringFlag(flags, 'task'),
       question: getRequiredStringFlag(flags, 'question'),
       options: getOptionalJsonFlag(flags, 'options'),
-      subject,
-      subjectKind: getOptionalStringFlagAllowingEmpty(flags, 'subject-kind'),
-      subjectRef: getOptionalStringFlagAllowingEmpty(flags, 'subject-ref'),
-      approvalOption: getOptionalStringFlagAllowingEmpty(flags, 'approval-option'),
-      expiresMinutes: getPresentNonNegativeIntegerFlag(flags, 'expires-minutes'),
+      ...approval,
       from: await resolveCoordinatorTerminalHandle(flags, client)
     })
     // The row echoes the question and options the caller just sent.
@@ -152,7 +155,7 @@ export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
         .map((gate) => {
           const hash = shortHash(gate.subject_sha256)
           const subject = hash ? ` ${gate.subject_kind}=${hash}` : ''
-          return `${gate.id} task=${gate.task_id} [${gate.situation ?? gate.status}]${subject} "${gate.question}"`
+          return `${gate.id} task=${gate.task_id} [${hash ? (gate.situation ?? gate.status) : gate.status}]${subject} "${gate.question}"`
         })
         .join('\n')
     })

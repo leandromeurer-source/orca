@@ -166,14 +166,20 @@ export const ORCHESTRATION_GATE_METHODS = [
       targets: { id: 'gate', run: 'run' },
       rule: gateConsumeAccess
     },
-    handler: (params, { runtime }, { run }) => {
+    handler: (params, { runtime, recordMutationReceipt }, { run }) => {
       const db = runtime.getOrchestrationDb()
+      let receipt: { gate: ReturnType<typeof withSituation> } | undefined
       const gate = db.decisionGates.consumeGate({
         id: params.id,
         sha256: normalizeSubjectHash(params.subject),
-        consumedBy: params.from ?? run.coordinator_handle ?? `run:${run.id}`
+        consumedBy: params.from ?? run.coordinator_handle ?? `run:${run.id}`,
+        // The receipt commits with the consume, so a retry never finds one without the other.
+        record: (consumed) => {
+          receipt = { gate: withSituation(consumed) }
+          recordMutationReceipt?.(receipt)
+        }
       })
-      return { gate: withSituation(gate) }
+      return receipt ?? { gate: withSituation(gate) }
     }
   }),
 

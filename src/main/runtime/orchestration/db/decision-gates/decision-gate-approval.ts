@@ -137,13 +137,13 @@ export function gateConsumeRefusal(
   if (gate.approval_option === null) {
     return refuse('nao_e_aprovacao', `Gate ${gateId} carries no subject hash to consume.`)
   }
-  if (gate.status === 'pending') {
+  const situation = gateSituation(gate)
+  if (gate.status === 'pending' && situation === 'pendente') {
     return refuse('pendente', `Gate ${gateId} is still waiting for an answer.`)
   }
   if (gate.status === 'resolved' && gate.resolution !== gate.approval_option) {
     return refuse('negado', `Gate ${gateId} was not approved.`)
   }
-  const situation = gateSituation(gate)
   if (situation === 'vencida') {
     return gateExpiredError(gate)
   }

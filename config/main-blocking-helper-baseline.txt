@@ -1085,7 +1085,7 @@
 17 src/main/runtime/orchestration/db/cache-revisions/orchestration-cache-revisions.ts # one-time install and scoped cache reads, with the moved TEMP debt query needed separately only on fallback
 5 src/main/runtime/orchestration/db/connector-workers/connector-worker-candidates.ts
 1 src/main/runtime/orchestration/db/database-file-permissions.ts
-2 src/main/runtime/orchestration/db/decision-gates/decision-gate-store.ts
+3 src/main/runtime/orchestration/db/decision-gates/decision-gate-store.ts # consume and its mutation receipt commit in one short transaction
 11 src/main/runtime/orchestration/db/dispatch-context/attempt-task-settlement.ts
 17 src/main/runtime/orchestration/db/dispatch-context/dispatch-completion.ts
 5 src/main/runtime/orchestration/db/dispatch-context/dispatch-context-store.ts

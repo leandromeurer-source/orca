@@ -3,6 +3,7 @@ import type { DecisionGateRow, DispatchContextRow, GateStatus } from '../orchest
 import { OrchestrationError } from '../../orchestration-error'
 import { generateId } from '../generated-id'
 import { transitionLifecycleWithDb } from '../lifecycle-transition'
+import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
 import { DISPATCH_CONTEXT_COLUMN_LIST, everyColumnOf } from '../row-column-lists'
 import { remoteHoldOnTask } from '../remote-owned/remote-placements'
 import { unmetTaskDependencies } from '../../coordinator/dispatch/task-dispatch-refusal'
@@ -193,9 +194,15 @@ export class DecisionGateStore extends OrchestrationStore {
     })
   }
 
-  /** Spends an approval exactly once; one statement, so two consumers cannot both win. */
-  consumeGate(consume: { id: string; sha256: string; consumedBy: string }): DecisionGateRow {
-    return this.notifyCrewAfter('consumeGate', consume.id, () => {
+  /** Spends an approval exactly once; one UPDATE claims it, so two consumers cannot both win. */
+  consumeGate(consume: {
+    id: string
+    sha256: string
+    consumedBy: string
+    /** Runs in the consume's transaction: a throw leaves the approval unspent. */
+    record?: (gate: DecisionGateRow) => void
+  }): DecisionGateRow {
+    const spend = (): DecisionGateRow => {
       const claimed = this.db
         .prepare(
           `UPDATE decision_gates SET consumed_at = datetime('now'), consumed_by = ?
@@ -208,8 +215,12 @@ export class DecisionGateStore extends OrchestrationStore {
       if (!gate || claimed.changes !== 1) {
         throw gateConsumeRefusal(consume.id, gate)
       }
+      consume.record?.(gate)
       return gate
-    })
+    }
+    return this.notifyCrewAfter('consumeGate', consume.id, () =>
+      runLifecycleWriteTransaction(this.db, 'consume_gate', spend)
+    )
   }
 
   timeoutGate(gateId: string): DecisionGateRow | undefined {

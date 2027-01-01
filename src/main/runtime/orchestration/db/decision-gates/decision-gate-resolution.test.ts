@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import Database from '../../../../sqlite/sync-database'
 import { RpcDispatcher } from '../../../rpc/dispatcher'
 import { ORCHESTRATION_METHODS } from '../../../rpc/methods/orchestration/orchestration'
@@ -237,6 +237,7 @@ describe('approval bound to content', () => {
 
     const unanswered = approvalGate()
     expire(unanswered.gate.id)
+    expect(() => consume(unanswered.gate.id)).toThrowError(refusal('vencido'))
     expect(() => unanswered.store.resolveGate(unanswered.gate.id, 'yes')).toThrowError(
       refusal('vencido')
     )
@@ -308,6 +309,50 @@ describe('approval bound to content', () => {
     }
   })
 
+  it.each([
+    ['fails to write the receipt', false],
+    ['dies before writing the receipt', true]
+  ])('keeps the approval unspent when the host %s', async (_name, receiptStaysPending) => {
+    const harness = createOrchestrationRpcHarness()
+    const state = harness.setup()
+    const dispatcher = new RpcDispatcher({ runtime: state.runtime, methods: ORCHESTRATION_METHODS })
+    const task = state.db.tasks.createTask({ spec: 'ship it' })
+    const approval = parseGateApproval({ subject: approved, approvalOption: 'yes' }, undefined)
+    const { id } = state.db.decisionGates.createGate({
+      taskId: task.id,
+      question: 'Merge?',
+      approval
+    })
+    state.db.decisionGates.resolveGate(id, 'yes')
+    const consumeOnce = () =>
+      dispatcher.dispatch(
+        orchestrationRequest(
+          'orchestration.gateConsume',
+          { from: 'term_coord', id, subject: approved },
+          { requestId: 'consume-crash' }
+        )
+      )
+    try {
+      const receipts = state.db.mutationReceipts
+      vi.spyOn(receipts, 'completeMutationReceipt').mockImplementationOnce(() => {
+        throw new Error('disk full')
+      })
+      if (receiptStaysPending) {
+        // A process that died never reaches the cleanup that drops its pending receipt.
+        vi.spyOn(receipts, 'discardPendingMutationReceipt').mockImplementationOnce(() => {})
+      }
+      expect(await consumeOnce()).toMatchObject({ ok: false })
+      expect(state.db.decisionGates.getGate(id)?.consumed_at).toBeNull()
+
+      const retried = resultOf(await consumeOnce())
+      expect(retried.gate).toMatchObject({ situation: 'consumida' })
+      expect(resultOf(await consumeOnce()).gate).toEqual(retried.gate)
+    } finally {
+      vi.restoreAllMocks()
+      harness.cleanup()
+    }
+  })
+
   it('runs end to end over RPC, replaying one consume request and refusing a new one', async () => {
     const harness = createOrchestrationRpcHarness()
     const state = harness.setup()
@@ -355,6 +400,24 @@ describe('approval bound to content', () => {
         ok: false,
         error: { code: 'nao_encontrado' }
       })
+
+      const otherRun = state.db.runs.createRun({
+        objective: 'Another Run',
+        coordinatorHandle: 'term_other',
+        coordinatorPaneKey: 'tab_other:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+      })
+      const foreignTask = state.db.tasks.createTask({ runId: otherRun.id, spec: 'not yours' })
+      const foreign = state.db.decisionGates.createGate({
+        taskId: foreignTask.id,
+        question: 'Merge?',
+        approval: parseGateApproval({ subject: approved, approvalOption: 'yes' }, undefined)
+      })
+      state.db.decisionGates.resolveGate(foreign.id, 'yes')
+      expect(await send('gateConsume', { id: foreign.id, subject: approved })).toMatchObject({
+        ok: false,
+        error: { code: 'nao_encontrado' }
+      })
+      expect(state.db.decisionGates.getGate(foreign.id)?.consumed_at).toBeNull()
     } finally {
       harness.cleanup()
     }
