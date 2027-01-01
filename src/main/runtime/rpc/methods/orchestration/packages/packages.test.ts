@@ -274,6 +274,22 @@ describe('delivery packages', () => {
     })
   })
 
+  it('refuses a history with two merge bases, where a diff could hide an undone fix', async () => {
+    branchFrom({ 'fix.txt': 'vulnerable\n' })
+    const first = commit({ 'a.txt': '1\n' })
+    git('checkout', '-q', 'base')
+    const fixed = commit({ 'fix.txt': 'fixed\n' })
+    git('merge', '-q', '--no-ff', '-m', 'take the branch', first)
+    git('checkout', '-q', 'work')
+    git('merge', '-q', '-s', 'ours', '-m', 'drop the fix', fixed)
+    commit({ 'readme.txt': 'b\n' })
+    const task = dispatchedTask('term_worker')
+    await expect(createPackage(task)).rejects.toEqual(refusal('base_invalida'))
+    // The way out the refusal names: one merge base again, and the undone fix is in the diff.
+    git('merge', '-q', '-s', 'ours', '-m', 'take the tip', 'base')
+    await expect(createPackage(task)).resolves.toMatchObject({ baseSha: git('rev-parse', 'base') })
+  })
+
   it('does not record a green run for a commit that git replace stood another tree in for', async () => {
     branchFrom(PASSING)
     const bad = commit({ 'gate.js': 'process.exit(1)' })

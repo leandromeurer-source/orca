@@ -98,11 +98,24 @@ export async function resolveCommit(place: CheckPlace, ref: string): Promise<str
   }
 }
 
+/** The one commit where the two histories part. With two, a diff from either can hide that the
+ *  branch undoes something of the base, so that history is refused. */
 export async function mergeBase(place: CheckPlace, first: string, second: string): Promise<string> {
+  let bases: string[]
   try {
-    const { stdout } = await gitExecFileAsync(['merge-base', first, second], gitPlace(place))
-    return String(stdout).trim()
+    const { stdout } = await gitExecFileAsync(
+      ['merge-base', '--all', first, second],
+      gitPlace(place)
+    )
+    bases = String(stdout).trim().split(/\s+/)
   } catch {
     throw new OrchestrationError('base_invalida', `${first} and ${second} share no history.`)
   }
+  if (bases.length > 1) {
+    throw new OrchestrationError(
+      'base_invalida',
+      `${first} and ${second} have more than one merge base, which can hide changes. Merge the current tip of the base branch into this branch and retry.`
+    )
+  }
+  return bases[0]
 }
