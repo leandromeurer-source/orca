@@ -360,3 +360,44 @@ it.each([
     })
   }
 )
+
+it('recovers a remote worker report in the original run after losing the start reply', async () => {
+  await withPairedServer(async ({ home, server, startOnServer, beforeAnswer, deliver }) => {
+    const params = { spec: 'Return the test result', agent: 'codex' }
+    let conversationId = ''
+    beforeAnswer((id) => {
+      conversationId = id
+      throw new OrchestrationError('operation_unknown', 'Test transport dropped the start reply.')
+    })
+    await expect(startOnServer(params, 'req_dropped_start')).rejects.toThrow()
+    expect(conversationId).not.toBe('')
+
+    const link = getRemoteRunLink(home.db, conversationId)!
+    const items = server.db.relayAcks.listPendingFederationRelay(conversationId, 'to_home')
+    const started = items.find((item) => item.kind === 'worker_state')
+    expect(started).toBeDefined()
+    const { dispatch }: QueuedState = JSON.parse(started!.payload)
+    const task = server.db.tasks.getTask(dispatch.taskId)!
+    const report = server.db.messages.insertMessage({
+      from: 'term_worker',
+      to: `run:${task.run_id}`,
+      subject: 'Done',
+      body: 'Test result',
+      type: 'worker_done',
+      payload: JSON.stringify({ taskId: task.id, dispatchId: dispatch.id, outcome: 'succeeded' }),
+      runId: task.run_id,
+      senderDispatchId: dispatch.id
+    })
+    expect(home.db.inbox.getMessageById(report.id)).toBeFalsy()
+
+    deliver(conversationId)
+    deliver(conversationId)
+
+    expect(home.db.inbox.getMessageById(report.id)).toMatchObject({
+      run_id: link.run_id,
+      to_handle: `run:${link.run_id}`,
+      body: 'Test result'
+    })
+    expect(server.runtime.parts.launches.createTerminal).toHaveBeenCalledTimes(1)
+  })
+})
