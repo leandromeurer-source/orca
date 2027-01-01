@@ -1,3 +1,4 @@
+import type { GateSubjectKind } from '#shared/orchestration/decision-gate-approval'
 import type { TerminalExitCause } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
 import type { WorkerDispatchState } from './worker-dispatch/worker-dispatch-state'
@@ -353,4 +354,12 @@ export type DecisionGateRow = {
   resolution: string | null
   created_at: string
   resolved_at: string | null
+  /** The subject and approval columns are all null on a common gate. */
+  subject_kind: GateSubjectKind | null
+  subject_sha256: string | null
+  subject_ref: string | null
+  approval_option: string | null
+  expires_at: string | null
+  consumed_at: string | null
+  consumed_by: string | null
 }

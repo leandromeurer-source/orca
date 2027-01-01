@@ -2182,6 +2182,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.federationRetain': { phone: 'refused', teammate: 'refused' },
   'orchestration.federationShow': { phone: 'refused', teammate: 'refused' },
   'orchestration.federationStop': { phone: 'refused', teammate: 'refused' },
+  'orchestration.gateConsume': { phone: 'refused', teammate: 'refused' },
   'orchestration.gateCreate': { phone: 'refused', teammate: 'refused' },
   'orchestration.gateList': { phone: 'refused', teammate: 'refused' },
   'orchestration.gateResolve': { phone: 'refused', teammate: 'refused' },

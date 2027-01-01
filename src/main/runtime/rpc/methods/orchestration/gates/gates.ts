@@ -1,15 +1,39 @@
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import { startingDispatchCreator } from '../runs/dispatch-creator'
-import { gateCreateAccess, gateResolveAccess, inspectedRunAccess } from '../access/run-access-rules'
-import type { GateStatus } from '../../../../orchestration/db/orchestration-records'
+import {
+  gateConsumeAccess,
+  gateCreateAccess,
+  gateResolveAccess,
+  inspectedRunAccess
+} from '../access/run-access-rules'
+import {
+  gateSituation,
+  normalizeSubjectHash
+} from '../../../../orchestration/db/decision-gates/decision-gate-approval'
+import { exposeUtcTimestamp } from '../../../../orchestration/db/utc-timestamp'
+import type {
+  DecisionGateRow,
+  GateStatus
+} from '../../../../orchestration/db/orchestration-records'
 import { Coordinator } from '../../../../orchestration/coordinator/coordinator'
 import {
+  GateConsumeParams,
   GateCreateParams,
   GateListParams,
   GateResolveParams,
   RunParams,
   RunStopParams
 } from '../../../../../../shared/rpc-contract/orchestration/orchestration-gates-params'
+
+function withSituation(gate: DecisionGateRow) {
+  return {
+    ...gate,
+    // The approval deadlines carry their zone so nobody reads them as local time.
+    expires_at: exposeUtcTimestamp(gate.expires_at),
+    consumed_at: exposeUtcTimestamp(gate.consumed_at),
+    situation: gateSituation(gate)
+  }
+}
 
 // Keep one coordinator reference for runStop; the DB allows only one active run.
 let activeCoordinator: Coordinator | null = null
@@ -96,14 +120,15 @@ export const ORCHESTRATION_GATE_METHODS = [
       targets: { task: 'task', run: 'run' },
       rule: gateCreateAccess
     },
-    handler: (params, { runtime }, { options }) => {
+    handler: (params, { runtime }, { options, approval }) => {
       const db = runtime.getOrchestrationDb()
       const gate = db.decisionGates.createGate({
         taskId: params.task,
         question: params.question,
-        options
+        options,
+        approval
       })
-      return { gate }
+      return { gate: withSituation(gate) }
     }
   }),
 
@@ -125,7 +150,36 @@ export const ORCHESTRATION_GATE_METHODS = [
       if (!gate) {
         throw new Error(`Gate not found: ${params.id}`)
       }
-      return { gate }
+      return { gate: withSituation(gate) }
+    }
+  }),
+
+  defineOrchestrationMethod({
+    name: 'orchestration.gateConsume',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
+    params: GateConsumeParams,
+    access: {
+      kind: 'writes',
+      caller: 'from',
+      targets: { id: 'gate', run: 'run' },
+      rule: gateConsumeAccess
+    },
+    handler: (params, { runtime, recordMutationReceipt }, { run }) => {
+      const db = runtime.getOrchestrationDb()
+      let receipt: { gate: ReturnType<typeof withSituation> } | undefined
+      const gate = db.decisionGates.consumeGate({
+        id: params.id,
+        sha256: normalizeSubjectHash(params.subject),
+        consumedBy: params.from ?? run.coordinator_handle ?? `run:${run.id}`,
+        // The receipt commits with the consume, so a retry never finds one without the other.
+        record: (consumed) => {
+          receipt = { gate: withSituation(consumed) }
+          recordMutationReceipt?.(receipt)
+        }
+      })
+      return receipt ?? { gate: withSituation(gate) }
     }
   }),
 
@@ -151,6 +205,7 @@ export const ORCHESTRATION_GATE_METHODS = [
           status: params.status as GateStatus
         })
         .filter((gate) => gate.run_id === run.id)
+        .map(withSituation)
       return { runId: run.id, gates, count: gates.length }
     }
   })

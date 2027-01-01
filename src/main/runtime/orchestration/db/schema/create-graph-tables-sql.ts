@@ -248,7 +248,14 @@ CREATE TABLE IF NOT EXISTS decision_gates (
     CHECK(status IN ('pending', 'resolved', 'timeout')),
   resolution    TEXT,
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
-  resolved_at   TEXT
+  resolved_at   TEXT,
+  subject_kind  TEXT,
+  subject_sha256 TEXT,
+  subject_ref   TEXT,
+  approval_option TEXT CHECK((approval_option IS NULL) = (subject_sha256 IS NULL)),
+  expires_at    TEXT,
+  consumed_at   TEXT,
+  consumed_by   TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_gates_task ON decision_gates(task_id);

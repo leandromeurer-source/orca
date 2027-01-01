@@ -19,6 +19,21 @@ export const GateCreateParams = lazyZodSchema(() =>
     task: requiredString('Missing --task'),
     question: requiredString('Missing --question'),
     options: OptionalString,
+    // Not OptionalString: an empty or mistyped value must be refused, never drop to a common gate.
+    subject: z.string().optional(),
+    subjectKind: z.string().optional(),
+    subjectRef: z.string().optional(),
+    approvalOption: z.string().optional(),
+    expiresMinutes: z.number().optional(),
+    from: OptionalString,
+    run: OptionalString
+  })
+)
+
+export const GateConsumeParams = lazyZodSchema(() =>
+  z.object({
+    id: requiredString('Missing --id'),
+    subject: requiredString('Missing --subject'),
     from: OptionalString,
     run: OptionalString
   })

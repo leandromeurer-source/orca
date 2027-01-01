@@ -23,6 +23,7 @@ const COORDINATOR_PREFLIGHT_METHODS = new Set([
   'orchestration.dispatch',
   'orchestration.gateCreate',
   'orchestration.gateResolve',
+  'orchestration.gateConsume',
   'orchestration.runUse',
   'orchestration.requestShow',
   'orchestration.send',
