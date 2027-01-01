@@ -42,6 +42,8 @@ describe('orchestration event trail', () => {
       question: `Merge ${SECRET}?`,
       options: JSON.stringify(['yes', SECRET]),
       subject: HASH,
+      subjectKind: 'commit',
+      subjectRef: `https://example.test/?token=${SECRET}`,
       approvalOption: 'yes'
     })
     await call('gateResolve', { id: gate.id, resolution: 'yes' })
@@ -97,6 +99,15 @@ describe('orchestration event trail', () => {
     expect(packaged.after).toMatchObject({ id: pkg.id, content_sha256: HASH, version: 1 })
     expect(evaluated).toMatchObject({ taskId: pkg.task_id, runId: pkg.run_id })
     expect(JSON.stringify(events)).not.toContain(SECRET)
+
+    const packagedTask = state.db.tasks.createTask({ spec: 'package gate' })
+    state.db.decisionGates.createGate({
+      taskId: packagedTask.id,
+      question: 'Merge?',
+      approval: { sha256: HASH, kind: 'package', ref: pkg.id, option: 'yes', expiresMinutes: 0 }
+    })
+    const [bound] = (await call<TrailReceipt>('trail', { task: packagedTask.id })).events
+    expect(bound.after).toMatchObject({ subject_ref: pkg.id })
 
     const typed = state.db.tasks.createTask({ spec: 'typed answer' })
     const open = state.db.decisionGates.createGate({ taskId: typed.id, question: 'Which key?' })

@@ -14,7 +14,8 @@ const gateJson = (row: 'OLD' | 'NEW') => `json_object(
   'resolution', CASE WHEN ${offeredAnswer(row)} THEN substr(${row}.resolution, 1, 200) END,
   'free_text_answer', CASE WHEN ${row}.resolution IS NULL OR ${offeredAnswer(row)} THEN 0 ELSE 1 END,
   'subject_kind', ${row}.subject_kind, 'subject_sha256', ${row}.subject_sha256,
-  'subject_ref', ${row}.subject_ref, 'approval_option', substr(${row}.approval_option, 1, 200),
+  'subject_ref', CASE WHEN ${row}.subject_kind = 'package' THEN ${row}.subject_ref END,
+  'approval_option', substr(${row}.approval_option, 1, 200),
   'expires_at', ${row}.expires_at, 'resolved_at', ${row}.resolved_at,
   'consumed_at', ${row}.consumed_at, 'consumed_by', ${row}.consumed_by)`
 
