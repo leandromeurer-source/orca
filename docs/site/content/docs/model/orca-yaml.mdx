@@ -42,6 +42,7 @@ All keys are optional. Script, title, command, and path values must be strings; 
 | `defaultTabs`                | List of mappings with optional `title`, `command`, and `color`. At least one valid field is required per entry. `color` accepts `#RGB` or `#RRGGBB`.                                                  | Normal initial terminal behavior.                                             |
 | `worktree.sharedDirectories` | List of repository-relative directory paths. Only existing, gitignored directories are shared.                                                                                                        | Only the user's Settings shared paths apply.                                  |
 | `environmentRecipes`         | List of per-workspace environment recipes. See [Cloud VMs](/docs/ways-to-run#4-cloud-vms-per-workspace-environments) and the `orca-per-workspace-env` skill for recipe fields and lifecycle commands. | No project recipes.                                                           |
+| `checks`                     | List of invariants. See [Repository checks](#repository-checks).                                                                                                                                      | No repository checks.                                                         |
 
 `scripts` and `worktree` must be mappings; `defaultTabs`, `environmentRecipes`, and `sharedDirectories` must be lists. `setupRunPolicy` and `commandSourcePolicy` are **Settings values**, not accepted `orca.yaml` keys.
 
@@ -57,6 +58,42 @@ All keys are optional. Script, title, command, and path values must be strings; 
 | `environmentRecipes`: 256 input entries                                                                   | Entire recipe list dropped, with a recipe diagnostic.                                                         |
 | `worktree.sharedDirectories`: first 100 input entries                                                     | Later entries ignored, even if earlier entries were invalid or duplicates.                                    |
 | YAML alias expansion: parser `maxAliasCount` of 100                                                       | Whole file rejected if the parser's expansion budget is exceeded; this is not a simple count of alias tokens. |
+
+## Repository checks
+
+`checks` declares commands that must hold for a change in this repository, such as a lint, a totals reconciliation, or a schema guard.
+
+```yaml
+checks:
+  - id: lint
+    run: pnpm lint
+    blocking: false
+  - id: totals
+    run: ./scripts/verify-totals.sh
+    timeoutSeconds: 600
+```
+
+| Field            | Accepted value                                             | When omitted |
+| ---------------- | ---------------------------------------------------------- | ------------ |
+| `id`             | Unique; letters, numbers, `-` or `_`, up to 40 characters. | Required.    |
+| `run`            | Shell command, up to 1,000 characters.                     | Required.    |
+| `blocking`       | `true` or `false`.                                         | `true`.      |
+| `timeoutSeconds` | Whole number from 5 to 1800.                               | `300`.       |
+
+Unlike other keys, `checks` is all or nothing: an unknown field, a repeated `id`, an out-of-range value, or more than 256 entries makes `orca checks run` fail with an explanation instead of skipping the entry. Invalid YAML fails the command too.
+
+```bash
+orca checks run [--worktree <selector>] [--task <id>] [--json]
+orca checks show [--worktree <selector>] [--task <id>] [--json]
+```
+
+`run` reads `orca.yaml` from the selected workspace (by default, the one containing the current directory) and runs the commands there, one at a time, on the host that holds the files. The first blocking check that fails or times out skips the rest. It exits `0` when every blocking check passed and `1` otherwise. With no checks declared, it reports that and exits `0` without recording anything. SSH projects are not supported yet. A committed `orca.yaml` that is missing from the workspace is an error, and `--task` is refused for a workspace other than the one the task's worker was placed in.
+
+Each run is recorded with its status (`PASS` or `FAIL`), the commit, a hash of the check list, the task, the caller's self-reported identity (not verified), and per check the exit code, duration, and end of the output. Recorded rows cannot be updated or deleted. `show` prints the latest one. A run flagged as having uncommitted changes does not vouch for the commit alone, so before relying on a result compare the commit, that flag, and the check list hash against the base branch; no recorded run is not a pass. The flag does not see files excluded by `.gitignore` or `.git/info/exclude`. Do not print secrets from a check: its output is stored.
+
+Checks run without `pipefail`, so `test | tee log` passes when `test` fails; add `set -o pipefail` where it matters. A whole run is capped at 4 hours by the CLI. Background processes a check starts are not stopped when it succeeds, and in WSL a timed-out Linux process may outlive the check.
+
+These commands run as written, without the setup script's approval prompt. Read them before running checks on a branch you do not trust.
 
 ## Which checkout supplies the configuration?
 

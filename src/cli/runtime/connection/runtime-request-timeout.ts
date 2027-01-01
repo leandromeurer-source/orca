@@ -14,6 +14,7 @@ import { FILE_DOWNLOAD_TIMEOUT_MS } from '../../../shared/tool-output-limits'
 import { RuntimeClientError } from './types'
 
 const LONG_POLL_CLIENT_GRACE_MS = 10_000
+const CHECKS_RUN_TIMEOUT_MS = 4 * 60 * 60_000
 // The budget desktop and mobile give the same clone.
 const PROJECT_CLONE_TIMEOUT_MS = 10 * 60_000
 // The host looks the file up before the download's own budget starts.
@@ -36,6 +37,10 @@ export function resolveRuntimeMethodTimeoutMs(
     }
     const readiness = resolveWorkerStartReadinessTimeoutMs(requested)
     return Math.max(resolveWorkerStartClientTimeoutMs(readiness), requestTimeoutMs)
+  }
+  // The repository sets each check's own deadline; this only bounds an unanswering host.
+  if (method === 'checks.run') {
+    return CHECKS_RUN_TIMEOUT_MS
   }
   if (method === 'orchestration.send') {
     return Math.max(resolveWorkerStartClientTimeoutMs(), requestTimeoutMs)

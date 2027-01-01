@@ -363,3 +363,20 @@ export type DecisionGateRow = {
   consumed_at: string | null
   consumed_by: string | null
 }
+
+export type CheckRunRow = {
+  id: string
+  /** The task's Run; null when the checks ran without a task. */
+  run_id: string | null
+  task_id: string | null
+  worktree: string
+  /** Null in a folder that is not a Git checkout. */
+  commit_sha: string | null
+  /** 1 when uncommitted changes or a moved HEAD mean the result does not cover commit_sha alone. */
+  worktree_dirty: number
+  checks_sha256: string
+  status: 'PASS' | 'FAIL'
+  results_json: string
+  created_at: string
+  created_by: string
+}
