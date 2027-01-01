@@ -2,6 +2,7 @@ import { access } from 'node:fs/promises'
 import { createOutputSink } from '@orca/process-host/bounded-output-sink'
 import { windowsComSpec } from '@orca/process-host/windows-system-binary'
 import { runProcess } from '@orca/process-host'
+import { errorMessage } from '#shared/errors/error-message'
 import type { CheckOutcome } from '#shared/checks/check-run'
 import type { OrcaCheck } from '#shared/workspace-setup/orca-yaml-hook-types'
 import { promptGuardShellEnv } from '../../git/command-runner/git-environment/git-process-env'
@@ -34,9 +35,7 @@ export async function runCheckCommand(
   try {
     ;({ code, timedOut } = await spawnCheck(check, place, collect))
   } catch (error) {
-    collect(
-      `\nCould not start the check: ${error instanceof Error ? error.message : String(error)}`
-    )
+    collect(`\nCould not start the check: ${errorMessage(error)}`)
   }
   const text =
     process.platform === 'win32'
