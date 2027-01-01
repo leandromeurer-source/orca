@@ -1043,6 +1043,7 @@
 2 src/main/runtime/agent-session/runtime-bots-part.ts
 1 src/main/runtime/agent-session/status/follow-agent-changes.ts
 1 src/main/runtime/browser/commands/browser-profiles.ts
+2 src/main/runtime/checks/run-check-command.ts # WSL launch lookup, once per check, the same helpers the archive hook uses
 1 src/main/runtime/client/settings/runtime-client-settings-hook-reconcile.ts # existing isWslHostOrcadProcess check moved here from runtime-client-settings.ts
 1 src/main/runtime/client/settings/runtime-client-settings.ts
 3 src/main/runtime/construction/desktop-workspace-services.ts
@@ -1167,7 +1168,7 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v56.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v58.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v59.ts # one-shot schema migration on database open
-30 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
+31 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
 10 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
 16 src/main/runtime/orchestration/db/schema/schema-column-probes.ts
 1 src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts

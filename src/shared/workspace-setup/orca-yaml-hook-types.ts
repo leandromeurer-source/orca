@@ -27,6 +27,15 @@ export type OrcaHooks = {
   environmentRecipes?: OrcaVmRecipe[] // Project-scoped per-workspace environment recipes
   environmentRecipeDiagnostics?: OrcaVmRecipeDiagnostic[] // Non-fatal validation issues from environmentRecipes
   worktree?: OrcaWorktreeDefaults // Project-scoped defaults applied when a worktree is created
+  checks?: OrcaCheck[] // Deterministic checks run by `orca checks run`
+  checksError?: string // Why the checks section was refused as a whole
+}
+
+export type OrcaCheck = {
+  id: string
+  run: string
+  blocking: boolean
+  timeoutSeconds: number
 }
 
 export type OrcaWorktreeDefaults = {

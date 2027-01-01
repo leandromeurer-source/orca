@@ -2,6 +2,7 @@ import type { ORCA_YAML_TOP_LEVEL_KEYS } from './orca-yaml-top-level-keys'
 import { parseDocument } from 'yaml'
 import { isOrcaYamlConversionWithinLimit } from './orca-yaml-merge-expansion'
 import type { OrcaHooks, OrcaVmRecipe, OrcaVmRecipeDiagnostic } from './orca-yaml-hook-types'
+import { normalizeOrcaChecks } from './orca-yaml-checks'
 import {
   normalizeDefaultTabs,
   normalizeProjectCommands,
@@ -239,6 +240,7 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
     ? normalizeSharedDirectories(worktreeRecord.sharedDirectories)
     : []
   const worktreeInclude = worktreeRecord ? normalizeSharedDirectories(worktreeRecord.include) : []
+  const checks = normalizeOrcaChecks(record.checks)
 
   if (
     !setup &&
@@ -253,7 +255,9 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
     environmentRecipes.length === 0 &&
     environmentRecipeDiagnostics.length === 0 &&
     sharedDirectories.length === 0 &&
-    worktreeInclude.length === 0
+    worktreeInclude.length === 0 &&
+    !checks.checks &&
+    !checks.checksError
   ) {
     return null
   }
@@ -279,6 +283,7 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
             ...(worktreeInclude.length > 0 ? { include: worktreeInclude } : {})
           }
         }
-      : {})
+      : {}),
+    ...checks
   }
 }

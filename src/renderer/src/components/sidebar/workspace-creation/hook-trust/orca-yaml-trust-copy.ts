@@ -55,6 +55,23 @@ export function getDeletedArchiveApproveCopy(
   }
 }
 
+/** Copy for approving, from Settings, an orca.yaml whose `checks` run on demand. */
+export function getChecksReviewCopy(
+  repoName: string,
+  t: Translate = translate
+): SkippedSetupReviewCopy {
+  return {
+    title: t('worktree.checksTrust.title', 'Trust the orca.yaml commands of {{repo}}?', {
+      repo: repoName
+    }),
+    description: t(
+      'worktree.checksTrust.body',
+      'These include the checks that <code>orca checks run</code> executes. Only trust if you trust <repo/>.'
+    ),
+    heading: t('worktree.checksTrust.heading', 'Commands')
+  }
+}
+
 export function getTitle(
   kind: ScriptKind,
   repoName: string,

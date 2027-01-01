@@ -28755,6 +28755,11 @@
       "alwaysTrust": "Her zaman güven",
       "alwaysTrustScope": "“Her zaman güven” seçilirse <repo/> içindeki <code>orca.yaml</code> dosyasında gelecekte yapılan değişiklikler onay sorulmadan çalıştırılır."
     },
+    "checksTrust": {
+      "title": "{{repo}} deposunun orca.yaml komutlarına güvenilsin mi?",
+      "body": "Bunlar <code>orca checks run</code> komutunun çalıştırdığı denetimleri içerir. Yalnızca <repo/> deposuna güveniyorsanız onaylayın.",
+      "heading": "Komutlar"
+    },
     "delete": {
       "loss": {
         "changes_one": "{{count}} commit edilmemiş değişiklik",
