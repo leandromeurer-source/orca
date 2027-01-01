@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from 'node:util'
-import type { CheckRunView, ChecksRunResult } from '../../shared/checks/check-run'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/orca-session-address-prefix'
+import type { CheckRunView, ChecksRunResult } from '#shared/checks/check-run'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import { getOptionalStringFlag } from '../arguments/flags'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { createChatCallerEvidence } from '../orchestration/identity/orchestration-compatibility-envelope'

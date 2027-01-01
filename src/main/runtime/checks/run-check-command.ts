@@ -2,8 +2,8 @@ import { access } from 'node:fs/promises'
 import { createOutputSink } from '@orca/process-host/bounded-output-sink'
 import { windowsComSpec } from '@orca/process-host/windows-system-binary'
 import { runProcess } from '@orca/process-host'
-import type { CheckOutcome } from '../../../shared/checks/check-run'
-import type { OrcaCheck } from '../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { CheckOutcome } from '#shared/checks/check-run'
+import type { OrcaCheck } from '#shared/workspace-setup/orca-yaml-hook-types'
 import { promptGuardShellEnv } from '../../git/command-runner/git-environment/git-process-env'
 import { dropIncoherentCondaActivationEnv } from '../../pty/shell-startup/conda-activation-env'
 import { decodeWindowsShellOutput } from '../../windows/windows-shell-output-decoding'
@@ -34,7 +34,9 @@ export async function runCheckCommand(
   try {
     ;({ code, timedOut } = await spawnCheck(check, place, collect))
   } catch (error) {
-    collect(`\nCould not start the check: ${error instanceof Error ? error.message : error}`)
+    collect(
+      `\nCould not start the check: ${error instanceof Error ? error.message : String(error)}`
+    )
   }
   const text =
     process.platform === 'win32'

@@ -1,9 +1,6 @@
-import type { ChecksRunResult } from '../../../../../shared/checks/check-run'
-import {
-  ChecksRunParams,
-  ChecksShowParams
-} from '../../../../../shared/rpc-contract/checks/checks-params'
-import { splitWorktreeId } from '../../../../../shared/worktree/id'
+import type { ChecksRunResult } from '#shared/checks/check-run'
+import { ChecksRunParams, ChecksShowParams } from '#shared/rpc-contract/checks/checks-params'
+import { splitWorktreeId } from '#shared/worktree/id'
 import { areWorktreePathsEqual } from '../../../../git/worktrees/catalog/worktree-path-comparison'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {

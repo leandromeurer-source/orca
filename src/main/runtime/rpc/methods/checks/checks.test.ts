@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { ChecksRunResult } from '../../../../../shared/checks/check-run'
+import type { ChecksRunResult } from '#shared/checks/check-run'
 import { OrchestrationDb } from '../../../orchestration/db/orchestration-db'
 import { runRepositoryChecks } from '../../../checks/repository-checks'
 import { CHECKS_METHODS } from './checks'
@@ -126,6 +126,7 @@ describe('orca checks run', () => {
     expect(db.checkRuns.latestCheckRun({})).toBeUndefined()
   })
 
+  // Timeout bump: a loaded Windows runner needs time to spawn and then kill a real process tree.
   it('fails a check that passes its deadline', async () => {
     const hang = 'node -e "setTimeout(() => {}, 60000)"'
     const result = await runRepositoryChecks(

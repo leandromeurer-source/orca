@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto'
-import { existsSync } from 'node:fs'
-import { stat } from 'node:fs/promises'
+import { lstat, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { readNodeFileWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
-import type { CheckOutcome, CheckRunView } from '../../../shared/checks/check-run'
-import { MAX_ORCA_YAML_BYTES } from '../../../shared/workspace-setup/orca-yaml-file-limit'
-import type { OrcaCheck } from '../../../shared/workspace-setup/orca-yaml-hook-types'
-import { parseOrcaYamlFile } from '../../../shared/workspace-setup/orca-yaml'
+import { readNodeFileWithinLimit } from '#shared/file-content/node-bounded-file-reader'
+import type { CheckOutcome, CheckRunView } from '#shared/checks/check-run'
+import { MAX_ORCA_YAML_BYTES } from '#shared/workspace-setup/orca-yaml-file-limit'
+import type { OrcaCheck } from '#shared/workspace-setup/orca-yaml-hook-types'
+import { parseOrcaYamlFile } from '#shared/workspace-setup/orca-yaml'
 import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { orcaYamlPath } from '../../workspace-hooks/orca-yaml-path'
@@ -130,13 +129,26 @@ async function hidesChanges(git: GitPlace): Promise<boolean> {
     ...git,
     maxBuffer: 64 * 1024 * 1024
   })
-  return String(stdout)
-    .split('\0')
-    .some((entry) => {
-      const tag = entry.charAt(0)
-      // Lowercase is assume-unchanged; `S` is skip-worktree, legitimate only for absent sparse files.
-      return /[a-z]/.test(tag) || (tag === 'S' && existsSync(join(git.cwd, entry.slice(2))))
-    })
+  for (const entry of String(stdout).split('\0')) {
+    const tag = entry.charAt(0)
+    // Lowercase is assume-unchanged; `S` is skip-worktree, legitimate only for absent sparse files.
+    if (/[a-z]/.test(tag) || (tag === 'S' && (await isPresent(join(git.cwd, entry.slice(2)))))) {
+      return true
+    }
+  }
+  return false
+}
+
+async function isPresent(path: string): Promise<boolean> {
+  try {
+    await lstat(path)
+    return true
+  } catch (error) {
+    if (isENOENT(error)) {
+      return false
+    }
+    throw error
+  }
 }
 
 async function hasChanges(git: GitPlace, untracked: 'normal' | 'no'): Promise<boolean> {
