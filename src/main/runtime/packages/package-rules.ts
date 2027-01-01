@@ -132,9 +132,11 @@ async function classifyPackage(
     // Refusing here would also refuse the branch that repairs the base; the built-in list stands.
     baseBroken = true
   }
+  const changed = await changedPaths(place, input.base, input.commit)
   const result = classifyPackageTier({
     kind: input.kind,
-    changedPaths: await changedPaths(place, input.base, input.commit),
+    changedPaths: changed.paths,
+    prefix: changed.prefix,
     declared: { base, commit }
   })
   return baseBroken

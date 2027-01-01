@@ -127,7 +127,7 @@ approval:
     - '*.tf'
 ```
 
-Patterns follow `.gitignore` style and ignore case: a folder covers its files, a pattern without `/` matches at any depth, and dotfiles are included. `!` and `\` are not accepted. `sensitivePaths` is the only key in `approval`; it takes 1 to 200 patterns of up to 256 characters and 10 wildcards each. One invalid entry rejects the whole `approval` block.
+Patterns follow `.gitignore` style and ignore case: a folder covers its files, a pattern without `/` matches at any depth, and dotfiles are included. `*`, `?`, `**` and `{a,b}` work; `[…]`, `!`, `\` and `..` do not. `sensitivePaths` is the only key in `approval`; it takes 1 to 200 patterns of up to 256 characters, and braces in one pattern may write at most 64 alternatives. One invalid entry rejects the whole `approval` block.
 
 Declaring the list replaces only the built-in migration and SQL rules. Secret and environment files, permission files, login code and CI workflows are always tier 2.
 

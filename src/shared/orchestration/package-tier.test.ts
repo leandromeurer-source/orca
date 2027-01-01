@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseOrcaYaml } from '../workspace-setup/orca-yaml'
-import { classifyPackageTier, matchesSensitivePath } from './package-tier'
+import { classifyPackageTier } from './package-tier'
+import { matchesSensitivePath } from './sensitive-path-pattern'
 
 const UNDECLARED = { base: null, commit: null }
 
@@ -18,11 +19,15 @@ describe('package risk tier', () => {
     ['src/clientSecret.ts', 'segredo/ambiente'],
     ['src/login-form.tsx', 'login/autenticação'],
     ['src/useSignIn.ts', 'login/autenticação'],
-    ['src/OAuth/token.ts', 'login/autenticação'],
+    ['src/OAuth/callback.ts', 'login/autenticação'],
     ['src/autenticação.ts', 'login/autenticação'],
     ['src/user-permissions.ts', 'permissão'],
     ['supabase/rls.ts', 'permissão'],
     ['.github/CODEOWNERS', 'permissão'],
+    ['.env-production', 'segredo/ambiente'],
+    ['src/jwt.ts', 'segredo/ambiente'],
+    ['src/oauth2/callback.ts', 'login/autenticação'],
+    ['src/auth0.ts', 'login/autenticação'],
     ['.github/workflows/ci.yml', 'workflow']
   ])('without orca.yaml, %s is Tier 2 (%s)', (path, label) => {
     expect(tierOf(path, UNDECLARED)).toEqual({ tier: 2, reasons: [`${label}: ${path}`] })
@@ -81,7 +86,10 @@ describe('package risk tier', () => {
     ['.github/**', '.github/dependabot.yml', true],
     ['a?c.txt', 'abc.txt', true],
     ['a.c', 'abc', false],
-    ['x{y', 'x{y', true]
+    ['db/**', 'db', false],
+    ['a/**/b', 'a/b', true],
+    // A pattern built to backtrack finishes at once.
+    [`${'*a'.repeat(100)}b`, 'a'.repeat(400), false]
   ])('glob %s on %s is %s', (pattern, path, expected) => {
     expect(matchesSensitivePath(path, pattern)).toBe(expected)
   })
@@ -92,6 +100,11 @@ describe('package risk tier', () => {
     'approval:\n  sensitivePaths: []',
     'approval:\n  sensitivePaths: ["!src/**"]',
     'approval:\n  sensitivePaths: [1]',
+    'approval:\n  sensitivePaths: ["db/[0-9]*.sql"]',
+    'approval:\n  sensitivePaths: ["x{y"]',
+    'approval:\n  sensitivePaths: ["../x"]',
+    'approval:\n  sensitivePaths: ["/"]',
+    `approval:\n  sensitivePaths: ["${'{a,b}'.repeat(12)}"]`,
     'approval:\n  sensitivePaths: [a]\n  other: true'
   ])('refuses the whole section: %s', (yaml) => {
     expect(parseOrcaYaml(yaml)?.approvalError).toBeDefined()

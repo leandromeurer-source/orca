@@ -14,6 +14,14 @@ import {
 import { defineMethod, notShared } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 
+function remotePaths(runtime: OrcaRuntimeService): Set<string> {
+  const repos = runtime.listVisibleRepos()
+  const local = new Set(repos.filter((repo) => !repo.connectionId).map((repo) => repo.path))
+  return new Set(
+    repos.filter((repo) => repo.connectionId && !local.has(repo.path)).map((repo) => repo.path)
+  )
+}
+
 /** The named project, else every project in the inventory and every repository on this host. */
 function projectPaths(
   runtime: OrcaRuntimeService,
@@ -57,7 +65,7 @@ export const ACCESS_METHODS = [
       )
       return {
         items: rows.map((row) => accessItemView(row)),
-        ...(await undeclaredSecrets(paths, rows))
+        ...(await undeclaredSecrets(paths, rows, remotePaths(runtime)))
       }
     }
   }),

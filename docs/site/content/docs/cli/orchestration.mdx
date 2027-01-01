@@ -292,7 +292,7 @@ orca access revoke --id <accessId>
 - `due` lists what is expired, expires within 30 days, has a review that is late or due within 30 days, or has no review date.
 - `list` also reports secret names declared in the project's `orca.yaml` that are not in the inventory ("fora do inventário"). It reads the names only.
 - Text that looks like a token or key is refused (`segredo_no_texto`). This is a safety net, not a guarantee: do not type values.
-- The inventory lives on the computer running Orca. For an SSH project the declared secret names are not checked.
+- The inventory lives on the computer running Orca. For an SSH project the declared secret names are not checked. Entries are keyed by folder path, so two hosts with the same path share them.
 - Phone and teammate callers are refused. The project settings show the list read-only.
 
 ## Recovery

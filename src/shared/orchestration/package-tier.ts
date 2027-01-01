@@ -1,4 +1,5 @@
 import type { PackageKind } from './change-package'
+import { matchesSensitivePath } from './sensitive-path-pattern'
 
 export type PackageTier = { tier: 1 | 2; reasons: string[] }
 
@@ -18,7 +19,11 @@ const SECRET_WORDS = [
   'passwords',
   'senha',
   'senhas',
-  'vault'
+  'vault',
+  'token',
+  'tokens',
+  'apikey',
+  'jwt'
 ]
 const PERMISSION_WORDS = [
   'permission',
@@ -27,7 +32,10 @@ const PERMISSION_WORDS = [
   'permissoes',
   'rbac',
   'acl',
-  'rls'
+  'rls',
+  'role',
+  'roles',
+  'policies'
 ]
 const LOGIN_WORDS = [
   'login',
@@ -41,6 +49,7 @@ const LOGIN_WORDS = [
   'mfa',
   'authentication',
   'authenticate',
+  'authenticator',
   'authorization',
   'authorize',
   'autenticacao',
@@ -48,7 +57,7 @@ const LOGIN_WORDS = [
 ]
 const MIGRATION_WORDS = ['migration', 'migrations', 'migrate', 'migracao', 'migracoes']
 
-type Path = { name: string; full: string; words: Set<string> }
+type Path = { name: string; full: string; local: string; words: Set<string> }
 
 // Whole words, so `author.ts` is not a login file; `signIn` and `log-in` still are.
 function wordsOf(path: string): Set<string> {
@@ -61,8 +70,10 @@ function wordsOf(path: string): Set<string> {
       .filter(Boolean)
       .map((part) => part.toLowerCase())
     for (const [index, part] of parts.entries()) {
-      words.add(part)
-      words.add(part + (parts[index + 1] ?? ''))
+      // With and without a version number, so `oauth2` and `auth0` still read as login.
+      for (const word of [part, part + (parts[index + 1] ?? '')]) {
+        words.add(word).add(word.replace(/\d+$/, ''))
+      }
     }
   }
   return words
@@ -78,7 +89,7 @@ const ALWAYS_RULES: readonly Rule[] = [
   {
     label: 'segredo/ambiente',
     matches: (path) =>
-      /^\.env(rc)?($|\.)|\.env$|\.(pem|key|p12|pfx|jks|keystore)$|^id_(rsa|ed25519|ecdsa)|^\.(netrc|npmrc|pypirc)$/.test(
+      /^\.env(rc)?($|[^a-z0-9])|\.env$|\.(pem|key|p12|pfx|jks|keystore)$|^id_(rsa|ed25519|ecdsa)|^\.(netrc|npmrc|pypirc)$/.test(
         path.name
       ) || hasAny(path, SECRET_WORDS)
   },
@@ -102,54 +113,12 @@ const DEFAULT_RULES: readonly Rule[] = [
   { label: 'SQL', matches: (path) => path.name.endsWith('.sql') }
 ]
 
-function globSource(pattern: string): string {
-  let source = ''
-  let depth = 0
-  for (let index = 0; index < pattern.length; index++) {
-    const char = pattern[index]
-    if (char === '*' && pattern[index + 1] === '*') {
-      const wholeSegment = (index === 0 || pattern[index - 1] === '/') && pattern[index + 2] === '/'
-      source += wholeSegment ? '(?:[^/]*/)*' : '.*'
-      index += wholeSegment ? 2 : 1
-    } else if (char === '*') {
-      source += '[^/]*'
-    } else if (char === '?') {
-      source += '[^/]'
-    } else if (char === '{' && pattern.includes('}', index)) {
-      depth++
-      source += '(?:'
-    } else if (char === '}' && depth > 0) {
-      depth--
-      source += ')'
-    } else if (char === ',' && depth > 0) {
-      source += '|'
-    } else {
-      source += char.replace(/[$()*+.?[\]^{|}\\]/, '\\$&')
-    }
-  }
-  // An unclosed brace would not compile; match the pattern as plain text then.
-  return depth === 0 ? source : pattern.replace(/[$()*+.?[\]^{|}\\]/g, '\\$&')
-}
-
-/** Like a .gitignore entry, ignoring case: a folder covers its files, and a pattern without "/"
- *  matches at any depth. Dot files are not hidden from `*`. */
-export function matchesSensitivePath(path: string, pattern: string): boolean {
-  const trimmed = pattern
-    .toLowerCase()
-    .replace(/^(\.?\/)+/, '')
-    .replace(/\/+$/, '')
-  const regex = new RegExp(`^${globSource(trimmed)}$`, 's')
-  const segments = path.toLowerCase().split('/')
-  if (!trimmed.includes('/')) {
-    return segments.some((segment) => regex.test(segment))
-  }
-  return segments.some((_, index) => regex.test(segments.slice(0, index + 1).join('/')))
-}
-
 export function classifyPackageTier(input: {
   kind: PackageKind
   /** Repository-relative, "/" separated; both sides of a rename. */
   changedPaths: readonly string[]
+  /** The workspace's folder inside the repository, "/" terminated; its patterns may omit it. */
+  prefix?: string
   /** `approval.sensitivePaths` in force; null when the base branch declares none. */
   declared: { base: readonly string[] | null; commit: readonly string[] | null }
 }): PackageTier {
@@ -162,12 +131,15 @@ export function classifyPackageTier(input: {
   for (const pattern of new Set([...(base ?? []), ...(commit ?? [])])) {
     rules.push({
       label: `sensitivePaths "${pattern}"`,
-      matches: (path) => matchesSensitivePath(path.full, pattern)
+      matches: (path) =>
+        matchesSensitivePath(path.full, pattern) || matchesSensitivePath(path.local, pattern)
     })
   }
   const paths = input.changedPaths.map((changed) => {
     const name = changed.slice(changed.lastIndexOf('/') + 1).toLowerCase()
-    return { name, full: changed, words: wordsOf(changed) }
+    const { prefix } = input
+    const local = prefix && changed.startsWith(prefix) ? changed.slice(prefix.length) : changed
+    return { name, full: changed, local, words: wordsOf(changed) }
   })
   const reasons = SENSITIVE_KINDS.includes(input.kind) ? [`tipo: ${input.kind}`] : []
   for (const rule of rules) {

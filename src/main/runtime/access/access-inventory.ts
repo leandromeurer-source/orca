@@ -23,6 +23,21 @@ const ALIAS_RE = /^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,127}$/
 const MAX_PURPOSE_CHARS = 500
 const MAX_OWNER_CHARS = 200
 
+// Key shapes the log redactor does not know, and "senha: x" written out.
+const SECRET_SHAPE_RE =
+  /\b(sbp_|sb_secret_|sk_live_|rk_live_|AIza|glpat-|npm_)[A-Za-z0-9_-]{8,}|\b(senha|password|segredo|secret|token|chave)\s*[:=]\s*\S/i
+
+// A long run mixing both cases and digits is a generated value, not a name.
+function looksLikeSecret(text: string): boolean {
+  return (
+    redactString(text) !== text ||
+    SECRET_SHAPE_RE.test(text) ||
+    (text.match(/[A-Za-z0-9+/=_-]{24,}/g) ?? []).some((run) =>
+      [/[a-z]/, /[A-Z]/, /\d.*\d.*\d/].every((part) => part.test(run))
+    )
+  )
+}
+
 const invalid = (message: string) => new OrchestrationError('acesso_invalido', message)
 
 /** One spelling per folder, so the CLI and the settings screen find the same rows. */
@@ -31,14 +46,8 @@ export async function accessProjectPath(project: string): Promise<string> {
     throw invalid('--project must be an absolute folder path on this host.')
   }
   const normalized = resolve(project)
-  try {
-    return await realpath(normalized)
-  } catch (error) {
-    if (!isENOENT(error)) {
-      throw error
-    }
-    return normalized
-  }
+  // A missing or unreadable folder keeps its own spelling; `list` reports it as unchecked.
+  return realpath(normalized).catch(() => normalized)
 }
 
 /** A person's free text is the one place a value could be pasted into; it is refused, not stored.
@@ -49,7 +58,7 @@ function plainText(flag: string, value: string, max: number): string {
   if (!text || text.length > max || /[\u0000-\u001f\u007f-\u009f]/.test(text)) {
     throw invalid(`${flag} must be one line of 1 to ${max} characters.`)
   }
-  if (redactString(text) !== text) {
+  if (looksLikeSecret(text)) {
     throw new OrchestrationError(
       'segredo_no_texto',
       `${flag} looks like it holds a secret value. The inventory keeps names only.`
@@ -160,21 +169,33 @@ export function accessItemView(row: AccessItemRow, today = hostToday()): AccessI
 /** Secret names each project's orca.yaml declares that its inventory lacks. Only names are read. */
 export async function undeclaredSecrets(
   projectPaths: readonly string[],
-  rows: readonly AccessItemRow[]
+  rows: readonly AccessItemRow[],
+  /** Projects on another host: a folder of the same name here is not theirs. */
+  remotePaths: ReadonlySet<string>
 ): Promise<Pick<AccessListResult, 'undeclared' | 'unchecked'>> {
   const undeclared: AccessListResult['undeclared'] = []
   const unchecked: AccessListResult['unchecked'] = []
   for (const projectPath of projectPaths) {
+    // A revoked entry still declared is a use nobody accounts for.
     const known = new Set(
-      rows.filter((row) => row.project_path === projectPath).map((row) => row.alias)
+      rows
+        .filter((row) => row.project_path === projectPath && row.status !== 'revoked')
+        .map((row) => row.alias)
     )
-    const names = await declaredSecretNames(projectPath)
+    const names = remotePaths.has(projectPath)
+      ? 'project on another host'
+      : await declaredSecretNames(projectPath)
     if (typeof names === 'string') {
       unchecked.push({ projectPath, reason: names })
       continue
     }
     undeclared.push(
-      ...names.filter((name) => !known.has(name)).map((name) => ({ projectPath, name }))
+      ...names
+        .filter((name) => !known.has(name))
+        .map((name) => ({
+          projectPath,
+          name: looksLikeSecret(name) ? '(nome com aparência de segredo)' : name
+        }))
     )
   }
   return { undeclared, unchecked }

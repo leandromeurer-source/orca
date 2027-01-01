@@ -1,10 +1,9 @@
+import { sensitivePathProblem } from '../orchestration/sensitive-path-pattern'
 import { asPlainRecord } from '../validation/plain-record'
 import type { OrcaApproval } from './orca-yaml-hook-types'
 
 const MAX_SENSITIVE_PATHS = 200
 const MAX_PATTERN_CHARS = 256
-// Bounds backtracking in the compiled pattern.
-const MAX_WILDCARDS = 10
 
 // All or nothing: dropping one bad pattern would quietly leave a path unguarded.
 export function normalizeOrcaApproval(value: unknown): {
@@ -35,16 +34,12 @@ export function normalizeOrcaApproval(value: unknown): {
   const patterns: string[] = []
   for (const [index, entry] of sensitivePaths.entries()) {
     const pattern = typeof entry === 'string' ? entry.trim() : ''
-    if (
-      !pattern ||
-      pattern.length > MAX_PATTERN_CHARS ||
-      pattern.startsWith('!') ||
-      pattern.includes('\\') ||
-      (pattern.match(/\*+|\?/g)?.length ?? 0) > MAX_WILDCARDS
-    ) {
-      return {
-        approvalError: `approval.sensitivePaths[${index}] must be a glob with "/" separators, at most ${MAX_PATTERN_CHARS} characters, ${MAX_WILDCARDS} wildcards and no "!".`
-      }
+    const problem =
+      !pattern || pattern.length > MAX_PATTERN_CHARS
+        ? `it must be text of 1 to ${MAX_PATTERN_CHARS} characters`
+        : sensitivePathProblem(pattern)
+    if (problem) {
+      return { approvalError: `approval.sensitivePaths[${index}] is not usable: ${problem}.` }
     }
     patterns.push(pattern)
   }

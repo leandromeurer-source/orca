@@ -99,7 +99,10 @@ describe('orca access', () => {
     [{ project: 'relative/folder' }, 'acesso_invalido'],
     [{ purpose: 'uma linha\noutra' }, 'acesso_invalido'],
     [{ purpose: `MAIL_KEY=${SECRET_VALUE}` }, 'segredo_no_texto'],
-    [{ owner: 'Bearer abcdefghijklmnop' }, 'segredo_no_texto']
+    [{ owner: 'Bearer abcdefghijklmnop' }, 'segredo_no_texto'],
+    [{ purpose: `senha: ${SECRET_VALUE}` }, 'segredo_no_texto'],
+    [{ alias: 'sbp_0123456789abcdef' }, 'segredo_no_texto'],
+    [{ purpose: 'Q7fK2mZp9Xb4Lr8TnV3cWq6Yd1' }, 'segredo_no_texto']
   ])('refuses %o without storing it', async (extra, code) => {
     const error = await add('MAIL_KEY', extra).catch((thrown: Error) => thrown)
     expect(error).toMatchObject({ code })
@@ -121,6 +124,11 @@ describe('orca access', () => {
     expect(result.items.map((item) => item.alias)).toEqual(['MAIL_KEY'])
     expect(result.undeclared).toEqual([{ projectPath: project, name: 'DB_PASSWORD' }])
     expect(JSON.stringify(result)).not.toContain(SECRET_VALUE)
+
+    await call('revoke', { id: result.items[0].id })
+    expect(
+      (await call<AccessListResult>('list', {})).undeclared.map((entry) => entry.name)
+    ).toEqual(['MAIL_KEY', 'DB_PASSWORD'])
 
     writeFileSync(join(project, 'orca.yaml'), 'secrets: [\n')
     await expect(list()).resolves.toMatchObject({

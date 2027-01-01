@@ -84,7 +84,7 @@ export async function changedPaths(
   place: CheckPlace,
   baseSha: string,
   commitSha: string
-): Promise<string[]> {
+): Promise<{ paths: string[]; prefix: string }> {
   const git = gitPlace(place)
   const { stdout } = await gitExecFileAsync(
     [
@@ -102,10 +102,7 @@ export async function changedPaths(
   )
   const { stdout: prefixOut } = await gitExecFileAsync(['rev-parse', '--show-prefix'], git)
   const prefix = String(prefixOut).trim()
-  return String(stdout)
-    .split('\0')
-    .filter(Boolean)
-    .map((path) => (prefix && path.startsWith(prefix) ? path.slice(prefix.length) : path))
+  return { paths: String(stdout).split('\0').filter(Boolean), prefix }
 }
 
 /** The full commit id `ref` names; refused when it names none here. */
