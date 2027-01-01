@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -134,7 +134,8 @@ describe('delivery packages', () => {
       commitSha: head,
       baseSha: git('rev-parse', 'base'),
       proposedBy: 'term_coord',
-      tier: null,
+      tier: 1,
+      tierReasons: [],
       checks: { declarado: true, check_run: { status: 'PASS', worktree_dirty: false } }
     })
     expect(pkg.contentSha256).toMatch(/^[0-9a-f]{64}$/)
@@ -151,6 +152,52 @@ describe('delivery packages', () => {
         expect(() => state.db.db.exec(sql)).toThrow(`${table} rows are immutable`)
       }
     }
+  })
+
+  it('classifies the delivery as Tier 2, and a branch cannot lower its own tier', async () => {
+    const declared = 'approval:\n  sensitivePaths:\n    - "pay*"\n'
+    branchFrom({ 'orca.yaml': declared, 'payments.ts': '1\n', 'keep.txt': 'a\n' })
+    // The branch drops the declaration and touches what it protected.
+    commit({ 'orca.yaml': 'scripts: {}\n', 'payments.ts': '2\n' })
+    const pkg = await createPackage(dispatchedTask('term_worker'))
+
+    expect(pkg.tier).toBe(2)
+    expect(pkg.tierReasons).toEqual(['permissão: orca.yaml', 'sensitivePaths "pay*": payments.ts'])
+    // A deleted or renamed file counts under the name it had.
+    git('mv', 'keep.txt', 'auth.txt')
+    commit({})
+    const renamed = await createPackage(dispatchedTask('term_other'), 2)
+    expect(renamed.tierReasons).toContain('login/autenticação: auth.txt')
+  })
+
+  it('refuses an invalid approval section instead of guessing the tier', async () => {
+    branchFrom(PASSING)
+    commit({ 'orca.yaml': `${CHECKS}approval:\n  sensitivePath: [a]\n` })
+    await expect(createPackage(dispatchedTask('term_worker'))).rejects.toEqual(
+      refusal('aprovacao_invalida')
+    )
+  })
+
+  it('is Tier 2 when the base orca.yaml is broken, and reads patterns from the workspace folder', async () => {
+    mkdirSync(join(repo, 'pkg', 'data'), { recursive: true })
+    branchFrom({ 'pkg/orca.yaml': 'approval: []\n', 'pkg/data/a.txt': '1\n' })
+    commit({
+      'pkg/orca.yaml': 'approval:\n  sensitivePaths: ["data/**"]\n',
+      'pkg/data/a.txt': '2\n'
+    })
+    const launch = await state.runtime.showTerminalWorkspaceLaunchScope('id:repo-id::work')
+    vi.mocked(state.runtime.showTerminalWorkspaceLaunchScope).mockResolvedValue({
+      ...launch,
+      path: join(repo, 'pkg')
+    })
+    const pkg = await createPackage(dispatchedTask('term_worker'))
+
+    expect(pkg.tier).toBe(2)
+    expect(pkg.tierReasons).toEqual([
+      'orca.yaml inválido em refs/heads/base',
+      'permissão: pkg/orca.yaml',
+      'sensitivePaths "data/**": pkg/data/a.txt'
+    ])
   })
 
   it('accepts a PASS only on a clean green run of that commit; a FAIL always', async () => {

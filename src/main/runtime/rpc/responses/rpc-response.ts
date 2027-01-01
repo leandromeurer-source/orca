@@ -1,3 +1,4 @@
+import { ACCESS_ERROR_CODES } from '#shared/access/access-item'
 import { PACKAGE_ERROR_CODES } from '#shared/orchestration/change-package'
 import { GATE_APPROVAL_ERROR_CODES } from '#shared/orchestration/decision-gate-approval'
 import { BotFailureError } from '../../../../shared/bots/core/bot-failure-copy'
@@ -167,6 +168,7 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   'answer_conflict',
   ...GATE_APPROVAL_ERROR_CODES,
   ...PACKAGE_ERROR_CODES,
+  ...ACCESS_ERROR_CODES,
   // A worker's permission prompt: only a person allows; Orca answers chat prompts only, while open.
   'approval_requires_person',
   'approval_not_open',

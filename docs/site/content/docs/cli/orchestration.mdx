@@ -220,7 +220,16 @@ orca orchestration package-list [--task <taskId>]
 orca orchestration package-show --package <packageId>
 ```
 
-`package-create` packages `HEAD` of the task's workspace, so commit first. It needs a local workspace (not SSH) of a repository with a known base branch. The base is always where the branch left that branch, so a fix of the base that the branch undoes shows in the package; `--base <sha>` only confirms it and any other commit is refused. A history with more than one merge base is refused (`base_invalida`): merge the current tip of the base branch and package again. A code belongs to one repository, and a new version is at most 10 above the newest. A package and its evaluation cannot be changed or deleted, and `(code, version)` is unique: new content is a new version, and an older version's evaluation does not carry over. `--kind` is `code`, `ddl`, `data`, `config` or `docs`. `tier` stays empty until risk tiers exist.
+`package-create` packages `HEAD` of the task's workspace, so commit first. It needs a local workspace (not SSH) of a repository with a known base branch. The base is always where the branch left that branch, so a fix of the base that the branch undoes shows in the package; `--base <sha>` only confirms it and any other commit is refused. A history with more than one merge base is refused (`base_invalida`): merge the current tip of the base branch and package again. A code belongs to one repository, and a new version is at most 10 above the newest. A package and its evaluation cannot be changed or deleted, and `(code, version)` is unique: new content is a new version, and an older version's evaluation does not carry over. `--kind` is `code`, `ddl`, `data`, `config` or `docs`.
+
+**Risk tier.** `package-create` stores `tier` (1 or 2) and the reasons, and shows both. Tier 2 means the change is sensitive; tier 1 does not waive the evaluation or the approval. A package made before tiers existed has no tier. A change is tier 2 when:
+
+- `--kind` is `ddl`, `data` or `config`;
+- a changed path is a secret or environment file, a permission file (including `orca.yaml`), login or authentication code, or a CI workflow. These rules always apply;
+- a changed path matches [`approval.sensitivePaths`](/docs/model/orca-yaml#sensitive-paths) of the base branch or of the packaged commit;
+- the base branch declares no `sensitivePaths` and a changed path is a migration or SQL file.
+
+The base branch's list is still applied when the branch removes it. An invalid `approval` in the packaged commit refuses the package; an invalid one in the base branch makes the package tier 2. Paths are matched by name, not by content, and short terms written together (`userrole.ts`) are not split.
 
 **The hash.** `content_sha256` is the lowercase hex SHA-256 of `git diff <base> <commit>` with every setting pinned (`--no-color --no-ext-diff --no-textconv --binary --text --full-index --no-renames --diff-algorithm=myers --unified=3`, fixed `a/` and `b/` prefixes, replace objects and grafts ignored), after turning CRLF into LF and removing the function name from hunk headers. The same two commits give the same hash in any checkout. It describes content, not commit ids, but an approval is spent on the packaged commit only.
 
@@ -263,6 +272,29 @@ orca orchestration trail --run <runId> --task <taskId> --entity decision_gate --
 - A gate is never deleted by hand: only `orchestration reset` and the retention of long-settled Runs remove gates, and their events stay.
 - A check run with no `--task` belongs to no Run, so it is not listed.
 - Recording starts when this version first opens the database; nothing earlier is back-filled.
+
+### Access inventory
+
+`orca access` is a list of what a project can reach: which secret, connector, MCP server or paired host, what for, at which level, who owns it and until when. It holds names and metadata only, never a value, and it does not grant or block any access.
+
+```bash
+orca access add --project <path> --alias supabase-reports --kind connector \
+  --purpose "Monthly report reads" --level read_only --owner Finance \
+  --expires 2027-06-30 --review-on 2027-03-31
+orca access list [--project <path>] [--json]
+orca access due [--project <path>]
+orca access revoke --id <accessId>
+```
+
+- `--kind` is `secret`, `connector`, `mcp`, `paired_host` or `other`; `--level` is `read_only`, `file_import` or `write`.
+- An alias is unique per project, revoked ones included. Adding a revoked alias again renews that row. Repeating an identical `add` returns the same item; a different one is refused (`acesso_ja_existe`).
+- An item is expired from the day after `--expires`. A past date is accepted and reads as expired.
+- `due` lists what is expired, expires within 30 days, has a review that is late or due within 30 days, or has no review date.
+- `list` also reports secret names declared in the project's `orca.yaml` that are not in the inventory ("fora do inventário"). It reads the names only.
+- Text that looks like a token or key is refused (`segredo_no_texto`). This is a safety net, not a guarantee: do not type values.
+- A worktree is filed under its repository.
+- The inventory lives on the computer running Orca. For an SSH project the declared secret names are not checked. Entries are keyed by folder path, so two hosts with the same path share them.
+- Phone and teammate callers are refused. The project settings show the list read-only.
 
 ## Recovery
 

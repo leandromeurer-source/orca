@@ -55,6 +55,7 @@ export const ORCHESTRATION_PACKAGE_HANDLERS: Record<string, CommandHandler> = {
         fields: ({ package: pkg }) => ({
           ...packageReceipt(pkg),
           contentSha256: pkg.contentSha256,
+          tierReasons: pkg.tierReasons ?? undefined,
           checkRun: pkg.checks.check_run?.status ?? (pkg.checks.declarado ? 'none' : 'undeclared')
         })
       })
@@ -154,6 +155,10 @@ async function readRollbackPlan(path: string): Promise<string> {
   }
 }
 
+// A file name comes from the repository; it must not drive the caller's terminal.
+// oxlint-disable-next-line no-control-regex -- removing control characters is the point.
+const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/g
+
 function packageReceipt(pkg: ChangePackageView) {
   return {
     packageId: pkg.id,
@@ -161,6 +166,8 @@ function packageReceipt(pkg: ChangePackageView) {
     version: pkg.version,
     taskId: pkg.taskId,
     commit: pkg.commitSha.slice(0, 12),
+    // Packages made before tiers existed have none; none is not Tier 1.
+    tier: pkg.tier ?? 'not classified',
     eval: pkg.eval?.result ?? 'none'
   }
 }
@@ -175,6 +182,7 @@ function formatPackage(pkg: ChangePackageView): string {
     `  commit ${pkg.commitSha}`,
     `  content_sha256 ${pkg.contentSha256}`,
     `  tier ${pkg.tier ?? 'not classified'}`,
+    ...(pkg.tierReasons ?? []).map((reason) => `    - ${reason.replaceAll(CONTROL_CHARS, '?')}`),
     run
       ? `  checks ${run.status}${run.worktree_dirty ? ' (uncommitted changes)' : ''} ${run.id}`
       : `  checks ${checks.declarado ? 'declared, not run on this commit when packaged' : 'none declared'}`,

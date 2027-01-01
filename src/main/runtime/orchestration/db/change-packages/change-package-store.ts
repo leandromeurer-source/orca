@@ -39,10 +39,7 @@ const PACKAGE_EVAL_COLUMN_LIST = everyColumnOf<PackageEvalRow>()([
   'created_at'
 ])
 
-export type NewChangePackage = Omit<
-  ChangePackageRow,
-  'id' | 'created_at' | 'tier' | 'tier_reasons_json'
->
+export type NewChangePackage = Omit<ChangePackageRow, 'id' | 'created_at'>
 
 export class ChangePackageStore extends OrchestrationStore {
   createPackage(
@@ -57,8 +54,8 @@ export class ChangePackageStore extends OrchestrationStore {
         .prepare(
           `INSERT INTO change_packages (id, run_id, task_id, code, version, kind, title, base_sha,
              commit_sha, content_sha256, checks_json, rollback_plan, worktree, repository_id,
-             proposed_by, proposer_pane_key)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             proposed_by, proposer_pane_key, tier, tier_reasons_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            RETURNING ${CHANGE_PACKAGE_COLUMN_LIST}`
         )
         .get(
@@ -77,7 +74,9 @@ export class ChangePackageStore extends OrchestrationStore {
           input.worktree,
           input.repository_id,
           input.proposed_by,
-          input.proposer_pane_key
+          input.proposer_pane_key,
+          input.tier,
+          input.tier_reasons_json
         )
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: RETURNING names every ChangePackageRow column.
       const created = row as ChangePackageRow

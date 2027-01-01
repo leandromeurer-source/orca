@@ -18,7 +18,8 @@ export const PACKAGE_ERROR_CODES = [
   'revisor_nao_independente',
   'gate_de_outro_pacote',
   'codigo_de_outro_repositorio',
-  'versao_fora_do_intervalo'
+  'versao_fora_do_intervalo',
+  'aprovacao_invalida'
 ] as const
 
 /** How far ahead of a code's newest version the next one may be. */

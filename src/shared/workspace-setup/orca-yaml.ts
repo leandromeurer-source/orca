@@ -2,11 +2,13 @@ import type { ORCA_YAML_TOP_LEVEL_KEYS } from './orca-yaml-top-level-keys'
 import { parseDocument } from 'yaml'
 import { isOrcaYamlConversionWithinLimit } from './orca-yaml-merge-expansion'
 import type { OrcaHooks, OrcaVmRecipe, OrcaVmRecipeDiagnostic } from './orca-yaml-hook-types'
+import { normalizeOrcaApproval } from './orca-yaml-approval'
 import { normalizeOrcaChecks } from './orca-yaml-checks'
 import {
   normalizeDefaultTabs,
   normalizeProjectCommands,
-  normalizeSecretDeclarations
+  normalizeSecretDeclarations,
+  secretDeclarationsProblem
 } from './orca-yaml-project-fields'
 import {
   isOrcaYamlFieldWithinLimit,
@@ -232,6 +234,7 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
   const defaultTabs = normalizeDefaultTabs(record.defaultTabs)
   const commands = normalizeProjectCommands(record.commands)
   const secrets = normalizeSecretDeclarations(record.secrets)
+  const secretsError = secretDeclarationsProblem(record.secrets)
   const environmentRecipeParse = normalizeVmRecipes(record.environmentRecipes)
   const environmentRecipes = environmentRecipeParse.recipes
   const environmentRecipeDiagnostics = environmentRecipeParse.diagnostics
@@ -241,6 +244,7 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
     : []
   const worktreeInclude = worktreeRecord ? normalizeSharedDirectories(worktreeRecord.include) : []
   const checks = normalizeOrcaChecks(record.checks)
+  const approval = normalizeOrcaApproval(record.approval)
 
   if (
     !setup &&
@@ -252,12 +256,15 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
     defaultTabs.length === 0 &&
     commands.length === 0 &&
     secrets.length === 0 &&
+    !secretsError &&
     environmentRecipes.length === 0 &&
     environmentRecipeDiagnostics.length === 0 &&
     sharedDirectories.length === 0 &&
     worktreeInclude.length === 0 &&
     !checks.checks &&
-    !checks.checksError
+    !checks.checksError &&
+    !approval.approval &&
+    !approval.approvalError
   ) {
     return null
   }
@@ -274,6 +281,7 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
     ...(defaultTabs.length > 0 ? { defaultTabs } : {}),
     ...(commands.length > 0 ? { commands } : {}),
     ...(secrets.length > 0 ? { secrets } : {}),
+    ...(secretsError ? { secretsError } : {}),
     ...(environmentRecipes.length > 0 ? { environmentRecipes } : {}),
     ...(environmentRecipeDiagnostics.length > 0 ? { environmentRecipeDiagnostics } : {}),
     ...(sharedDirectories.length > 0 || worktreeInclude.length > 0
@@ -284,6 +292,7 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
           }
         }
       : {}),
-    ...checks
+    ...checks,
+    ...approval
   }
 }

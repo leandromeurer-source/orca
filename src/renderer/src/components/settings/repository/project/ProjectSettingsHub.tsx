@@ -4,6 +4,7 @@ import {
   GitFork,
   KeyRound,
   Laptop,
+  ListChecks,
   Plug,
   Settings2,
   ShieldCheck,
@@ -26,6 +27,7 @@ export type ProjectSettingsSubpage =
   | 'hosts'
   | 'agents'
   | 'mcp'
+  | 'access'
   | 'source-control'
 
 export function resolveProjectSubPage(
@@ -70,6 +72,8 @@ export function getProjectSubPageTitle(subpage: ProjectSettingsSubpage, t: Trans
       return t('settings.project.hub.agents', 'Agent trust & browser')
     case 'mcp':
       return t('settings.project.hub.mcp', 'MCP servers')
+    case 'access':
+      return t('settings.accessInventory.title', 'Access inventory')
     case 'source-control':
       return t('settings.project.hub.sourceControl', 'Source Control & GitHub')
   }
@@ -178,6 +182,15 @@ export function ProjectSettingsHub({
               'Inherits global MCP servers; toggle overrides for this project'
             )}
             onClick={() => onOpenSubpage('mcp')}
+          />
+          <SettingsNavigationRow
+            icon={<ListChecks className="size-4" />}
+            title={t('settings.accessInventory.title', 'Access inventory')}
+            description={t(
+              'settings.accessInventory.hubDesc',
+              'Who uses which access, and what is about to expire'
+            )}
+            onClick={() => onOpenSubpage('access')}
           />
           {hooksSupported ? (
             <SettingsNavigationRow

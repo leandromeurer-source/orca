@@ -8,5 +8,6 @@ export const ORCA_YAML_TOP_LEVEL_KEYS = [
   'secrets',
   'environmentRecipes',
   'worktree',
-  'checks'
+  'checks',
+  'approval'
 ] as const

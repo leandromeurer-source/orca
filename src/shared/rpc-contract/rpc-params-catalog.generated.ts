@@ -95,6 +95,12 @@ import {
 } from '../remote-runtime/relay/mobile-relay-credential-contract'
 import { MobileRelayHostWorktreesParamsSchema } from '../remote-runtime/relay/mobile-relay-hosts-contract'
 import {
+  AccessAddParams,
+  AccessDueParams,
+  AccessListParams,
+  AccessRevokeParams
+} from './access/access-params'
+import {
   AccountsUnsubscribeParams,
   AddClaudeFromConfigDirParams,
   AddCodexFromHomeParams,
@@ -1337,6 +1343,10 @@ import { NetworkPortForwardAttachParams } from '../workspace/ports/port-forward-
 // matches the dispatcher. Clients must import it for types only — parsing a params
 // schema client-side runs the coercing transforms and rewrites the wire bytes.
 export const RPC_PARAMS_BY_METHOD = {
+  'access.add': AccessAddParams,
+  'access.due': AccessDueParams,
+  'access.list': AccessListParams,
+  'access.revoke': AccessRevokeParams,
   'accounts.addClaudeFromConfigDir': AddClaudeFromConfigDirParams,
   'accounts.addCodexFromHome': AddCodexFromHomeParams,
   'accounts.addDataFromHome': AddDataAccountParams,

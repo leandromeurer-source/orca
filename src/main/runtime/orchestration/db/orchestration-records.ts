@@ -1,3 +1,4 @@
+import type { AccessKind, AccessLevel, AccessStatus } from '#shared/access/access-item'
 import type { TrailAction, TrailEntity } from '#shared/orchestration/event-trail'
 import type { GateSubjectKind } from '#shared/orchestration/decision-gate-approval'
 import type { PackageEvalResult, PackageKind } from '#shared/orchestration/change-package'
@@ -366,6 +367,21 @@ export type DecisionGateRow = {
   consumed_by: string | null
 }
 
+export type AccessItemRow = {
+  id: string
+  project_path: string
+  alias: string
+  kind: AccessKind
+  purpose: string
+  access_level: AccessLevel
+  owner: string
+  status: AccessStatus
+  expires_on: string | null
+  review_on: string | null
+  created_at: string
+  updated_at: string
+}
+
 export type ChangePackageRow = {
   id: string
   run_id: string
@@ -379,7 +395,7 @@ export type ChangePackageRow = {
   content_sha256: string
   checks_json: string
   rollback_plan: string
-  /** Null until the risk tiers (OBJ-7) exist. */
+  /** Null on packages made before risk tiers existed. */
   tier: 1 | 2 | null
   tier_reasons_json: string | null
   /** Workspace id whose repository holds both commits. */

@@ -63,7 +63,9 @@ describe('orchestration event trail', () => {
       worktree: SECRET,
       repository_id: 'repo',
       proposed_by: 'term_coord',
-      proposer_pane_key: null
+      proposer_pane_key: null,
+      tier: 2,
+      tier_reasons_json: JSON.stringify([SECRET])
     })
     db.changePackages.recordEval({
       package_id: pkg.id,
@@ -203,7 +205,7 @@ describe('orchestration event trail', () => {
 
       const db = new OrchestrationDb(path)
       try {
-        expect(db.db.pragma('user_version', { simple: true })).toBe(62)
+        expect(db.db.pragma('user_version', { simple: true })).toBe(63)
         db.decisionGates.resolveGate(gate.id, 'yes', 'term_old')
         expect(db.eventTrail.listEvents({ runId: run.id, limit: 10 })).toMatchObject([
           { action: 'resolved', actor: 'term_old', entity_id: gate.id }
