@@ -160,9 +160,44 @@ describe('orca access', () => {
     repos = [{ path: project }, { path: link, connectionId: 'box' }]
     await expect(list()).resolves.toMatchObject({
       undeclared: [],
-      unchecked: [{ projectPath: project, reason: 'project on another host' }]
+      unchecked: [
+        {
+          projectPath: project,
+          reason:
+            'this path is also a project on another host, so its local orca.yaml is not checked'
+        }
+      ]
     })
     rmSync(link)
+  })
+
+  it('keeps working with an SSH project whose path has another shape', async () => {
+    const windows = 'C:\\Users\\ana\\app'
+    repos = [{ path: project }, { path: windows, connectionId: 'box' }]
+    await expect(add('MAIL_KEY')).resolves.toMatchObject({ projectPath: project })
+    await expect(add('MAIL_KEY', { project: windows })).resolves.toMatchObject({
+      projectPath: windows
+    })
+    await expect(call('list', {})).resolves.toMatchObject({
+      unchecked: [{ projectPath: windows, reason: 'project on another host' }]
+    })
+    await expect(call('list', { project: windows })).resolves.toMatchObject({
+      items: [{ alias: 'MAIL_KEY' }]
+    })
+  })
+
+  it('accepts variable names that only resemble a key prefix', async () => {
+    const names = [
+      'NPM_AUTH_TOKEN',
+      'NPM_CONFIG_TOKEN',
+      'SB_SECRET_KEY_PROD',
+      'RE_ENGAGEMENT_API_KEY'
+    ]
+    writeFileSync(join(project, 'orca.yaml'), `secrets: [${names.join(', ')}]\n`)
+    expect((await list()).undeclared.map((entry) => entry.name)).toEqual(names)
+    for (const name of names) {
+      await expect(add(name)).resolves.toMatchObject({ alias: name })
+    }
   })
 
   it.each(['secrets:\n  DB_PASSWORD: x\n', 'secrets: [MAIL_KEY, "not a name"]\n'])(

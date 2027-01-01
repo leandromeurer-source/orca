@@ -71,11 +71,12 @@ const LOGIN_WORDS = [
 ]
 const MIGRATION_WORDS = ['migration', 'migrations', 'migrate', 'migracao', 'migracoes']
 
-type Path = { name: string; full: string; local: string; words: Set<string> }
+type Path = { name: string; full: string; local: string; words: Set<string>; parts: Set<string> }
 
 // Whole words, so `author.ts` is not a login file; `signIn` and `log-in` still are.
-function wordsOf(path: string): Set<string> {
+function wordsOf(path: string): Pick<Path, 'words' | 'parts'> {
   const words = new Set<string>()
+  const single = new Set<string>()
   for (const segment of path.split('/')) {
     const parts = segment
       .normalize('NFD')
@@ -85,12 +86,13 @@ function wordsOf(path: string): Set<string> {
       .map((part) => part.toLowerCase())
     for (const [index, part] of parts.entries()) {
       // With and without a version number, so `oauth2` and `auth0` still read as login.
+      single.add(part)
       for (const word of [part, part + (parts[index + 1] ?? '')]) {
         words.add(word).add(word.replace(/\d+$/, ''))
       }
     }
   }
-  return words
+  return { words, parts: single }
 }
 
 const hasAny = (path: Path, words: readonly string[]): boolean =>
@@ -98,7 +100,8 @@ const hasAny = (path: Path, words: readonly string[]): boolean =>
 
 /** Long terms also count at the start of a word written together, as in `authservice.go`. */
 const startsAny = (path: Path, stem: RegExp): boolean =>
-  [...path.words].some((word) => stem.test(word))
+  // Not on joined pairs: `log-index` is no "login".
+  [...path.parts].some((part) => stem.test(part))
 
 const SECRET_STEMS = /^(secret|credential|password|passwd|passkey|apikey|privatekey)/
 const PERMISSION_STEMS = /^permission/
@@ -170,7 +173,7 @@ export function classifyPackageTier(input: {
     const name = changed.slice(changed.lastIndexOf('/') + 1).toLowerCase()
     const { prefix } = input
     const local = prefix && changed.startsWith(prefix) ? changed.slice(prefix.length) : changed
-    return { name, full: changed, local, words: wordsOf(changed) }
+    return { name, full: changed, local, ...wordsOf(changed) }
   })
   const reasons = SENSITIVE_KINDS.includes(input.kind) ? [`tipo: ${input.kind}`] : []
   for (const rule of rules) {

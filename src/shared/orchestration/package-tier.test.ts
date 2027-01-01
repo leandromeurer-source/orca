@@ -51,6 +51,8 @@ describe('package risk tier', () => {
     'src/author.ts',
     'src/authority.ts',
     'src/designing.ts',
+    'src/log-index.ts',
+    'src/sign-info.ts',
     'src/totals.ts',
     'docs/environment.md'
   ])('without orca.yaml, %s is Tier 1 with no reason', (path) => {

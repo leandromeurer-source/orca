@@ -26,9 +26,11 @@ const MAX_PROJECT_CHARS = 4096
 // oxlint-disable-next-line no-control-regex -- paths and text are printed in terminals.
 const CONTROL_RE = /[\u0000-\u001f\u007f-\u009f]/
 
-// Key shapes the log redactor does not know, and "senha: x" written out.
-const SECRET_SHAPE_RE =
-  /\b(sbp_|sb_secret_|sk_live_|rk_live_|AIza|glpat-|npm_|whsec_)[A-Za-z0-9_-]{8,}|\bre_[A-Za-z0-9_]{16,}|\b(senha|password|segredo|secret|token|chave)\s*[:=]\s*\S/i
+// Key shapes the log redactor does not know. Case matters: `NPM_AUTH_TOKEN` is a name.
+const SECRET_PREFIX_RE =
+  /\b(sbp_|sb_secret_|sk_live_|rk_live_|AIza|glpat-|npm_|whsec_)[A-Za-z0-9_-]{8,}|\bre_[A-Za-z0-9_]{16,}/
+// "senha: x" written out.
+const SPELLED_SECRET_RE = /\b(senha|password|segredo|secret|token|chave)\s*[:=]\s*\S/i
 // Hex of 32 or more (`openssl rand -hex`) and UUIDs.
 const HEX_SECRET_RE = /[0-9a-f]{32,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
 
@@ -36,7 +38,8 @@ const HEX_SECRET_RE = /[0-9a-f]{32,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 function looksLikeSecret(text: string): boolean {
   return (
     redactString(text) !== text ||
-    SECRET_SHAPE_RE.test(text) ||
+    SECRET_PREFIX_RE.test(text) ||
+    SPELLED_SECRET_RE.test(text) ||
     HEX_SECRET_RE.test(text) ||
     (text.match(/[A-Za-z0-9+/=_-]{24,}/g) ?? []).some((run) =>
       [/[a-z]/, /[A-Z]/, /\d.*\d.*\d/].every((part) => part.test(run))
@@ -51,7 +54,15 @@ export async function accessProjectPath(project: string): Promise<string> {
   if (!isAbsolute(project) || project.length > MAX_PROJECT_CHARS || CONTROL_RE.test(project)) {
     throw invalid('--project must be an absolute folder path on this host.')
   }
-  const normalized = resolve(project)
+  return registeredProjectPath(project)
+}
+
+/** A registered project is never refused: a path of another host's shape is kept as it is. */
+export async function registeredProjectPath(path: string): Promise<string> {
+  if (!isAbsolute(path)) {
+    return path
+  }
+  const normalized = resolve(path)
   // A missing or unreadable folder keeps its own spelling; `list` reports it as unchecked.
   return realpath(normalized).catch(() => normalized)
 }
@@ -175,8 +186,8 @@ export function accessItemView(row: AccessItemRow, today = hostToday()): AccessI
 export async function undeclaredSecrets(
   projectPaths: readonly string[],
   rows: readonly AccessItemRow[],
-  /** Projects on another host: a folder of the same name here is not theirs. */
-  remotePaths: ReadonlySet<string>
+  /** Projects whose folder must not be read here, and why. */
+  notReadable: ReadonlyMap<string, string>
 ): Promise<Pick<AccessListResult, 'undeclared' | 'unchecked'>> {
   const undeclared: AccessListResult['undeclared'] = []
   const unchecked: AccessListResult['unchecked'] = []
@@ -187,8 +198,9 @@ export async function undeclaredSecrets(
         .filter((row) => row.project_path === projectPath && row.status !== 'revoked')
         .map((row) => row.alias)
     )
-    const declared = remotePaths.has(projectPath)
-      ? { names: [], problem: 'project on another host' }
+    const reason = notReadable.get(projectPath)
+    const declared = reason
+      ? { names: [], problem: reason }
       : await declaredSecretNames(projectPath)
     if (declared.problem) {
       unchecked.push({ projectPath, reason: declared.problem })

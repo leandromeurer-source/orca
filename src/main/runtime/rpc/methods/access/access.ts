@@ -15,6 +15,7 @@ import {
   accessProjectPath,
   newAccessItem,
   primaryCheckoutOf,
+  registeredProjectPath,
   undeclaredSecrets
 } from '../../../access/access-inventory'
 import { defineMethod, notShared } from '../../core'
@@ -31,20 +32,34 @@ async function registeredPaths(
   const remote = new Set<string>()
   for (const repo of runtime.listVisibleRepos()) {
     const into = isLocalRepo(repo) ? local : remote
-    into.add(await accessProjectPath(repo.path))
+    into.add(await registeredProjectPath(repo.path))
   }
   return { local, remote }
 }
 
 /** A worktree of a repository files under the repository, which is what the settings screen asks. */
 async function projectPath(runtime: OrcaRuntimeService, named: string): Promise<string> {
-  const path = await accessProjectPath(named)
   const { local, remote } = await registeredPaths(runtime)
-  if (local.has(path) || remote.has(path)) {
-    return path
+  // The settings screen names an SSH project by its path there, Windows shapes included.
+  const registered = await registeredProjectPath(named)
+  if (local.has(registered) || remote.has(registered)) {
+    return registered
   }
+  const path = await accessProjectPath(named)
   const primary = await primaryCheckoutOf(path)
   return primary ? accessProjectPath(primary) : path
+}
+
+/** A folder of the same name here is not another host's, so its orca.yaml stays unread. */
+function notReadable(local: Set<string>, remote: Set<string>): Map<string, string> {
+  return new Map(
+    [...remote].map((path) => [
+      path,
+      local.has(path)
+        ? 'this path is also a project on another host, so its local orca.yaml is not checked'
+        : 'project on another host'
+    ])
+  )
 }
 
 export const ACCESS_METHODS = [
@@ -75,7 +90,7 @@ export const ACCESS_METHODS = [
         : [...new Set([...rows.map((row) => row.project_path), ...local])]
       return {
         items: rows.map((row) => accessItemView(row)),
-        ...(await undeclaredSecrets(paths, rows, remote))
+        ...(await undeclaredSecrets(paths, rows, notReadable(local, remote)))
       }
     }
   }),
