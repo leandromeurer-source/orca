@@ -1,9 +1,18 @@
 import type Database from '../../../../sqlite/sync-database'
 import { ORCHESTRATION_LEGACY_RUN_ID } from '#shared/orchestration/orchestration-rpc-contract'
 
+// An answer is copied only when it is a choice the gate offered: typed text may hold a secret, and
+// an event is never deleted.
+const offeredAnswer = (row: 'OLD' | 'NEW') =>
+  `(${row}.resolution IS ${row}.approval_option OR EXISTS (SELECT 1 FROM json_each(
+     CASE WHEN json_valid(${row}.options) THEN ${row}.options ELSE '[]' END)
+     WHERE value = ${row}.resolution))`
+
 // Only decision fields are copied: never the question, options, notes, titles, plans or check output.
 const gateJson = (row: 'OLD' | 'NEW') => `json_object(
-  'id', ${row}.id, 'status', ${row}.status, 'resolution', substr(${row}.resolution, 1, 500),
+  'id', ${row}.id, 'status', ${row}.status,
+  'resolution', CASE WHEN ${offeredAnswer(row)} THEN substr(${row}.resolution, 1, 200) END,
+  'free_text_answer', CASE WHEN ${row}.resolution IS NULL OR ${offeredAnswer(row)} THEN 0 ELSE 1 END,
   'subject_kind', ${row}.subject_kind, 'subject_sha256', ${row}.subject_sha256,
   'subject_ref', ${row}.subject_ref, 'approval_option', substr(${row}.approval_option, 1, 200),
   'expires_at', ${row}.expires_at, 'resolved_at', ${row}.resolved_at,

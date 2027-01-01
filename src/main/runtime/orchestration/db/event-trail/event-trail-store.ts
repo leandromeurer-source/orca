@@ -45,6 +45,10 @@ export class EventTrailStore extends OrchestrationStore {
     return rows as OrchestrationEventRow[]
   }
 
+  hasEvent(id: number): boolean {
+    return Boolean(this.db.prepare('SELECT 1 FROM orchestration_events WHERE id = ?').get(id))
+  }
+
   /** Whether the trail still remembers a Run, including one a reset or retention removed. */
   hasRun(runId: string): boolean {
     return Boolean(

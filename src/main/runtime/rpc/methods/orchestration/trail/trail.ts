@@ -5,6 +5,7 @@ import {
 } from '#shared/orchestration/event-trail'
 import { TrailParams } from '#shared/rpc-contract/orchestration/orchestration-trail-params'
 import type { OrchestrationEventRow } from '../../../../orchestration/db/orchestration-records'
+import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { exposeUtcTimestamp } from '../../../../orchestration/db/utc-timestamp'
 import { defineOrchestrationMethod } from '../access/orchestration-method-access'
 import { trailAccess } from '../access/run-access-rules'
@@ -44,7 +45,12 @@ export const ORCHESTRATION_TRAIL_METHODS = [
     },
     handler: (params, { runtime }, { runId }) => {
       const limit = Math.min(params.limit ?? DEFAULT_TRAIL_LIMIT, MAX_TRAIL_LIMIT)
-      const rows = runtime.getOrchestrationDb().eventTrail.listEvents({
+      const { eventTrail } = runtime.getOrchestrationDb()
+      // An unknown cursor would read as "nothing new".
+      if (params.after !== undefined && !eventTrail.hasEvent(params.after)) {
+        throw new OrchestrationError('invalid_argument', `--after: no event ${params.after}.`)
+      }
+      const rows = eventTrail.listEvents({
         runId,
         taskId: params.task,
         entity: params.entity,

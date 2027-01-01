@@ -75,7 +75,7 @@ describe('orchestration event trail', () => {
   }
 
   it('records each decision and delivery in order, with who, before and after', async () => {
-    const { call, gate, pkg, check } = await deliver()
+    const { state, call, gate, pkg, check } = await deliver()
     const { events } = await call<TrailReceipt>('trail', {})
 
     expect(events.map((e) => [e.entity, e.action, e.actor])).toEqual([
@@ -97,6 +97,13 @@ describe('orchestration event trail', () => {
     expect(packaged.after).toMatchObject({ id: pkg.id, content_sha256: HASH, version: 1 })
     expect(evaluated).toMatchObject({ taskId: pkg.task_id, runId: pkg.run_id })
     expect(JSON.stringify(events)).not.toContain(SECRET)
+
+    const typed = state.db.tasks.createTask({ spec: 'typed answer' })
+    const open = state.db.decisionGates.createGate({ taskId: typed.id, question: 'Which key?' })
+    state.db.decisionGates.resolveGate(open.id, `use ${SECRET}`, 'term_coord')
+    const [, answered] = (await call<TrailReceipt>('trail', { task: typed.id })).events
+    expect(answered.after).toMatchObject({ resolution: null, free_text_answer: 1 })
+    expect(JSON.stringify(answered)).not.toContain(SECRET)
   })
 
   it('filters and pages within the Run, and keeps a removed Run readable', async () => {

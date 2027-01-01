@@ -253,7 +253,10 @@ orca orchestration trail --run <runId> --task <taskId> --entity decision_gate --
 
 - Events come oldest first, 200 by default and at most 1000. `--after <eventId>` continues from the last one read.
 - Each event says when, who, which entity, the action (`created`, `resolved`, `consumed`, `evaluated`, `recorded`) and the decision fields before and after. `--full --json` prints them all.
-- Questions, options, evaluation notes, package titles, rollback plans and check output are never copied into the trail. A gate's answer is, cut at 500 characters.
+- Questions, option lists, evaluation notes, package titles, rollback plans and check output are never copied into the trail.
+- A gate's approval word is recorded, and so is its answer when it is one of the gate's options or that word. A typed answer is only marked as free text: events are never deleted, so a secret typed there must not reach them.
+- A gate that expired or timed out is recorded as `resolved` with status `timeout`.
+- An older Orca opening the same database cannot run `orchestration reset` while gates exist; update it first.
 - Who can read a Run's gates can read its trail. Naming a Run that a reset or retention removed still shows its history.
 - A gate is never deleted by hand: only `orchestration reset` and the retention of long-settled Runs remove gates, and their events stay.
 - A check run with no `--task` belongs to no Run, so it is not listed.

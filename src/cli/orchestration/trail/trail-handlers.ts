@@ -2,7 +2,11 @@ import type { TrailEventView } from '#shared/orchestration/event-trail'
 import type { CommandHandler } from '../../dispatch/dispatch'
 import { printResult } from '../../output/command-result-output'
 import { printOrchestrationResult } from '../agent-view'
-import { getOptionalPositiveIntegerFlag, getOptionalStringFlag } from '../../arguments/flags'
+import {
+  getOptionalPositiveIntegerFlag,
+  getOptionalStringFlag,
+  getOptionalStringFlagAllowingEmpty
+} from '../../arguments/flags'
 import {
   resolveCoordinatorTerminalHandle,
   runScopedSessionCaller
@@ -20,8 +24,9 @@ export const ORCHESTRATION_TRAIL_HANDLERS: Record<string, CommandHandler> = {
     const run = getOptionalStringFlag(flags, 'run')
     const response = await client.call<TrailResult>('orchestration.trail', {
       run,
-      task: getOptionalStringFlag(flags, 'task'),
-      entity: getOptionalStringFlag(flags, 'entity'),
+      // An empty filter reaches the host, which refuses it.
+      task: getOptionalStringFlagAllowingEmpty(flags, 'task'),
+      entity: getOptionalStringFlagAllowingEmpty(flags, 'entity'),
       limit: getOptionalPositiveIntegerFlag(flags, 'limit'),
       after: getOptionalPositiveIntegerFlag(flags, 'after'),
       from: run
@@ -66,7 +71,10 @@ export const ORCHESTRATION_TRAIL_HANDLERS: Record<string, CommandHandler> = {
 /** The decision in a few words; the whole before and after are in --json --full. */
 function describeChange({ before, after }: TrailEventView): string {
   const state = (snapshot: Record<string, unknown>) =>
-    [snapshot.consumed_at ? 'consumed' : (snapshot.status ?? snapshot.result), snapshot.resolution]
+    [
+      snapshot.consumed_at ? 'consumed' : (snapshot.status ?? snapshot.result),
+      snapshot.free_text_answer === 1 ? '(free text)' : snapshot.resolution
+    ]
       .filter((value) => typeof value === 'string')
       .join(':')
   const hash = after.subject_sha256 ?? after.content_sha256 ?? after.package_sha256

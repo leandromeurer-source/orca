@@ -128,7 +128,7 @@ export class DecisionGateStore extends OrchestrationStore {
             approval?.ref ?? null,
             approval?.option ?? null,
             approval?.expiresMinutes ? `+${approval.expiresMinutes} minutes` : null,
-            gate.createdBy ?? null
+            gate.createdBy ?? gate.requester?.handle ?? null
           )
         this.orchestration.dispatchCompletion.completeActiveDispatchesForTask(gate.taskId)
         transitionLifecycleWithDb(this.db, {
