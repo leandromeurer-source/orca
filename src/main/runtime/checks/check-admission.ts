@@ -1,6 +1,7 @@
 import { canUseRepoWideTrust } from '#shared/workspace-setup/hooks/orca-hook-trust-entries'
 import type { OrcaCheck } from '#shared/workspace-setup/orca-yaml-hook-types'
 import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
+import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { getDefaultBaseRefAsync } from '../../git/refs/resolution/repo-default-base-ref'
 import { areWorktreePathsEqual } from '../../git/worktrees/catalog/worktree-path-comparison'
 import { readUnattendedSetupTrustContext } from '../../workspace-hooks/effective-hook-config'
@@ -90,14 +91,67 @@ export async function requireChecksApproval(
     ) {
       return
     }
-    const wslDistro = place.runtimeTarget?.wslDistro ?? undefined
-    base = repo.worktreeBaseRef || (await getDefaultBaseRefAsync(place.cwd, { wslDistro }))
+    base = await baseBranchRef(repo, place)
     const approved = base ? await readChecksAtRef(place, base) : null
     if (approved && hashChecks(approved) === hashChecks(checks)) {
       return
     }
   }
   throw new Error(
-    `These checks are not approved to run: their list is not the one on ${base ?? 'a known base branch'}. Review them, then choose Always trust for this repository's orca.yaml commands.`
+    `These checks are not approved to run: their list is not the one on ${base ?? 'a known base branch'}. Review them, then choose Always trust under the repository's orca.yaml scripts in Settings.`
   )
+}
+
+/**
+ * The base branch as a full ref, or null when none can be named for certain. A short name would
+ * let a fetched tag called `origin/main` stand in for the branch.
+ */
+async function baseBranchRef(
+  repo: NonNullable<Workspace['repo']>,
+  place: CheckPlace
+): Promise<string | null> {
+  const wslDistro = place.runtimeTarget?.wslDistro ?? undefined
+  // From the primary checkout: a workspace's own HEAD is the branch under review.
+  const name = repo.worktreeBaseRef || (await getDefaultBaseRefAsync(repo.path, { wslDistro }))
+  if (!name) {
+    return null
+  }
+  const candidates = name.startsWith('refs/')
+    ? [name].filter((ref) => /^refs\/(heads|remotes)\//.test(ref))
+    : [`refs/remotes/${name}`, `refs/heads/${name}`]
+  const git = { cwd: repo.path, wslDistro }
+  for (const ref of candidates) {
+    if (await succeeds(['show-ref', '--verify', '--quiet', ref], git)) {
+      if (repo.worktreeBaseRef || ref.startsWith('refs/remotes/')) {
+        return ref
+      }
+      return (await isDefaultBranchName(ref, git)) ? ref : null
+    }
+  }
+  return null
+}
+
+/** With no remote the default may be whatever is checked out, which proves nothing. */
+async function isDefaultBranchName(
+  ref: string,
+  git: { cwd: string; wslDistro?: string }
+): Promise<boolean> {
+  if (ref === 'refs/heads/main' || ref === 'refs/heads/master') {
+    return true
+  }
+  try {
+    const { stdout } = await gitExecFileAsync(['config', '--get', 'init.defaultBranch'], git)
+    return ref === `refs/heads/${String(stdout).trim()}`
+  } catch {
+    return false
+  }
+}
+
+async function succeeds(args: string[], git: { cwd: string; wslDistro?: string }) {
+  try {
+    await gitExecFileAsync(args, git)
+    return true
+  } catch {
+    return false
+  }
 }

@@ -99,8 +99,8 @@ orca checks show [--worktree <selector>] [--task <id>] [--json]
 
 Checks run without the prompt the setup script asks for, so a list is only run when one of these holds:
 
-- the repository has **Always trust** saved for its `orca.yaml` commands; or
-- the workspace's `checks` list is identical to the one on the repository's base branch (the base ref set for the repository, or its default branch).
+- the repository has **Always trust** saved for its `orca.yaml` commands (Settings → Repository → **orca.yaml scripts** → review); or
+- the workspace's `checks` list is identical to the one on the repository's base branch (the base ref set for the repository, or its default branch). The base must be a branch: without a remote or a base ref setting, only `main`, `master`, or `init.defaultBranch` counts.
 
 Anything else is refused, including folder workspaces without a repository. Orca cannot tell reliably whether a branch is yours, so it does not try. The comparison covers the list, not the scripts it calls: review a third party's branch before running its checks.
 

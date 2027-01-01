@@ -28935,6 +28935,11 @@
       "alwaysTrust": "始终信任",
       "alwaysTrustScope": "选择“始终信任”后，<repo/> 中今后的 <code>orca.yaml</code> 更改将直接运行，不再询问"
     },
+    "checksTrust": {
+      "title": "要信任 {{repo}} 的 orca.yaml 命令吗？",
+      "body": "其中包括 <code>orca checks run</code> 执行的检查。仅在你信任 <repo/> 时才授予信任。",
+      "heading": "命令"
+    },
     "nestedRemoval": {
       "refreshFailed": "无法刷新工作区列表",
       "description": "这将永久删除“{{name}}”、下面列出的每个嵌套工作树及其中的所有文件（包括未提交的更改），它们的终端和智能体将被停止",

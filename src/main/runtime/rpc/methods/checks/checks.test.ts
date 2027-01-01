@@ -16,6 +16,7 @@ describe('orca checks run', () => {
   let trusted: boolean
   let workspacePath: string
   let taskFolderRoot: string | undefined
+  let baseSetting: string | undefined
 
   beforeEach(() => {
     repo = mkdtempSync(join(tmpdir(), 'orca-checks-'))
@@ -23,6 +24,7 @@ describe('orca checks run', () => {
     trusted = true
     workspacePath = repo
     taskFolderRoot = undefined
+    baseSetting = 'base'
     git('init', '-q')
     git('config', 'user.email', 'test@example.com')
     git('config', 'user.name', 'test')
@@ -48,7 +50,7 @@ describe('orca checks run', () => {
   }
 
   async function run(task?: string, from = 'coord'): Promise<ChecksRunResult> {
-    const registered = { id: 'repo-id', path: repo, worktreeBaseRef: 'base' }
+    const registered = { id: 'repo-id', path: repo, worktreeBaseRef: baseSetting }
     const runtime = {
       showTerminalWorkspaceLaunchScope: async () => ({
         id: `repo-id::${workspacePath}`,
@@ -159,6 +161,40 @@ describe('orca checks run', () => {
     expect((await run()).run).toMatchObject({ status: 'PASS' })
     commit({ 'orca.yaml': `${yaml}  - {id: extra, run: node -v}\n` })
     await expect(run()).rejects.toThrow('not approved to run')
+  })
+
+  it('does not let a tag named like the base branch stand in for it', async () => {
+    trusted = false
+    commit({ 'orca.yaml': yaml, 'gate.js': 'process.exit(0)' })
+    git('branch', 'base')
+    commit({ 'orca.yaml': `${yaml}  - {id: extra, run: node -v}\n` })
+    git('tag', 'base')
+    await expect(run()).rejects.toThrow('not approved to run')
+  })
+
+  it('does not take the branch under review as the base of a repository with no remote', async () => {
+    trusted = false
+    baseSetting = undefined
+    git('symbolic-ref', 'HEAD', 'refs/heads/house')
+    commit({ 'orca.yaml': yaml, 'gate.js': 'process.exit(0)' })
+    const linked = `${repo}-outsider`
+    try {
+      git('worktree', 'add', '-q', '-b', 'outsider', linked)
+      writeFileSync(join(linked, 'orca.yaml'), `${yaml}  - {id: extra, run: node -v}\n`)
+      workspacePath = linked
+      await expect(run()).rejects.toThrow('not approved to run')
+    } finally {
+      rmSync(linked, { recursive: true, force: true })
+    }
+  })
+
+  it('sees a skipped edit outside the subfolder the workspace is', async () => {
+    mkdirSync(join(repo, 'app'))
+    commit({ 'app/orca.yaml': 'checks:\n  - {id: a, run: node -v}\n', 'shared.js': '1' })
+    git('update-index', '--skip-worktree', 'shared.js')
+    writeFileSync(join(repo, 'shared.js'), '2')
+    workspacePath = join(repo, 'app')
+    expect((await run()).run).toMatchObject({ status: 'PASS', worktreeDirty: true })
   })
 
   it('does not answer "no checks" for a workspace of several repositories', async () => {

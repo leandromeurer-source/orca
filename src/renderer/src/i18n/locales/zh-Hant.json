@@ -28960,6 +28960,11 @@
       "alwaysTrust": "一律信任",
       "alwaysTrustScope": "選擇「一律信任」後，即使 <repo/> 的 <code>orca.yaml</code> 日後變更，Orca 執行其中的命令前也不會再詢問。"
     },
+    "checksTrust": {
+      "title": "要信任 {{repo}} 的 orca.yaml 指令嗎？",
+      "body": "其中包括 <code>orca checks run</code> 執行的檢查。只有在你信任 <repo/> 時才授予信任。",
+      "heading": "指令"
+    },
     "nestedRemoval": {
       "refreshFailed": "無法重新整理工作區清單",
       "description": "這將永久刪除「{{name}}」、下面列出的每個巢狀工作樹及其中的所有檔案（包括未提交的更改）。它們的終端機和代理程式將被停止。",
