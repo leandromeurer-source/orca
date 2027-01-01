@@ -3,7 +3,7 @@ import {
   GATE_SUBJECT_KINDS,
   type GateSituation,
   type GateSubjectKind
-} from '../../../../../shared/orchestration/decision-gate-approval'
+} from '#shared/orchestration/decision-gate-approval'
 import { OrchestrationError } from '../../orchestration-error'
 import type { DecisionGateRow } from '../orchestration-records'
 import { exposeUtcTimestamp, toSqliteUtcTimestamp } from '../utc-timestamp'
@@ -118,12 +118,12 @@ export function gateSituation(gate: DecisionGateRow, now = Date.now()): GateSitu
 
 export function gateExpiredError(gate: DecisionGateRow): OrchestrationError {
   const expiresAt = exposeUtcTimestamp(gate.expires_at)
-  return new OrchestrationError('vencido', `Gate ${gate.id} expired at ${expiresAt}.`, {
-    gateId: gate.id,
-    expiresAt
-  })
+  return new OrchestrationError(
+    'vencido',
+    `Gate ${gate.id} expired at ${expiresAt}. Create a new gate for the Task.`,
+    { gateId: gate.id, expiresAt }
+  )
 }
-
 /** Why a consume claimed nothing, checked in the order the refusals are documented. */
 export function gateConsumeRefusal(
   gateId: string,

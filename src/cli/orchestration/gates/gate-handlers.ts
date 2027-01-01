@@ -3,7 +3,7 @@ import { printResult } from '../../output/command-result-output'
 import { printOrchestrationResult } from '../agent-view'
 import {
   getOptionalJsonFlag,
-  getOptionalNonNegativeIntegerFlag,
+  getPresentNonNegativeIntegerFlag,
   getOptionalStringFlag,
   getOptionalStringFlagAllowingEmpty,
   getRequiredStringFlag
@@ -13,10 +13,12 @@ import {
   resolveCoordinatorTerminalHandle,
   runScopedSessionCaller
 } from '../identity/terminal-identity'
+import { ORCHESTRATION_GATE_APPROVAL_RUNTIME_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
+import { RuntimeClientError } from '../../runtime/connection/types'
 import {
   SHORT_SUBJECT_HASH_LENGTH,
   type GateSituation
-} from '../../../shared/orchestration/decision-gate-approval'
+} from '#shared/orchestration/decision-gate-approval'
 
 type GateView = {
   id: string
@@ -33,18 +35,28 @@ type GateView = {
 
 export const ORCHESTRATION_GATE_HANDLERS: Record<string, CommandHandler> = {
   'orchestration gate-create': async ({ flags, client, json }) => {
+    // Empty values are sent so the host refuses them instead of opening a common gate.
+    const subject = getOptionalStringFlagAllowingEmpty(flags, 'subject')
+    if (subject !== undefined) {
+      const { capabilities } = await client.ensureOrchestrationContractCompatible()
+      if (!capabilities.includes(ORCHESTRATION_GATE_APPROVAL_RUNTIME_CAPABILITY)) {
+        throw new RuntimeClientError(
+          'unsupported_capability',
+          "This Orca doesn't support orchestration gate-create --subject yet."
+        )
+      }
+    }
     const result = await callOrchestrationMutation<{
       gate: GateView
     }>(client, flags, 'orchestration.gateCreate', {
       task: getRequiredStringFlag(flags, 'task'),
       question: getRequiredStringFlag(flags, 'question'),
       options: getOptionalJsonFlag(flags, 'options'),
-      // Empty values are sent so the host refuses them instead of opening a common gate.
-      subject: getOptionalStringFlagAllowingEmpty(flags, 'subject'),
+      subject,
       subjectKind: getOptionalStringFlagAllowingEmpty(flags, 'subject-kind'),
       subjectRef: getOptionalStringFlagAllowingEmpty(flags, 'subject-ref'),
       approvalOption: getOptionalStringFlagAllowingEmpty(flags, 'approval-option'),
-      expiresMinutes: getOptionalNonNegativeIntegerFlag(flags, 'expires-minutes'),
+      expiresMinutes: getPresentNonNegativeIntegerFlag(flags, 'expires-minutes'),
       from: await resolveCoordinatorTerminalHandle(flags, client)
     })
     // The row echoes the question and options the caller just sent.

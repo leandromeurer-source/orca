@@ -7,6 +7,7 @@ import { RpcDispatcher } from '../../../rpc/dispatcher'
 import { ORCHESTRATION_METHODS } from '../../../rpc/methods/orchestration/orchestration'
 import { createOrchestrationRpcHarness } from '../../../rpc/methods/orchestration/rpc-test-harness'
 import {
+  idOf,
   orchestrationRequest,
   resultOf
 } from '../../../rpc/orchestration/callers/session.test-fixture'
@@ -334,7 +335,7 @@ describe('approval bound to content', () => {
         })
       )
       expect(created.gate).toMatchObject({ situation: 'pendente', subject_sha256: approved })
-      const { id } = created.gate as { id: string }
+      const id = idOf(created.gate)
       resultOf(await send('gateResolve', { id, resolution: 'yes' }))
 
       expect(await send('gateConsume', { id, subject: changed })).toMatchObject({

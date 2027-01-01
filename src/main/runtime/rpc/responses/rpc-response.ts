@@ -1,4 +1,4 @@
-import { GATE_APPROVAL_ERROR_CODES } from '../../../../shared/orchestration/decision-gate-approval'
+import { GATE_APPROVAL_ERROR_CODES } from '#shared/orchestration/decision-gate-approval'
 import { BotFailureError } from '../../../../shared/bots/core/bot-failure-copy'
 import { HostCopyError } from '../../../../shared/host-copy/host-copy-error'
 import { BranchSwitchCollisionError } from '../../../git/worktrees/checkout/branch-switch-target'

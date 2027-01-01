@@ -1,4 +1,4 @@
-import type { GateSubjectKind } from '../../../../shared/orchestration/decision-gate-approval'
+import type { GateSubjectKind } from '#shared/orchestration/decision-gate-approval'
 import type { TerminalExitCause } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
 import type { WorkerDispatchState } from './worker-dispatch/worker-dispatch-state'

@@ -1166,7 +1166,8 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v55.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v56.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v58.ts
-29 src/main/runtime/orchestration/db/schema/migrate.ts
+1 src/main/runtime/orchestration/db/schema/migrate-v59.ts # one-shot schema migration on database open
+30 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
 10 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
 16 src/main/runtime/orchestration/db/schema/schema-column-probes.ts
 1 src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts
@@ -1371,7 +1372,7 @@
 6 src/main/runtime/rpc/methods/orchestration/federation/peer-mail-methods.ts
 2 src/main/runtime/rpc/methods/orchestration/federation/peer-mail-return-method.ts
 3 src/main/runtime/rpc/methods/orchestration/federation/peer-run-methods.ts
-5 src/main/runtime/rpc/methods/orchestration/gates/gates.ts
+6 src/main/runtime/rpc/methods/orchestration/gates/gates.ts # defineOrchestrationMethod for gate-consume, run once at registration
 2 src/main/runtime/rpc/methods/orchestration/messaging/agent-question-notices.ts
 4 src/main/runtime/rpc/methods/orchestration/messaging/ask-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/bot-handoff-end.ts

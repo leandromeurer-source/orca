@@ -206,7 +206,7 @@ orca orchestration gate-resolve --id <gateId> --resolution yes
 orca orchestration gate-consume --id <gateId> --subject <sha256-of-what-you-are-merging>
 ```
 
-The approval expires after 24 hours (`--expires-minutes <n>` changes it; `0` never expires), and an expired gate cannot be answered: create a new one, which retires it. `gate-consume` works once and refuses with `pendente`, `negado`, `vencido`, `ja_usado`, `conteudo_mudou`, `nao_encontrado` or `nao_e_aprovacao`. Orca records the approval; the step that merges or publishes has to call `gate-consume` and stop on a refusal.
+The approval expires after 24 hours (`--expires-minutes <n>` changes it; `0` never expires), and an expired gate cannot be answered: create a new one, which retires it. `gate-consume` works once and refuses with `pendente`, `negado`, `vencido`, `ja_usado`, `conteudo_mudou`, `nao_encontrado` or `nao_e_aprovacao`. The gate records what was approved, not who answered: a coordinator agent can answer its own gate. Orca records the approval; the step that merges or publishes has to call `gate-consume` and stop on a refusal.
 
 ## Recovery
 

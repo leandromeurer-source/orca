@@ -10,6 +10,7 @@ import {
   gateSituation,
   normalizeSubjectHash
 } from '../../../../orchestration/db/decision-gates/decision-gate-approval'
+import { exposeUtcTimestamp } from '../../../../orchestration/db/utc-timestamp'
 import type {
   DecisionGateRow,
   GateStatus
@@ -25,7 +26,13 @@ import {
 } from '../../../../../../shared/rpc-contract/orchestration/orchestration-gates-params'
 
 function withSituation(gate: DecisionGateRow) {
-  return { ...gate, situation: gateSituation(gate) }
+  return {
+    ...gate,
+    // The approval deadlines carry their zone so nobody reads them as local time.
+    expires_at: exposeUtcTimestamp(gate.expires_at),
+    consumed_at: exposeUtcTimestamp(gate.consumed_at),
+    situation: gateSituation(gate)
+  }
 }
 
 // Keep one coordinator reference for runStop; the DB allows only one active run.
