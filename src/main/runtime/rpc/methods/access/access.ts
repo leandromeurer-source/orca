@@ -1,4 +1,8 @@
-import { getRepoRoutingConnectionId } from '#shared/execution-host/execution-host'
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
 import type { AccessItemView, AccessListResult } from '#shared/access/access-item'
 import {
   AccessAddParams,
@@ -10,36 +14,37 @@ import {
   accessItemView,
   accessProjectPath,
   newAccessItem,
+  primaryCheckoutOf,
   undeclaredSecrets
 } from '../../../access/access-inventory'
 import { defineMethod, notShared } from '../../core'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 
-function remotePaths(runtime: OrcaRuntimeService): Set<string> {
-  const repos = runtime.listVisibleRepos()
-  const local = new Set(
-    repos.filter((repo) => !getRepoRoutingConnectionId(repo)).map((repo) => repo.path)
-  )
-  return new Set(
-    repos
-      .filter((repo) => getRepoRoutingConnectionId(repo) && !local.has(repo.path))
-      .map((repo) => repo.path)
-  )
+const isLocalRepo = (repo: Pick<Repo, 'connectionId' | 'executionHostId'>): boolean =>
+  getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
+
+/** One spelling for every registered repository, split by where its folder lives. */
+async function registeredPaths(
+  runtime: OrcaRuntimeService
+): Promise<{ local: Set<string>; remote: Set<string> }> {
+  const local = new Set<string>()
+  const remote = new Set<string>()
+  for (const repo of runtime.listVisibleRepos()) {
+    const into = isLocalRepo(repo) ? local : remote
+    into.add(await accessProjectPath(repo.path))
+  }
+  return { local, remote }
 }
 
-/** The named project, else every project in the inventory and every repository on this host. */
-function projectPaths(
-  runtime: OrcaRuntimeService,
-  named: string | undefined,
-  inventoried: readonly string[]
-): Promise<string[]> {
-  if (named !== undefined) {
-    return Promise.resolve([named])
+/** A worktree of a repository files under the repository, which is what the settings screen asks. */
+async function projectPath(runtime: OrcaRuntimeService, named: string): Promise<string> {
+  const path = await accessProjectPath(named)
+  const { local, remote } = await registeredPaths(runtime)
+  if (local.has(path) || remote.has(path)) {
+    return path
   }
-  const local = runtime.listVisibleRepos().filter((repo) => !getRepoRoutingConnectionId(repo))
-  return Promise.all(local.map((repo) => accessProjectPath(repo.path))).then((paths) => [
-    ...new Set([...inventoried, ...paths])
-  ])
+  const primary = await primaryCheckoutOf(path)
+  return primary ? accessProjectPath(primary) : path
 }
 
 export const ACCESS_METHODS = [
@@ -49,7 +54,7 @@ export const ACCESS_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: AccessAddParams,
     handler: async (params, { runtime }): Promise<{ item: AccessItemView }> => {
-      const item = newAccessItem(await accessProjectPath(params.project), params)
+      const item = newAccessItem(await projectPath(runtime, params.project), params)
       return { item: accessItemView(runtime.getOrchestrationDb().accessItems.addItem(item)) }
     }
   }),
@@ -61,16 +66,16 @@ export const ACCESS_METHODS = [
     params: AccessListParams,
     handler: async (params, { runtime }): Promise<AccessListResult> => {
       const project =
-        params.project === undefined ? undefined : await accessProjectPath(params.project)
+        params.project === undefined ? undefined : await projectPath(runtime, params.project)
       const rows = runtime.getOrchestrationDb().accessItems.listItems(project)
-      const paths = await projectPaths(
-        runtime,
-        project,
-        rows.map((row) => row.project_path)
-      )
+      const { local, remote } = await registeredPaths(runtime)
+      // Without --project: everything in the inventory and every repository on this host.
+      const paths = project
+        ? [project]
+        : [...new Set([...rows.map((row) => row.project_path), ...local])]
       return {
         items: rows.map((row) => accessItemView(row)),
-        ...(await undeclaredSecrets(paths, rows, remotePaths(runtime)))
+        ...(await undeclaredSecrets(paths, rows, remote))
       }
     }
   }),
@@ -82,7 +87,7 @@ export const ACCESS_METHODS = [
     params: AccessDueParams,
     handler: async (params, { runtime }): Promise<{ items: AccessItemView[] }> => {
       const project =
-        params.project === undefined ? undefined : await accessProjectPath(params.project)
+        params.project === undefined ? undefined : await projectPath(runtime, params.project)
       const items = runtime
         .getOrchestrationDb()
         .accessItems.listItems(project)

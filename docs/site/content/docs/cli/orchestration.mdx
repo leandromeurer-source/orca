@@ -229,7 +229,7 @@ orca orchestration package-show --package <packageId>
 - a changed path matches [`approval.sensitivePaths`](/docs/model/orca-yaml#sensitive-paths) of the base branch or of the packaged commit;
 - the base branch declares no `sensitivePaths` and a changed path is a migration or SQL file.
 
-The base branch's list is still applied when the branch removes it. An invalid `approval` in the packaged commit refuses the package; an invalid one in the base branch makes the package tier 2. Paths are matched by name, not by content.
+The base branch's list is still applied when the branch removes it. An invalid `approval` in the packaged commit refuses the package; an invalid one in the base branch makes the package tier 2. Paths are matched by name, not by content, and short terms written together (`userrole.ts`) are not split.
 
 **The hash.** `content_sha256` is the lowercase hex SHA-256 of `git diff <base> <commit>` with every setting pinned (`--no-color --no-ext-diff --no-textconv --binary --text --full-index --no-renames --diff-algorithm=myers --unified=3`, fixed `a/` and `b/` prefixes, replace objects and grafts ignored), after turning CRLF into LF and removing the function name from hunk headers. The same two commits give the same hash in any checkout. It describes content, not commit ids, but an approval is spent on the packaged commit only.
 
@@ -292,6 +292,7 @@ orca access revoke --id <accessId>
 - `due` lists what is expired, expires within 30 days, has a review that is late or due within 30 days, or has no review date.
 - `list` also reports secret names declared in the project's `orca.yaml` that are not in the inventory ("fora do inventário"). It reads the names only.
 - Text that looks like a token or key is refused (`segredo_no_texto`). This is a safety net, not a guarantee: do not type values.
+- A worktree is filed under its repository.
 - The inventory lives on the computer running Orca. For an SSH project the declared secret names are not checked. Entries are keyed by folder path, so two hosts with the same path share them.
 - Phone and teammate callers are refused. The project settings show the list read-only.
 

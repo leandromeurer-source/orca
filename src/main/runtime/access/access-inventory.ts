@@ -1,5 +1,5 @@
 import { stat, realpath } from 'node:fs/promises'
-import { isAbsolute, resolve } from 'node:path'
+import { isAbsolute, join, resolve } from 'node:path'
 import {
   ACCESS_DUE_WINDOW_DAYS,
   ACCESS_KINDS,
@@ -22,16 +22,22 @@ import { OrchestrationError } from '../orchestration/orchestration-error'
 const ALIAS_RE = /^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,127}$/
 const MAX_PURPOSE_CHARS = 500
 const MAX_OWNER_CHARS = 200
+const MAX_PROJECT_CHARS = 4096
+// oxlint-disable-next-line no-control-regex -- paths and text are printed in terminals.
+const CONTROL_RE = /[\u0000-\u001f\u007f-\u009f]/
 
 // Key shapes the log redactor does not know, and "senha: x" written out.
 const SECRET_SHAPE_RE =
-  /\b(sbp_|sb_secret_|sk_live_|rk_live_|AIza|glpat-|npm_)[A-Za-z0-9_-]{8,}|\b(senha|password|segredo|secret|token|chave)\s*[:=]\s*\S/i
+  /\b(sbp_|sb_secret_|sk_live_|rk_live_|AIza|glpat-|npm_|whsec_)[A-Za-z0-9_-]{8,}|\bre_[A-Za-z0-9_]{16,}|\b(senha|password|segredo|secret|token|chave)\s*[:=]\s*\S/i
+// Hex of 32 or more (`openssl rand -hex`) and UUIDs.
+const HEX_SECRET_RE = /[0-9a-f]{32,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
 
 // A long run mixing both cases and digits is a generated value, not a name.
 function looksLikeSecret(text: string): boolean {
   return (
     redactString(text) !== text ||
     SECRET_SHAPE_RE.test(text) ||
+    HEX_SECRET_RE.test(text) ||
     (text.match(/[A-Za-z0-9+/=_-]{24,}/g) ?? []).some((run) =>
       [/[a-z]/, /[A-Z]/, /\d.*\d.*\d/].every((part) => part.test(run))
     )
@@ -42,7 +48,7 @@ const invalid = (message: string) => new OrchestrationError('acesso_invalido', m
 
 /** One spelling per folder, so the CLI and the settings screen find the same rows. */
 export async function accessProjectPath(project: string): Promise<string> {
-  if (!isAbsolute(project)) {
+  if (!isAbsolute(project) || project.length > MAX_PROJECT_CHARS || CONTROL_RE.test(project)) {
     throw invalid('--project must be an absolute folder path on this host.')
   }
   const normalized = resolve(project)
@@ -54,8 +60,7 @@ export async function accessProjectPath(project: string): Promise<string> {
  *  The message never repeats it. */
 function plainText(flag: string, value: string, max: number): string {
   const text = value.trim()
-  // oxlint-disable-next-line no-control-regex -- the text is printed in terminals.
-  if (!text || text.length > max || /[\u0000-\u001f\u007f-\u009f]/.test(text)) {
+  if (!text || text.length > max || CONTROL_RE.test(text)) {
     throw invalid(`${flag} must be one line of 1 to ${max} characters.`)
   }
   if (looksLikeSecret(text)) {
@@ -182,15 +187,14 @@ export async function undeclaredSecrets(
         .filter((row) => row.project_path === projectPath && row.status !== 'revoked')
         .map((row) => row.alias)
     )
-    const names = remotePaths.has(projectPath)
-      ? 'project on another host'
+    const declared = remotePaths.has(projectPath)
+      ? { names: [], problem: 'project on another host' }
       : await declaredSecretNames(projectPath)
-    if (typeof names === 'string') {
-      unchecked.push({ projectPath, reason: names })
-      continue
+    if (declared.problem) {
+      unchecked.push({ projectPath, reason: declared.problem })
     }
     undeclared.push(
-      ...names
+      ...declared.names
         .filter((name) => !known.has(name))
         .map((name) => ({
           projectPath,
@@ -201,12 +205,15 @@ export async function undeclaredSecrets(
   return { undeclared, unchecked }
 }
 
-/** The names, or why they could not be read. */
-async function declaredSecretNames(projectPath: string): Promise<string[] | string> {
+/** The names that could be read, and why any could not. */
+async function declaredSecretNames(
+  projectPath: string
+): Promise<{ names: string[]; problem?: string }> {
+  const unread = (problem: string) => ({ names: [], problem })
   try {
     await stat(projectPath)
   } catch {
-    return 'folder not found on this host'
+    return unread('folder not found on this host')
   }
   try {
     const { buffer } = await readNodeFileWithinLimit(
@@ -216,9 +223,29 @@ async function declaredSecretNames(projectPath: string): Promise<string[] | stri
     )
     const hooks = parseOrcaYamlFile(buffer.toString('utf-8'))
     return hooks === undefined
-      ? 'orca.yaml could not be parsed'
-      : (hooks?.secrets ?? []).map((secret) => secret.name)
+      ? unread('orca.yaml could not be parsed')
+      : {
+          names: (hooks?.secrets ?? []).map((secret) => secret.name),
+          problem: hooks?.secretsError
+        }
   } catch (error) {
-    return isENOENT(error) ? [] : 'orca.yaml could not be read'
+    return isENOENT(error) ? { names: [] } : unread('orca.yaml could not be read')
+  }
+}
+
+/** The checkout a linked worktree belongs to, read from its `.git` file; null for anything else. */
+export async function primaryCheckoutOf(folder: string): Promise<string | null> {
+  try {
+    const { buffer } = await readNodeFileWithinLimit(join(folder, '.git'), MAX_PROJECT_CHARS * 2, {
+      regularFileOnly: true
+    })
+    const gitDir = /^gitdir: (.+?)\r?$/m.exec(buffer.toString('utf-8'))?.[1]
+    // A submodule's `.git` file points into `modules/`, which is a project of its own.
+    const primary =
+      gitDir && /^(.+)[\\/]\.git[\\/]worktrees[\\/][^\\/]+$/.exec(resolve(folder, gitDir))
+    return primary ? primary[1] : null
+  } catch {
+    // A primary checkout's `.git` is a folder, and a plain folder has none.
+    return null
   }
 }

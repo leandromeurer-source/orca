@@ -25,6 +25,19 @@ describe('package risk tier', () => {
     ['supabase/rls.ts', 'permissão'],
     ['.github/CODEOWNERS', 'permissão'],
     ['.env-production', 'segredo/ambiente'],
+    ['.env2', 'segredo/ambiente'],
+    ['.envlocal', 'segredo/ambiente'],
+    ['.dev.vars', 'segredo/ambiente'],
+    ['.htpasswd', 'segredo/ambiente'],
+    ['src/apiKeys.ts', 'segredo/ambiente'],
+    ['private_key.ts', 'segredo/ambiente'],
+    ['src/passwd.ts', 'segredo/ambiente'],
+    ['src/passkey.ts', 'segredo/ambiente'],
+    ['src/policy.ts', 'permissão'],
+    ['src/access-policy.ts', 'permissão'],
+    ['src/2fa.ts', 'login/autenticação'],
+    ['src/session.ts', 'login/autenticação'],
+    ['authservice.go', 'login/autenticação'],
     ['src/jwt.ts', 'segredo/ambiente'],
     ['src/oauth2/callback.ts', 'login/autenticação'],
     ['src/auth0.ts', 'login/autenticação'],
@@ -33,12 +46,16 @@ describe('package risk tier', () => {
     expect(tierOf(path, UNDECLARED)).toEqual({ tier: 2, reasons: [`${label}: ${path}`] })
   })
 
-  it.each(['README.md', 'src/author.ts', 'src/totals.ts', 'docs/environment.md'])(
-    'without orca.yaml, %s is Tier 1 with no reason',
-    (path) => {
-      expect(tierOf(path, UNDECLARED)).toEqual({ tier: 1, reasons: [] })
-    }
-  )
+  it.each([
+    'README.md',
+    'src/author.ts',
+    'src/authority.ts',
+    'src/designing.ts',
+    'src/totals.ts',
+    'docs/environment.md'
+  ])('without orca.yaml, %s is Tier 1 with no reason', (path) => {
+    expect(tierOf(path, UNDECLARED)).toEqual({ tier: 1, reasons: [] })
+  })
 
   it.each(['ddl', 'data', 'config'] as const)('kind %s alone is Tier 2', (kind) => {
     expect(classifyPackageTier({ kind, changedPaths: ['a.txt'], declared: UNDECLARED })).toEqual({
@@ -88,6 +105,8 @@ describe('package risk tier', () => {
     ['a.c', 'abc', false],
     ['db/**', 'db', false],
     ['a/**/b', 'a/b', true],
+    ['relatório/**', 'relatório/a.txt'.normalize('NFD'), true],
+    ['relatório'.normalize('NFD'), 'relatório', true],
     // A pattern built to backtrack finishes at once.
     [`${'*a'.repeat(100)}b`, 'a'.repeat(400), false]
   ])('glob %s on %s is %s', (pattern, path, expected) => {
@@ -105,6 +124,8 @@ describe('package risk tier', () => {
     'approval:\n  sensitivePaths: ["../x"]',
     'approval:\n  sensitivePaths: ["/"]',
     `approval:\n  sensitivePaths: ["${'{a,b}'.repeat(12)}"]`,
+    // Repeats write the same pattern but double the work of writing it.
+    `approval:\n  sensitivePaths: ["${'{a,a}'.repeat(51)}"]`,
     'approval:\n  sensitivePaths: [a]\n  other: true'
   ])('refuses the whole section: %s', (yaml) => {
     expect(parseOrcaYaml(yaml)?.approvalError).toBeDefined()

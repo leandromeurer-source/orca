@@ -26,7 +26,12 @@ export function RepositoryAccessSection({ repo }: { repo: Repo }): React.JSX.Ele
     let current = true
     setRead({ state: 'loading' })
     // A repository reached over SSH keeps its inventory on this computer, filed under its path.
-    const target = ipcOrRuntimeTargetForHostId(hostId) ?? { kind: 'local' as const }
+    const target = ipcOrRuntimeTargetForHostId(hostId)
+    // An owner this app cannot name is shown as a failure, never read as this computer.
+    if (!target) {
+      setRead({ state: 'failed' })
+      return
+    }
     callRuntimeRpc(target, 'access.list', { project: repo.path }).then(
       (result) => current && setRead({ state: 'ready', result }),
       () => current && setRead({ state: 'failed' })

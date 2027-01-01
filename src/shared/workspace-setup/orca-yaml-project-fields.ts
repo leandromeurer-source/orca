@@ -81,6 +81,24 @@ export function normalizeProjectCommands(value: unknown): OrcaProjectCommand[] {
   return commands
 }
 
+/** Why some of `secrets` cannot be read, or null. Never repeats an entry. */
+export function secretDeclarationsProblem(value: unknown): string | null {
+  if (value === undefined || value === null) {
+    return null
+  }
+  if (!Array.isArray(value)) {
+    return 'secrets in orca.yaml is not a list'
+  }
+  if (value.length > MAX_SECRET_DECLARATIONS) {
+    return `secrets in orca.yaml has more than ${MAX_SECRET_DECLARATIONS} entries`
+  }
+  const readable = (entry: unknown): boolean => {
+    const name = asTrimmedString(typeof entry === 'string' ? entry : asPlainRecord(entry)?.name)
+    return !!name && SECRET_ENV_NAME_RE.test(name)
+  }
+  return value.every(readable) ? null : 'secrets in orca.yaml has entries without a valid name'
+}
+
 /** Parse names-only secret declarations from orca.yaml; raw values and vault references are ignored by design. */
 export function normalizeSecretDeclarations(value: unknown): ProjectSecretDeclaration[] {
   if (!Array.isArray(value)) {

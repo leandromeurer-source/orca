@@ -1,5 +1,5 @@
 import type { PackageKind } from './change-package'
-import { matchesSensitivePath } from './sensitive-path-pattern'
+import { compileSensitivePath } from './sensitive-path-pattern'
 
 export type PackageTier = { tier: 1 | 2; reasons: string[] }
 
@@ -23,7 +23,14 @@ const SECRET_WORDS = [
   'token',
   'tokens',
   'apikey',
-  'jwt'
+  'jwt',
+  'passwd',
+  'passkey',
+  'passkeys',
+  'privatekey',
+  'apikeys',
+  'htpasswd',
+  'keystore'
 ]
 const PERMISSION_WORDS = [
   'permission',
@@ -35,6 +42,7 @@ const PERMISSION_WORDS = [
   'rls',
   'role',
   'roles',
+  'policy',
   'policies'
 ]
 const LOGIN_WORDS = [
@@ -53,7 +61,13 @@ const LOGIN_WORDS = [
   'authorization',
   'authorize',
   'autenticacao',
-  'autorizacao'
+  'autorizacao',
+  'logout',
+  'session',
+  'sessions',
+  '2fa',
+  'otp',
+  'totp'
 ]
 const MIGRATION_WORDS = ['migration', 'migrations', 'migrate', 'migracao', 'migracoes']
 
@@ -82,6 +96,15 @@ function wordsOf(path: string): Set<string> {
 const hasAny = (path: Path, words: readonly string[]): boolean =>
   words.some((word) => path.words.has(word))
 
+/** Long terms also count at the start of a word written together, as in `authservice.go`. */
+const startsAny = (path: Path, stem: RegExp): boolean =>
+  [...path.words].some((word) => stem.test(word))
+
+const SECRET_STEMS = /^(secret|credential|password|passwd|passkey|apikey|privatekey)/
+const PERMISSION_STEMS = /^permission/
+// `author` and `authority` are not authentication; `authorization` and `authorize` are.
+const LOGIN_STEMS = /^(auth(?!or)|authoriz|oauth|signin|login|autentica|autoriza)/
+
 type Rule = { label: string; matches: (path: Path) => boolean }
 
 /** Sensitive whatever the repository declares. */
@@ -89,16 +112,24 @@ const ALWAYS_RULES: readonly Rule[] = [
   {
     label: 'segredo/ambiente',
     matches: (path) =>
-      /^\.env(rc)?($|[^a-z0-9])|\.env$|\.(pem|key|p12|pfx|jks|keystore)$|^id_(rsa|ed25519|ecdsa)|^\.(netrc|npmrc|pypirc)$/.test(
+      /^\.env|\.env$|^\.dev\.vars|\.(pem|key|p12|pfx|jks|keystore)$|^id_(rsa|ed25519|ecdsa)|^\.(netrc|npmrc|pypirc|htpasswd)$/.test(
         path.name
-      ) || hasAny(path, SECRET_WORDS)
+      ) ||
+      hasAny(path, SECRET_WORDS) ||
+      startsAny(path, SECRET_STEMS)
   },
   {
     label: 'permissão',
     matches: (path) =>
-      path.name === 'codeowners' || path.name === 'orca.yaml' || hasAny(path, PERMISSION_WORDS)
+      path.name === 'codeowners' ||
+      path.name === 'orca.yaml' ||
+      hasAny(path, PERMISSION_WORDS) ||
+      startsAny(path, PERMISSION_STEMS)
   },
-  { label: 'login/autenticação', matches: (path) => hasAny(path, LOGIN_WORDS) },
+  {
+    label: 'login/autenticação',
+    matches: (path) => hasAny(path, LOGIN_WORDS) || startsAny(path, LOGIN_STEMS)
+  },
   {
     label: 'workflow',
     matches: (path) =>
@@ -129,10 +160,10 @@ export function classifyPackageTier(input: {
     rules.push(...DEFAULT_RULES)
   }
   for (const pattern of new Set([...(base ?? []), ...(commit ?? [])])) {
+    const matches = compileSensitivePath(pattern)
     rules.push({
       label: `sensitivePaths "${pattern}"`,
-      matches: (path) =>
-        matchesSensitivePath(path.full, pattern) || matchesSensitivePath(path.local, pattern)
+      matches: (path) => matches(path.full) || matches(path.local)
     })
   }
   const paths = input.changedPaths.map((changed) => {

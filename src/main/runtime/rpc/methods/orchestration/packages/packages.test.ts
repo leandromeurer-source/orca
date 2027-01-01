@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -176,6 +176,28 @@ describe('delivery packages', () => {
     await expect(createPackage(dispatchedTask('term_worker'))).rejects.toEqual(
       refusal('aprovacao_invalida')
     )
+  })
+
+  it('is Tier 2 when the base orca.yaml is broken, and reads patterns from the workspace folder', async () => {
+    mkdirSync(join(repo, 'pkg', 'data'), { recursive: true })
+    branchFrom({ 'pkg/orca.yaml': 'approval: []\n', 'pkg/data/a.txt': '1\n' })
+    commit({
+      'pkg/orca.yaml': 'approval:\n  sensitivePaths: ["data/**"]\n',
+      'pkg/data/a.txt': '2\n'
+    })
+    const launch = await state.runtime.showTerminalWorkspaceLaunchScope('id:repo-id::work')
+    vi.mocked(state.runtime.showTerminalWorkspaceLaunchScope).mockResolvedValue({
+      ...launch,
+      path: join(repo, 'pkg')
+    })
+    const pkg = await createPackage(dispatchedTask('term_worker'))
+
+    expect(pkg.tier).toBe(2)
+    expect(pkg.tierReasons).toEqual([
+      'orca.yaml inválido em refs/heads/base',
+      'permissão: pkg/orca.yaml',
+      'sensitivePaths "data/**": pkg/data/a.txt'
+    ])
   })
 
   it('accepts a PASS only on a clean green run of that commit; a FAIL always', async () => {

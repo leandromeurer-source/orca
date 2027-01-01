@@ -1,34 +1,49 @@
 export const MAX_BRACE_ALTERNATIVES = 64
 
-/** `{a,b}` written out; null when a brace has no pair or the list grows past the cap. */
-export function expandBraces(pattern: string): string[] | null {
-  const open = pattern.lastIndexOf('{')
-  if (open === -1) {
-    return pattern.includes('}') ? null : [pattern]
-  }
-  const close = pattern.indexOf('}', open)
-  if (close === -1) {
-    return null
-  }
-  const expanded = new Set<string>()
-  for (const option of pattern.slice(open + 1, close).split(',')) {
-    const rest = expandBraces(pattern.slice(0, open) + option + pattern.slice(close + 1))
-    if (rest === null) {
-      return null
-    }
-    for (const entry of rest) {
-      expanded.add(entry)
-    }
-    if (expanded.size > MAX_BRACE_ALTERNATIVES) {
-      return null
+/** How many patterns the braces would write, repeats included; 0 when a brace has no pair. */
+function braceProduct(pattern: string): number {
+  const open: number[] = []
+  let product = 1
+  for (const char of pattern) {
+    if (char === '{') {
+      open.push(1)
+    } else if (char === ',' && open.length > 0) {
+      open[open.length - 1]++
+    } else if (char === '}') {
+      const options = open.pop()
+      if (options === undefined) {
+        return 0
+      }
+      product *= options
     }
   }
-  return [...expanded]
+  return open.length === 0 ? product : 0
 }
 
+function writeOut(pattern: string): string[] {
+  const open = pattern.lastIndexOf('{')
+  if (open === -1) {
+    return [pattern]
+  }
+  const close = pattern.indexOf('}', open)
+  return pattern
+    .slice(open + 1, close)
+    .split(',')
+    .flatMap((option) => writeOut(pattern.slice(0, open) + option + pattern.slice(close + 1)))
+}
+
+/** `{a,b}` written out; null when a brace has no pair or the list grows past the cap. */
+export function expandBraces(pattern: string): string[] | null {
+  // Counted before writing anything: repeats such as `{a,a}` must not double the work unseen.
+  const product = braceProduct(pattern)
+  return product === 0 || product > MAX_BRACE_ALTERNATIVES ? null : [...new Set(writeOut(pattern))]
+}
+
+// macOS may hand a file name over decomposed while orca.yaml holds it composed.
+const fold = (text: string): string => text.normalize('NFC').toLowerCase()
+
 const clean = (pattern: string): string =>
-  pattern
-    .toLowerCase()
+  fold(pattern)
     .replace(/^(\.?\/)+/, '')
     .replace(/(?<!\/)\/+$/, '')
 
@@ -103,12 +118,17 @@ function matchesFromRoot(path: readonly string[], pattern: readonly string[]): b
 
 /** Like a .gitignore entry, ignoring case: a folder covers its files, and a pattern without "/"
  *  matches at any depth. Dot files are not hidden from `*`. */
-export function matchesSensitivePath(path: string, pattern: string): boolean {
-  const segments = path.toLowerCase().split('/')
-  return (expandBraces(clean(pattern)) ?? []).some((entry) => {
-    const glob = entry.split('/')
-    return glob.length === 1
-      ? segments.some((segment) => matchesSegment(segment, glob[0]))
-      : matchesFromRoot(segments, glob)
-  })
+export function compileSensitivePath(pattern: string): (path: string) => boolean {
+  const globs = (expandBraces(clean(pattern)) ?? []).map((entry) => entry.split('/'))
+  return (path) => {
+    const segments = fold(path).split('/')
+    return globs.some((glob) =>
+      glob.length === 1
+        ? segments.some((segment) => matchesSegment(segment, glob[0]))
+        : matchesFromRoot(segments, glob)
+    )
+  }
 }
+
+export const matchesSensitivePath = (path: string, pattern: string): boolean =>
+  compileSensitivePath(pattern)(path)
