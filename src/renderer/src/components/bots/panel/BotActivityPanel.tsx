@@ -83,6 +83,8 @@ import {
   useBotItemsShownRead
 } from '../items/list/use-bot-items-shown-list'
 import { useRightSidebarGutterResize } from '@/components/right-sidebar/layout/right-sidebar-gutter-resize'
+import { BotDailyActivitySection } from '../work/BotDailyActivitySection'
+import { useBotActivityReread } from '../work/use-bot-activity-reread'
 
 /** Focus after the panel shows Activity again: the gear that opened settings. */
 function focusGearAfterClose(panel: HTMLElement | null): void {
@@ -154,6 +156,7 @@ function BotActivityTab({
 }): React.JSX.Element {
   const t = useTranslate()
   const activityRead = useBotActivityAuthorityRead(bot)
+  useBotActivityReread(bot.hostId, activityRead.read, activityRead.refresh)
   // Its server is down: the panel shows the last read with its actions off until it's back.
   const hostDown = useBotHostDown(bot.hostId)
   const offline = hostDown !== null
@@ -397,6 +400,9 @@ function BotActivityTab({
         />
         {!search.searching ? (
           <>
+            {activityRead.read ? (
+              <BotDailyActivitySection bot={bot} activity={activity} now={clock} />
+            ) : null}
             <BotProjectContextChip
               bot={bot}
               readOnly={readOnly || offline}
