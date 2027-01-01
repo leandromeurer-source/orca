@@ -213,7 +213,12 @@ describe('delivery packages', () => {
     branchFrom({ 'readme.txt': 'a\n' })
     commit({ 'readme.txt': 'b\n' })
     const pkg = await createPackage(dispatchedTask('term_worker'))
-    expect(pkg.checks).toEqual({ declarado: false, checks_sha256: null, check_run: null })
+    expect(pkg.checks).toEqual({
+      base_ref: 'refs/heads/base',
+      declarado: false,
+      checks_sha256: null,
+      check_run: null
+    })
     dispatchedTask('term_reviewer')
     await expect(evaluate(pkg, 'term_reviewer')).resolves.toMatchObject({
       eval: { result: 'PASS', checkRunId: null }
@@ -238,13 +243,19 @@ describe('delivery packages', () => {
     await expect(evaluate(pkg, 'term_stranger')).rejects.toThrow()
   })
 
-  it('does not let --base leave commits of the branch out', async () => {
+  it('does not let --base or a git replace leave commits of the branch out', async () => {
     branchFrom({ 'readme.txt': 'a\n' })
     const hidden = commit({ 'backdoor.txt': 'x\n' })
-    commit({ 'readme.txt': 'b\n' })
-    await expect(createPackage(dispatchedTask('term_worker'), 1, { base: hidden })).rejects.toEqual(
-      refusal('base_invalida')
-    )
+    const head = commit({ 'readme.txt': 'b\n' })
+    const task = dispatchedTask('term_worker')
+    await expect(createPackage(task, 1, { base: hidden })).rejects.toEqual(refusal('base_invalida'))
+    // Pretend the base branch already holds the hidden commit.
+    git('replace', '--graft', 'base', hidden)
+    git('replace', '--graft', hidden)
+    await expect(createPackage(task)).resolves.toMatchObject({
+      baseSha: git('rev-parse', 'base'),
+      commitSha: head
+    })
   })
 
   it('gives one content one hash, whatever the local diff settings', async () => {
@@ -265,9 +276,9 @@ describe('delivery packages', () => {
     expect(await packageContentSha256({ cwd: repo }, base, crlf)).not.toBe(first)
   })
 
-  it('consumes the gate only for the content that was approved', async () => {
+  it('spends a package gate only on its commit, with a PASS, and on the newest version', async () => {
     branchFrom({ 'readme.txt': 'a\n' })
-    const approvedHead = commit({ 'readme.txt': 'b\n' })
+    const approved = commit({ 'readme.txt': 'b\n' })
     const task = state.db.tasks.createTask({ spec: 'merge it' })
     const pkg = await createPackage(task.id)
     const { gate } = await call<{ gate: { id: string } }>('gateCreate', {
@@ -282,16 +293,29 @@ describe('delivery packages', () => {
     const consume = (extra: Record<string, unknown>) =>
       call('gateConsume', { id: gate.id, ...extra })
 
-    commit({ 'readme.txt': 'slipped in after the approval\n' })
-    await expect(consume({ package: pkg.id })).rejects.toEqual(refusal('conteudo_mudou'))
-    await expect(consume({ package: pkg.id, subject: pkg.contentSha256 })).rejects.toEqual(
+    await expect(consume({ subject: pkg.contentSha256 })).rejects.toEqual(
       refusal('invalid_argument')
     )
-    await expect(consume({ package: pkg.id, commit: approvedHead })).resolves.toMatchObject({
+    await expect(consume({ package: pkg.id })).rejects.toEqual(refusal('pacote_sem_pass'))
+    dispatchedTask('term_reviewer')
+    await evaluate(pkg, 'term_reviewer')
+
+    // The base gains a fix, and the branch merges it while keeping its own tree: same diff.
+    git('checkout', '-q', 'base')
+    commit({ 'fix.txt': 'security fix\n' })
+    git('checkout', '-q', 'work')
+    git('merge', '-q', '-s', 'ours', '-m', 'merge base', 'base')
+    await expect(consume({ package: pkg.id })).rejects.toEqual(refusal('conteudo_mudou'))
+
+    await expect(consume({ package: pkg.id, commit: approved })).resolves.toMatchObject({
       gate: { situation: 'consumida' }
     })
-    await expect(consume({ package: pkg.id, commit: approvedHead })).rejects.toEqual(
+    await expect(consume({ package: pkg.id, commit: approved })).rejects.toEqual(
       refusal('ja_usado')
+    )
+    await createPackage(task.id, 2)
+    await expect(consume({ package: pkg.id, commit: approved })).rejects.toEqual(
+      refusal('pacote_substituido')
     )
   })
 })

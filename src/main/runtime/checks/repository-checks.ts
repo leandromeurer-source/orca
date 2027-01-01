@@ -98,17 +98,22 @@ export async function readChecksAtRef(place: CheckPlace, ref: string): Promise<O
   }
 }
 
-/** The checks a commit or branch declares; none without an orca.yaml, and unreadable is an error. */
+/** The checks a commit or branch declares; none without an orca.yaml, and unreadable throws.
+ *  `git replace` is ignored: it could stand another list in for the real one. */
 export async function declaredChecksAt(place: CheckPlace, ref: string): Promise<OrcaCheck[]> {
-  const { stdout } = await gitExecFileAsync(['ls-tree', ref, '--', 'orca.yaml'], gitPlace(place))
-  if (!String(stdout).trim()) {
+  const git = gitPlace(place)
+  const listed = await gitExecFileAsync(
+    ['--no-replace-objects', 'ls-tree', ref, '--', 'orca.yaml'],
+    git
+  )
+  if (!String(listed.stdout).trim()) {
     return []
   }
-  const checks = await readChecksAtRef(place, ref)
-  if (!checks) {
-    throw new Error(`orca.yaml at ${ref} could not be read.`)
-  }
-  return checks
+  const { stdout } = await gitExecFileAsync(
+    ['--no-replace-objects', 'cat-file', 'blob', `${ref}:./orca.yaml`],
+    git
+  )
+  return parseDeclaredChecks(String(stdout))
 }
 
 export function hashChecks(checks: readonly OrcaCheck[]): string {

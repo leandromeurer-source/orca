@@ -3,6 +3,7 @@ import type { PackageChecks } from '#shared/orchestration/change-package'
 import { checkPlace, baseBranchRef, requireTaskWorktree } from '../checks/check-admission'
 import { declaredChecksAt, hashChecks } from '../checks/repository-checks'
 import type { OrcaRuntimeService } from '../orca-runtime'
+import type { OrchestrationDb } from '../orchestration/db/orchestration-db'
 import type { ChangePackageRow } from '../orchestration/db/orchestration-records'
 import { OrchestrationError } from '../orchestration/orchestration-error'
 import { isAncestor, mergeBase, packageContentSha256, resolveCommit } from './package-content'
@@ -42,31 +43,30 @@ export async function readPackageSource(
   requireTaskWorktree(runtime, input.taskId, workspace)
   const commit = await resolveCommit(place, 'HEAD')
   const baseRef = workspace.repo ? await baseBranchRef(workspace.repo, place) : null
-  const forkPoint = baseRef ? await mergeBase(place, baseRef, commit) : null
+  // Without a base branch nothing says where the branch starts, so any --base could hide commits.
+  if (!baseRef) {
+    throw new OrchestrationError(
+      'base_desconhecida',
+      'A package needs a repository with a known base branch. Set its base ref and retry.'
+    )
+  }
+  const forkPoint = await mergeBase(place, baseRef, commit)
   let base = forkPoint
   if (input.base !== undefined) {
     base = await resolveCommit(place, input.base)
-    if (!(await isAncestor(place, base, commit))) {
-      throw new OrchestrationError('base_invalida', `--base is not an ancestor of ${commit}.`)
-    }
     // A later base would leave part of the branch outside the hash that gets approved.
-    if (forkPoint && !(await isAncestor(place, base, forkPoint))) {
+    if (!(await isAncestor(place, base, forkPoint))) {
       throw new OrchestrationError(
         'base_invalida',
         `--base would leave commits of this branch out of the package; it must be ${forkPoint} or older.`
       )
     }
   }
-  if (!base) {
-    throw new OrchestrationError(
-      'base_desconhecida',
-      'No base branch is known for this repository. Pass --base <sha>.'
-    )
-  }
   const content = await packageContentSha256(place, base, commit)
   const declared = await declaredChecksAt(place, commit)
   const run = runtime.getOrchestrationDb().checkRuns.latestCheckRunForCommit(commit)
   const checks: PackageChecks = {
+    base_ref: baseRef,
     declarado: declared.length > 0,
     checks_sha256: declared.length > 0 ? hashChecks(declared) : null,
     check_run: run
@@ -96,10 +96,13 @@ export async function requirePassEvidence(
 ): Promise<string | null> {
   const { workspace, place } = await checkPlace(runtime, `id:${pkg.worktree}`)
   const baseRef = workspace.repo ? await baseBranchRef(workspace.repo, place) : null
-  if (!baseRef) {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only package-create writes this column, and rows are immutable.
+  const packaged = (JSON.parse(pkg.checks_json) as PackageChecks).base_ref
+  // The base branch is what the branch is judged against; it must not change after the fact.
+  if (baseRef !== packaged) {
     throw new OrchestrationError(
       'base_desconhecida',
-      'No base branch is known for this repository, so its checks cannot be confirmed.'
+      `Package ${pkg.id} was made against ${packaged}, and the base branch is now ${baseRef ?? 'unknown'}.`
     )
   }
   if (!(await isAncestor(place, pkg.base_sha, await mergeBase(place, baseRef, pkg.commit_sha)))) {
@@ -136,12 +139,34 @@ export async function requirePassEvidence(
   return run.id
 }
 
-/** The hash of what would be merged now: the package's base up to `commit`, or the workspace HEAD. */
-export async function currentPackageSha256(
+/** The package's hash, but only for its exact commit: another commit with the same diff can still
+ *  merge differently (a `merge -s ours` of the base drops what the base added). */
+export async function packagedContentSha256(
   runtime: OrcaRuntimeService,
   pkg: ChangePackageRow,
   commit: string | undefined
 ): Promise<string> {
   const { place } = await checkPlace(runtime, `id:${pkg.worktree}`)
-  return packageContentSha256(place, pkg.base_sha, await resolveCommit(place, commit ?? 'HEAD'))
+  const current = await resolveCommit(place, commit ?? 'HEAD')
+  if (current !== pkg.commit_sha) {
+    throw new OrchestrationError(
+      'conteudo_mudou',
+      `The content changed: package ${pkg.id} is commit ${pkg.commit_sha}, not ${current}. Create a new version.`
+    )
+  }
+  return pkg.content_sha256
+}
+
+/** A package is merged only on an independent PASS, and only while it is the newest of its code. */
+export function requireMergeablePackage(db: OrchestrationDb, pkg: ChangePackageRow): void {
+  const newer = db.changePackages.newerVersion(pkg.code, pkg.version)
+  if (newer !== null) {
+    throw new OrchestrationError(
+      'pacote_substituido',
+      `Package ${pkg.code} v${pkg.version} was replaced by v${newer}.`
+    )
+  }
+  if (db.changePackages.getEval(pkg.id)?.result !== 'PASS') {
+    throw new OrchestrationError('pacote_sem_pass', `Package ${pkg.id} has no PASS evaluation.`)
+  }
 }

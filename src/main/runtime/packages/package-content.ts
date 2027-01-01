@@ -54,9 +54,12 @@ export async function packageContentSha256(
   baseSha: string,
   commitSha: string
 ): Promise<string> {
+  // GIT_DIFF_OPTS overrides --unified, so it must not reach this diff.
+  const env = { ...process.env }
+  delete env.GIT_DIFF_OPTS
   const { stdout } = await gitExecFileAsyncBuffer(
     [...CANONICAL_DIFF_ARGS, baseSha, commitSha, '--'],
-    { ...gitPlace(place), maxBuffer: MAX_DIFF_BYTES }
+    { ...gitPlace(place), env, maxBuffer: MAX_DIFF_BYTES }
   )
   if (stdout.length === 0) {
     throw new OrchestrationError(
@@ -74,7 +77,8 @@ export async function resolveCommit(place: CheckPlace, ref: string): Promise<str
       throw new Error('not a ref')
     }
     const { stdout } = await gitExecFileAsync(
-      ['rev-parse', '--verify', `${ref}^{commit}`],
+      // A local `git replace` must not change what a commit or its history is.
+      ['--no-replace-objects', 'rev-parse', '--verify', `${ref}^{commit}`],
       gitPlace(place)
     )
     return String(stdout).trim()
@@ -88,7 +92,10 @@ export async function resolveCommit(place: CheckPlace, ref: string): Promise<str
 
 export async function mergeBase(place: CheckPlace, first: string, second: string): Promise<string> {
   try {
-    const { stdout } = await gitExecFileAsync(['merge-base', first, second], gitPlace(place))
+    const { stdout } = await gitExecFileAsync(
+      ['--no-replace-objects', 'merge-base', first, second],
+      gitPlace(place)
+    )
     return String(stdout).trim()
   } catch {
     throw new OrchestrationError('base_invalida', `${first} and ${second} share no history.`)

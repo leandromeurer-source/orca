@@ -15,7 +15,7 @@ import type {
   DecisionGateRow,
   GateStatus
 } from '../../../../orchestration/db/orchestration-records'
-import { currentPackageSha256 } from '../../../../packages/package-rules'
+import { packagedContentSha256, requireMergeablePackage } from '../../../../packages/package-rules'
 import { Coordinator } from '../../../../orchestration/coordinator/coordinator'
 import {
   GateConsumeParams,
@@ -183,9 +183,13 @@ export const ORCHESTRATION_GATE_METHODS = [
         })
         return receipt ?? { gate: withSituation(gate) }
       }
-      // With a package, this host hashes what is about to be merged; the caller's word is not taken.
+      // With a package, this host checks what is about to be merged; the caller's word is not taken.
       return pkg
-        ? currentPackageSha256(runtime, pkg, params.commit).then(consume)
+        ? packagedContentSha256(runtime, pkg, params.commit).then((sha256) => {
+            // Read in the same turn as the consume: a newer version cannot slip between them.
+            requireMergeablePackage(db, pkg)
+            return consume(sha256)
+          })
         : consume(normalizeSubjectHash(params.subject ?? ''))
     }
   }),

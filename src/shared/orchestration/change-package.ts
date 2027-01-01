@@ -13,6 +13,8 @@ export const PACKAGE_ERROR_CODES = [
   'base_invalida',
   'checks_pendentes',
   'checks_alterados',
+  'pacote_sem_pass',
+  'pacote_substituido',
   'revisor_nao_independente'
 ] as const
 
@@ -20,6 +22,8 @@ export const MAX_PACKAGE_ROLLBACK_CHARS = 64 * 1024
 
 /** What the repository and `orca checks run` said about the commit when the package was made. */
 export type PackageChecks = {
+  /** The base branch the package was made against. */
+  base_ref: string
   declarado: boolean
   checks_sha256: string | null
   check_run: {

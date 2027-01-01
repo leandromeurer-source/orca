@@ -103,6 +103,12 @@ export class ChangePackageStore extends OrchestrationStore {
     return row as ChangePackageRow | undefined
   }
 
+  hasPackageWithHash(contentSha256: string): boolean {
+    return Boolean(
+      this.db.prepare('SELECT 1 FROM change_packages WHERE content_sha256 = ?').get(contentSha256)
+    )
+  }
+
   listPackages(runId: string, taskId?: string): ChangePackageRow[] {
     const rows = this.db
       .prepare(

@@ -267,6 +267,20 @@ export function gateConsumeAccess(
   if (existing.run_id !== run.id) {
     throw gateConsumeRefusal(input.params.id, undefined)
   }
+  // A package's gate is spent only through the package, or its verdict and commit go unread.
+  if (
+    packageId === undefined &&
+    existing.subject_kind === 'package' &&
+    existing.subject_sha256 !== null &&
+    input.ctx.runtime
+      .getOrchestrationDb()
+      .changePackages.hasPackageWithHash(existing.subject_sha256)
+  ) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      `Gate ${existing.id} approves a package: consume it with --package.`
+    )
+  }
   return {
     run,
     pkg: packageId === undefined ? undefined : requireRunPackage(input, run, packageId)

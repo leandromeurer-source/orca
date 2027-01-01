@@ -46,7 +46,8 @@ export const ORCHESTRATION_GATE_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'id', 'subject', 'package', 'commit', 'from', 'retry-request'],
     identityFlagRoles: { from: 'caller' },
     notes: [
-      '--package has this host hash the package base up to --commit (default: HEAD of its workspace).',
+      '--package spends a package gate: --commit (default: HEAD of its workspace) must be the packaged commit,',
+      'and the package needs a PASS and no newer version.',
       'Refuses with pendente, negado, vencido, ja_usado, conteudo_mudou, nao_encontrado or nao_e_aprovacao.'
     ]
   },
