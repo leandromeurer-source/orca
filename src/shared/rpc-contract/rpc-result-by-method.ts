@@ -1,3 +1,4 @@
+import type { AccessRpcResults } from './access/access-rpc-results'
 import type { AccountRpcResults } from './accounts/account-rpc-results'
 import type { ArtifactRpcResults } from './artifacts/artifact-rpc-results'
 import type { BotRpcResults } from './bots-rpc-results'
@@ -21,7 +22,8 @@ import type { WorktreeRpcResults } from './workspaces/worktree-rpc-results'
  * What this version's host answers, checked against its handlers in rpc-result-type-parity.ts.
  * Nothing parses a reply, so an older host may still answer an older shape.
  */
-export type RpcResultByMethod = AccountRpcResults &
+export type RpcResultByMethod = AccessRpcResults &
+  AccountRpcResults &
   AgentSessionRpcResults &
   ArtifactRpcResults &
   BotRpcResults &

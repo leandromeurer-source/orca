@@ -1,4 +1,5 @@
 import type { CommandSpec } from '../discovery/command-spec'
+import { ACCESS_COMMAND_SPECS } from './access'
 import { ACCOUNT_COMMAND_SPECS } from './account'
 import { AUTH_COMMAND_SPECS } from './auth'
 import { BROWSER_ADVANCED_COMMAND_SPECS } from './browser-advanced'
@@ -78,6 +79,7 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...AGENT_CONVERSATION_COMMAND_SPECS,
   ...CHAT_COMMAND_SPECS,
   ...CHECKS_COMMAND_SPECS,
+  ...ACCESS_COMMAND_SPECS,
   ...SLACK_COMMAND_SPECS,
   ...LARK_COMMAND_SPECS,
   ...TELEGRAM_COMMAND_SPECS,

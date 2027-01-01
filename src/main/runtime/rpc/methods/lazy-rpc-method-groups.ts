@@ -100,6 +100,13 @@ const SERVICE_GROUPS = [
       ...MOBILE_WEB_BUNDLE_METHODS
     ]
   }),
+  group(['access.'], async () => {
+    const [{ ACCESS_METHODS }] = await Promise.all([
+      import('./access/access'),
+      loadOrchestrationDbClass()
+    ])
+    return ACCESS_METHODS
+  }),
   group(['checks.'], async () => {
     const [{ CHECKS_METHODS }] = await Promise.all([
       import('./checks/checks'),

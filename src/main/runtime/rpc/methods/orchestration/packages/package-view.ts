@@ -40,7 +40,7 @@ export function changePackageView(db: OrchestrationDb, row: ChangePackageRow): C
     checks: JSON.parse(row.checks_json) as PackageChecks,
     rollbackPlan: row.rollback_plan,
     tier: row.tier,
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: null until OBJ-7 writes a list of strings.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: package-create writes a list of strings; older rows are null.
     tierReasons: row.tier_reasons_json ? (JSON.parse(row.tier_reasons_json) as string[]) : null,
     proposedBy: row.proposed_by,
     createdAt: exposeUtcTimestamp(row.created_at) ?? row.created_at,

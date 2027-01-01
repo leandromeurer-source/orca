@@ -43,6 +43,7 @@ All keys are optional. Script, title, command, and path values must be strings; 
 | `worktree.sharedDirectories` | List of repository-relative directory paths. Only existing, gitignored directories are shared.                                                                                                        | Only the user's Settings shared paths apply.                                  |
 | `environmentRecipes`         | List of per-workspace environment recipes. See [Cloud VMs](/docs/ways-to-run#4-cloud-vms-per-workspace-environments) and the `orca-per-workspace-env` skill for recipe fields and lifecycle commands. | No project recipes.                                                           |
 | `checks`                     | List of invariants. See [Repository checks](#repository-checks).                                                                                                                                      | No repository checks.                                                         |
+| `approval.sensitivePaths`    | List of path patterns. See [Sensitive paths](#sensitive-paths).                                                                                                                                       | Migrations and SQL files count as sensitive.                                  |
 
 `scripts` and `worktree` must be mappings; `defaultTabs`, `environmentRecipes`, and `sharedDirectories` must be lists. `setupRunPolicy` and `commandSourcePolicy` are **Settings values**, not accepted `orca.yaml` keys.
 
@@ -113,6 +114,22 @@ Each run is recorded with its status (`PASS` or `FAIL`), the commit, a hash of t
 A run is flagged as having uncommitted changes when tracked or new files differ from the commit before or after it, including files the index was told to skip and edits in submodules, or when `orca.yaml` is not in the commit. Add build output to `.gitignore`, or every run is flagged. Files excluded by `.gitignore` or `.git/info/exclude` are not seen. Before relying on a result, require an unflagged run of the expected commit and compare the check list hash with the base branch; no recorded run is not a pass. [Delivery packages](/docs/cli/orchestration#delivery-packages) enforce this for their PASS.
 
 Checks run without `pipefail`, so `test | tee log` passes when `test` fails; add `set -o pipefail` where it matters. A whole run is capped at 4 hours by the CLI. Background processes a check starts are not stopped when it succeeds, and in WSL a timed-out Linux process may outlive the check.
+
+## Sensitive paths
+
+`approval.sensitivePaths` names the files that make a [delivery package](/docs/cli/orchestration#delivery-packages) risk tier 2.
+
+```yaml
+approval:
+  sensitivePaths:
+    - db/
+    - src/billing/**
+    - '*.tf'
+```
+
+Patterns follow `.gitignore` style and ignore case: a folder covers its files, a pattern without `/` matches at any depth, and dotfiles are included. `!` and `\` are not accepted. `sensitivePaths` is the only key in `approval`; it takes 1 to 200 patterns of up to 256 characters and 10 wildcards each. One invalid entry rejects the whole `approval` block.
+
+Declaring the list replaces only the built-in migration and SQL rules. Secret and environment files, permission files, login code and CI workflows are always tier 2.
 
 ## Which checkout supplies the configuration?
 

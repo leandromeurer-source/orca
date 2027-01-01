@@ -79,6 +79,35 @@ export async function packageContentSha256(
   return createHash('sha256').update(normalizeDiff(stdout)).digest('hex')
 }
 
+/** Every path the delivery touches, from the repository root and from the workspace's folder. */
+export async function changedPaths(
+  place: CheckPlace,
+  baseSha: string,
+  commitSha: string
+): Promise<string[]> {
+  const git = gitPlace(place)
+  const { stdout } = await gitExecFileAsync(
+    [
+      'diff',
+      '--name-only',
+      '-z',
+      '--no-renames',
+      '--no-relative',
+      '--ignore-submodules=none',
+      baseSha,
+      commitSha,
+      '--'
+    ],
+    { ...git, maxBuffer: MAX_DIFF_BYTES }
+  )
+  const { stdout: prefixOut } = await gitExecFileAsync(['rev-parse', '--show-prefix'], git)
+  const prefix = String(prefixOut).trim()
+  return String(stdout)
+    .split('\0')
+    .filter(Boolean)
+    .map((path) => (prefix && path.startsWith(prefix) ? path.slice(prefix.length) : path))
+}
+
 /** The full commit id `ref` names; refused when it names none here. */
 export async function resolveCommit(place: CheckPlace, ref: string): Promise<string> {
   try {

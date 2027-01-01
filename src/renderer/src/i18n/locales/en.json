@@ -3599,6 +3599,25 @@
     "openIn": {
       "labelRequired": "Enter a menu label to save this app.",
       "commandRequired": "Enter a terminal command to save this app."
+    },
+    "accessInventory": {
+      "expired": "Expired",
+      "expiring": "Expires soon",
+      "reviewOverdue": "Review overdue",
+      "reviewDue": "Review soon",
+      "noReview": "No review date",
+      "revoked": "Revoked",
+      "details": "Owner: {{owner}} · Expires: {{expires}} · Review: {{review}}",
+      "title": "Access inventory",
+      "description": "Names and metadata only, never values. This list neither grants nor blocks access. Edit it with orca access.",
+      "empty": "No access recorded for this project.",
+      "undeclared": "Not in the inventory",
+      "declaredIn": "Declared in orca.yaml",
+      "unchecked": "Secret names declared in orca.yaml could not be checked.",
+      "loading": "Reading the inventory…",
+      "failed": "Couldn’t read the inventory. Check that the host is online and up to date.",
+      "retry": "Retry",
+      "hubDesc": "Who uses which access, and what is about to expire"
     }
   },
   "menu": {

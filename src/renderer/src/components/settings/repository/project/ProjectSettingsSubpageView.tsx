@@ -27,6 +27,7 @@ import { RepositoryWindowsRuntimeSection } from '../runtime/RepositoryWindowsRun
 import { RepositoryAgentTrustSection } from '../RepositoryAgentTrustSection'
 import { RepositoryBrowserProfileSection } from '../RepositoryBrowserProfileSection'
 import { RepositoryMcpSection } from '../mcp/RepositoryMcpSection'
+import { RepositoryAccessSection } from '../access/RepositoryAccessSection'
 import { RepositoryForkSyncSection } from '../source-control/RepositoryForkSyncSection'
 import { RepositoryGitHubAccountSection } from '../source-control/RepositoryGitHubAccountSection'
 import { RepositorySourceControlAiSection } from '../source-control/RepositorySourceControlAiSection'
@@ -233,6 +234,9 @@ export function ProjectSettingsSubpageView(
       break
     case 'mcp':
       content = <RepositoryMcpSection repo={repo} />
+      break
+    case 'access':
+      content = <RepositoryAccessSection key={`${selectedHostId}:${repo.id}`} repo={repo} />
       break
     case 'source-control':
       content = !isFolder ? (

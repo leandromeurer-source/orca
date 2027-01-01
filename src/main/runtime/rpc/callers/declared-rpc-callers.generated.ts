@@ -4,6 +4,10 @@ import type { RpcMethodCallers } from './rpc-method-callers'
 
 // Why: a call is admitted by name before its lazy method loads, so the declarations are read from here.
 export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = {
+  'access.add': { phone: 'refused', teammate: 'refused' },
+  'access.due': { phone: 'refused', teammate: 'refused' },
+  'access.list': { phone: 'refused', teammate: 'refused' },
+  'access.revoke': { phone: 'refused', teammate: 'refused' },
   'accounts.addClaudeFromConfigDir': { phone: 'refused', teammate: 'refused' },
   'accounts.addCodexFromHome': { phone: 'refused', teammate: 'refused' },
   'accounts.addDataFromHome': { phone: 'refused', teammate: 'refused' },

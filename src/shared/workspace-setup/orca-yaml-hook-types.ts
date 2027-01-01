@@ -29,6 +29,12 @@ export type OrcaHooks = {
   worktree?: OrcaWorktreeDefaults // Project-scoped defaults applied when a worktree is created
   checks?: OrcaCheck[] // Deterministic checks run by `orca checks run`
   checksError?: string // Why the checks section was refused as a whole
+  approval?: OrcaApproval // Paths that make a delivery package Tier 2
+  approvalError?: string // Why the approval section was refused as a whole
+}
+
+export type OrcaApproval = {
+  sensitivePaths: string[]
 }
 
 export type OrcaCheck = {

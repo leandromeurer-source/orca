@@ -4602,6 +4602,25 @@
     "openIn": {
       "labelRequired": "Informe um rótulo de menu para salvar este app.",
       "commandRequired": "Informe um comando de terminal para salvar este app."
+    },
+    "accessInventory": {
+      "expired": "Vencido",
+      "expiring": "Vence em breve",
+      "reviewOverdue": "Revisão atrasada",
+      "reviewDue": "Revisar em breve",
+      "noReview": "Sem data de revisão",
+      "revoked": "Revogado",
+      "details": "Responsável: {{owner}} · Vence: {{expires}} · Revisão: {{review}}",
+      "title": "Inventário de acessos",
+      "description": "Só nomes e metadados, nunca valores. Esta lista não libera nem bloqueia acesso. Edite com orca access.",
+      "empty": "Nenhum acesso registrado neste projeto.",
+      "undeclared": "Fora do inventário",
+      "declaredIn": "Declarado no orca.yaml",
+      "unchecked": "Não foi possível conferir os nomes de segredo declarados no orca.yaml.",
+      "loading": "Lendo o inventário…",
+      "failed": "Não foi possível ler o inventário. Confira se o computador está conectado e atualizado.",
+      "retry": "Tentar de novo",
+      "hubDesc": "Quem usa qual acesso, e o que está perto de vencer"
     }
   },
   "auto": {

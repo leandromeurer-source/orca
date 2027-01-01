@@ -46,6 +46,11 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   AUTH_HANDLER_GROUP,
   {
+    name: 'access',
+    keys: ['access add', 'access list', 'access revoke', 'access due'],
+    load: async () => (await import('../access/access-handlers.js')).ACCESS_HANDLERS
+  },
+  {
     name: 'checks',
     keys: ['checks run', 'checks show'],
     load: async () => (await import('../checks/checks-handlers.js')).CHECKS_HANDLERS

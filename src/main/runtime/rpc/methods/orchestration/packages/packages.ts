@@ -40,7 +40,8 @@ export const ORCHESTRATION_PACKAGE_METHODS = [
       const source = await readPackageSource(runtime, {
         taskId: task.id,
         selector: packageWorktreeSelector(runtime, task.id, params),
-        base: params.base
+        base: params.base,
+        kind
       })
       const db = runtime.getOrchestrationDb()
       let receipt: { package: ChangePackageView } | undefined
