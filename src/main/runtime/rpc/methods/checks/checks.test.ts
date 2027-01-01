@@ -181,6 +181,7 @@ describe('orca checks run', () => {
     try {
       git('worktree', 'add', '-q', '-b', 'outsider', linked)
       writeFileSync(join(linked, 'orca.yaml'), `${yaml}  - {id: extra, run: node -v}\n`)
+      git('-C', linked, 'commit', '-qam', 'outsider list')
       workspacePath = linked
       await expect(run()).rejects.toThrow('not approved to run')
     } finally {
