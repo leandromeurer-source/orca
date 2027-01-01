@@ -3,7 +3,7 @@ import { projectGroupHookTrustKey } from '../../../../shared/workspace-setup/hoo
 import type { AppState } from '@/store/types'
 import type { OrcaHooks } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
 import { reposForPairedHookTrustHost } from './remote-orca-hook-trust'
-import { getChecksReviewContent } from '../../../../shared/workspace-setup/hooks/orca-checks-review-content'
+import { getChecksReviewContent } from '#shared/workspace-setup/hooks/orca-checks-review-content'
 import { getSetupTrustContent } from '../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
 import { hashOrcaHookScript } from './orca-hook-trust'
 import {
