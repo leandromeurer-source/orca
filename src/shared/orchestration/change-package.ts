@@ -15,8 +15,14 @@ export const PACKAGE_ERROR_CODES = [
   'checks_alterados',
   'pacote_sem_pass',
   'pacote_substituido',
-  'revisor_nao_independente'
+  'revisor_nao_independente',
+  'gate_de_outro_pacote',
+  'codigo_de_outro_repositorio',
+  'versao_fora_do_intervalo'
 ] as const
+
+/** How far ahead of a code's newest version the next one may be. */
+export const MAX_PACKAGE_VERSION_STEP = 10
 
 export const MAX_PACKAGE_ROLLBACK_CHARS = 64 * 1024
 

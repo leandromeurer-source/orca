@@ -8,6 +8,7 @@ import type { OrcaCheck } from '#shared/workspace-setup/orca-yaml-hook-types'
 import { parseOrcaYamlFile } from '#shared/workspace-setup/orca-yaml'
 import { isENOENT } from '../../filesystem/local-file-io/filesystem-path-containment'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
+import { unrewrittenGitEnv } from '../../git/command-runner/git-environment/git-process-env'
 import { orcaYamlPath } from '../../workspace-hooks/orca-yaml-path'
 import type { CheckRunRow } from '../orchestration/db/orchestration-records'
 import { exposeUtcTimestamp } from '../orchestration/db/utc-timestamp'
@@ -98,21 +99,14 @@ export async function readChecksAtRef(place: CheckPlace, ref: string): Promise<O
   }
 }
 
-/** The checks a commit or branch declares; none without an orca.yaml, and unreadable throws.
- *  `git replace` is ignored: it could stand another list in for the real one. */
+/** The checks a commit or branch declares; none without an orca.yaml, and unreadable throws. */
 export async function declaredChecksAt(place: CheckPlace, ref: string): Promise<OrcaCheck[]> {
   const git = gitPlace(place)
-  const listed = await gitExecFileAsync(
-    ['--no-replace-objects', 'ls-tree', ref, '--', 'orca.yaml'],
-    git
-  )
+  const listed = await gitExecFileAsync(['ls-tree', ref, '--', 'orca.yaml'], git)
   if (!String(listed.stdout).trim()) {
     return []
   }
-  const { stdout } = await gitExecFileAsync(
-    ['--no-replace-objects', 'cat-file', 'blob', `${ref}:./orca.yaml`],
-    git
-  )
+  const { stdout } = await gitExecFileAsync(['cat-file', 'blob', `${ref}:./orca.yaml`], git)
   return parseDeclaredChecks(String(stdout))
 }
 
@@ -162,10 +156,15 @@ export async function runRepositoryChecks(
   }
 }
 
-type GitPlace = { cwd: string; wslDistro?: string }
+type GitPlace = { cwd: string; wslDistro?: string; env: NodeJS.ProcessEnv }
 
+/** A local `git replace` or grafts file must not stand one commit in for the one being checked. */
 function gitPlace(place: CheckPlace): GitPlace {
-  return { cwd: place.cwd, wslDistro: place.runtimeTarget?.wslDistro ?? undefined }
+  return {
+    cwd: place.cwd,
+    wslDistro: place.runtimeTarget?.wslDistro ?? undefined,
+    env: unrewrittenGitEnv()
+  }
 }
 
 async function isCommitted(git: GitPlace, commit: string, path: string): Promise<boolean> {

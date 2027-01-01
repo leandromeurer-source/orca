@@ -7,7 +7,7 @@ import type {
 import { isSelfCreatedDispatch } from '../../../../orchestration/db/dispatch-creator-evaluation'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { taskNotFoundError } from '../../../../orchestration/coordinator/dispatch/task-dispatch-refusal'
-import { requireRunPackage } from '../packages/package-access'
+import { requireGateBinding, requireRunPackage } from '../packages/package-access'
 import { resolveRunScope } from '../runs/run-scope'
 import { parseOrchestrationTaskDepsFlag } from '../../../../orchestration/coordinator/dispatch/task-deps-flag'
 import { assertWorkerCanReport } from '../../../../orchestration/workers/reports/worker-report-admission'
@@ -213,6 +213,9 @@ export function gateCreateAccess(
       runId: run.id
     })
   }
+  if (approval) {
+    requireGateBinding(input, task, approval)
+  }
   return { run, options, approval }
 }
 
@@ -267,22 +270,30 @@ export function gateConsumeAccess(
   if (existing.run_id !== run.id) {
     throw gateConsumeRefusal(input.params.id, undefined)
   }
-  // A package's gate is spent only through the package, or its verdict and commit go unread.
-  if (
-    packageId === undefined &&
-    existing.subject_kind === 'package' &&
+  const pkg = packageId === undefined ? undefined : requireRunPackage(input, run, packageId)
+  if (pkg) {
+    // The same hash can be another version or task: only the named package was approved.
+    if (
+      existing.subject_kind !== 'package' ||
+      existing.subject_ref !== pkg.id ||
+      existing.task_id !== pkg.task_id
+    ) {
+      throw new OrchestrationError(
+        'gate_de_outro_pacote',
+        `Gate ${existing.id} does not approve package ${pkg.id}. Create a gate for it.`
+      )
+    }
+  } else if (
+    // A package's hash is spent only through the package, or its verdict and commit go unread.
     existing.subject_sha256 !== null &&
     input.ctx.runtime
       .getOrchestrationDb()
-      .changePackages.hasPackageWithHash(existing.subject_sha256)
+      .changePackages.hasRunPackageWithHash(run.id, existing.subject_sha256)
   ) {
     throw new OrchestrationError(
       'invalid_argument',
       `Gate ${existing.id} approves a package: consume it with --package.`
     )
   }
-  return {
-    run,
-    pkg: packageId === undefined ? undefined : requireRunPackage(input, run, packageId)
-  }
+  return { run, pkg }
 }

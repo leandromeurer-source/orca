@@ -1,4 +1,6 @@
 import { formatOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
+import { splitWorktreeIdForFilesystem } from '#shared/worktree/id'
+import { areWorktreePathsEqual } from '../../../../../git/worktrees/catalog/worktree-path-comparison'
 import {
   MAX_PACKAGE_ROLLBACK_CHARS,
   PACKAGE_KINDS,
@@ -18,7 +20,9 @@ import { OrchestrationError } from '../../../../orchestration/orchestration-erro
 import { resolveWorkerReporterIdentity } from '../../../../orchestration/workers/reports/reminted-worker-reporter'
 import { assertLifecycleCallerIsNotAnotherParty } from '../messaging/lifecycle-caller-fence'
 import type { OrchestrationAccessRuleInput } from '../access/orchestration-method-access'
+import type { GateApproval } from '../../../../orchestration/db/decision-gates/decision-gate-approval'
 import { coordinatedRunAccess } from '../access/run-access-rules'
+import { assertCallerHandleMatchesEvidence } from '../runs/run-scope'
 
 const PACKAGE_CODE_RE = /^[A-Za-z0-9._-]{1,64}$/
 const MAX_TITLE_CHARS = 200
@@ -47,6 +51,30 @@ function packageCaller({ ctx, caller }: RunInput, paneKey: string | null): Packa
   }
 }
 
+/** Who `--from` is, refused when this terminal is attested as someone else. A handle reissued by a
+ *  restart is attested under its new name. Null for a session, which the host identifies itself. */
+function ownReporter({ ctx, caller }: RunInput) {
+  const from = caller ?? ctx.orchestrationCaller?.address
+  if (!from) {
+    return null
+  }
+  const reporter = resolveWorkerReporterIdentity(ctx.runtime, ctx.runtime.getOrchestrationDb(), {
+    from,
+    authority: ctx.orchestrationCompatibilityCallerAuthority,
+    sessionCaller: ctx.orchestrationCaller,
+    evidence: ctx.orchestrationCompatibilityEvidence,
+    candidateDispatchId: undefined
+  })
+  if (!ctx.orchestrationCaller) {
+    assertCallerHandleMatchesEvidence(
+      ctx.runtime,
+      reporter.recovered?.handle ?? from,
+      ctx.orchestrationCompatibilityEvidence
+    )
+  }
+  return { from, reporter }
+}
+
 /** The Run's coordinator, or a worker running one of its tasks. */
 function runParticipant(input: RunInput, runId: string): Participant {
   let refusal: unknown
@@ -56,18 +84,11 @@ function runParticipant(input: RunInput, runId: string): Participant {
   } catch (error) {
     refusal = error
   }
-  const db = input.ctx.runtime.getOrchestrationDb()
-  const from = input.caller ?? input.ctx.orchestrationCaller?.address
-  if (!from) {
+  const own = ownReporter(input)
+  if (!own) {
     throw refusal
   }
-  const reporter = resolveWorkerReporterIdentity(input.ctx.runtime, db, {
-    from,
-    authority: input.ctx.orchestrationCompatibilityCallerAuthority,
-    sessionCaller: input.ctx.orchestrationCaller,
-    evidence: input.ctx.orchestrationCompatibilityEvidence,
-    candidateDispatchId: undefined
-  })
+  const { from, reporter } = own
   const paneKey = reporter.paneKey ?? undefined
   if (!input.ctx.orchestrationCaller) {
     assertLifecycleCallerIsNotAnotherParty(input.ctx.runtime, {
@@ -76,6 +97,7 @@ function runParticipant(input: RunInput, runId: string): Participant {
       evidence: input.ctx.orchestrationCompatibilityEvidence
     })
   }
+  const db = input.ctx.runtime.getOrchestrationDb()
   const dispatch = db.dispatchLookup.getActiveDispatchForIdentity(from, paneKey)
   if (!dispatch || isSelfCreatedDispatch(dispatch) || dispatch.run_id !== runId) {
     throw refusal
@@ -97,7 +119,33 @@ function ran(dispatch: DispatchContextRow, caller: PackageCaller): boolean {
   )
 }
 
-/** Neither whoever proposed the package nor anyone who worked its task may judge it. */
+/** An unplaced worktree cannot be ruled out. */
+function mayBeSameWorktree(id: string | null, packaged: string): boolean {
+  const path = id ? splitWorktreeIdForFilesystem(id)?.worktreePath : undefined
+  const target = splitWorktreeIdForFilesystem(packaged)?.worktreePath
+  return !id || id === packaged || (!!path && !!target && areWorktreePathsEqual(path, target))
+}
+
+/** Work done in the package's worktree before it was packaged may be part of it, whatever the task. */
+function workedInItsWorktree(
+  input: RunInput,
+  pkg: ChangePackageRow,
+  caller: PackageCaller
+): boolean {
+  return input.ctx.runtime
+    .getOrchestrationDb()
+    .dispatches.listDispatchesBefore(pkg.created_at)
+    .some(
+      (dispatch) =>
+        ran(dispatch, caller) &&
+        mayBeSameWorktree(
+          dispatch.worktree_id ?? input.ctx.runtime.getTerminalWorktreeIdForHandle(caller.address),
+          pkg.worktree
+        )
+    )
+}
+
+/** Neither whoever proposed the package nor anyone who worked on its content may judge it. */
 function requireIndependentReviewer(
   input: RunInput,
   pkg: ChangePackageRow,
@@ -112,10 +160,17 @@ function requireIndependentReviewer(
     .getOrchestrationDb()
     .dispatches.listDispatchesForTask(pkg.task_id)
     .some((dispatch) => ran(dispatch, caller))
-  if (proposed || worked) {
+  const why = proposed
+    ? 'proposed this package'
+    : worked
+      ? 'worked on its task'
+      : workedInItsWorktree(input, pkg, caller)
+        ? 'worked in its worktree before it was packaged'
+        : null
+  if (why) {
     throw new OrchestrationError(
       'revisor_nao_independente',
-      `${caller.address} ${proposed ? 'proposed this package' : 'worked on its task'}; someone else has to evaluate it.`,
+      `${caller.address} ${why}; someone else has to evaluate it.`,
       { packageId: pkg.id }
     )
   }
@@ -174,36 +229,68 @@ export function packageCreateAccess(
   return { task, caller, kind }
 }
 
-function requirePackage(input: RunInput, id: string): ChangePackageRow {
+function packageNotFound(id: string): OrchestrationError {
+  return new OrchestrationError('pacote_nao_encontrado', `Package not found: ${id}`)
+}
+
+/** A missing package and another Run's package are refused alike, so neither can be probed. */
+function readablePackage(input: RunInput, id: string) {
+  // Checked first, so the identity refusal says nothing about the package.
+  ownReporter(input)
   const pkg = input.ctx.runtime.getOrchestrationDb().changePackages.getPackage(id)
   if (!pkg) {
-    throw new OrchestrationError('pacote_nao_encontrado', `Package not found: ${id}`)
+    throw packageNotFound(id)
   }
-  return pkg
+  try {
+    return { pkg, caller: runParticipant(input, pkg.run_id).caller }
+  } catch {
+    throw packageNotFound(id)
+  }
 }
 
 export function packageShowAccess(
   input: OrchestrationAccessRuleInput<{ package: string; from?: string }>
 ): { pkg: ChangePackageRow } {
-  const pkg = requirePackage(input, input.params.package)
-  runParticipant(input, pkg.run_id)
-  return { pkg }
+  return { pkg: readablePackage(input, input.params.package).pkg }
 }
 
 export function packageEvalAccess(
   input: OrchestrationAccessRuleInput<{ package: string; from?: string }>
 ): { pkg: ChangePackageRow; caller: PackageCaller } {
-  const pkg = requirePackage(input, input.params.package)
-  const { caller } = runParticipant(input, pkg.run_id)
+  const { pkg, caller } = readablePackage(input, input.params.package)
   requireIndependentReviewer(input, pkg, caller)
   return { pkg, caller }
 }
 
 /** A gate consumed for a package must belong to the package's Run. */
 export function requireRunPackage(input: RunInput, run: RunRow, id: string): ChangePackageRow {
-  const pkg = requirePackage(input, id)
-  if (pkg.run_id !== run.id) {
-    throw new OrchestrationError('pacote_nao_encontrado', `Package not found: ${id}`)
+  const pkg = input.ctx.runtime.getOrchestrationDb().changePackages.getPackage(id)
+  if (!pkg || pkg.run_id !== run.id) {
+    throw packageNotFound(id)
   }
   return pkg
+}
+
+/** A gate approves a package only by naming it: the id is what is spent, never a bare hash. */
+export function requireGateBinding(input: RunInput, task: TaskRow, approval: GateApproval): void {
+  const packages = input.ctx.runtime.getOrchestrationDb().changePackages
+  if (approval.kind === 'package') {
+    const pkg = approval.ref ? packages.getPackage(approval.ref) : undefined
+    if (
+      !pkg ||
+      pkg.run_id !== task.run_id ||
+      pkg.task_id !== task.id ||
+      pkg.content_sha256 !== approval.sha256
+    ) {
+      throw new OrchestrationError(
+        'invalid_argument',
+        '--subject-kind package needs --subject-ref naming a package of this task, and --subject equal to its hash.'
+      )
+    }
+  } else if (packages.hasRunPackageWithHash(task.run_id, approval.sha256)) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      '--subject is the hash of a package: use --subject-kind package --subject-ref <packageId>.'
+    )
+  }
 }

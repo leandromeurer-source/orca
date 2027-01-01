@@ -1,3 +1,4 @@
+import { MAX_PACKAGE_VERSION_STEP } from '#shared/orchestration/change-package'
 import { OrchestrationStore } from '../orchestration-store'
 import { OrchestrationError } from '../../orchestration-error'
 import { generateId } from '../generated-id'
@@ -21,6 +22,7 @@ const CHANGE_PACKAGE_COLUMN_LIST = everyColumnOf<ChangePackageRow>()([
   'tier',
   'tier_reasons_json',
   'worktree',
+  'repository_id',
   'proposed_by',
   'proposer_pane_key',
   'created_at'
@@ -50,12 +52,13 @@ export class ChangePackageStore extends OrchestrationStore {
   ): ChangePackageRow {
     return runLifecycleWriteTransaction(this.db, 'create_change_package', () => {
       this.refuseDuplicate(input.code, input.version)
+      this.refuseForeignCode(input)
       const row = this.db
         .prepare(
           `INSERT INTO change_packages (id, run_id, task_id, code, version, kind, title, base_sha,
-             commit_sha, content_sha256, checks_json, rollback_plan, worktree, proposed_by,
-             proposer_pane_key)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             commit_sha, content_sha256, checks_json, rollback_plan, worktree, repository_id,
+             proposed_by, proposer_pane_key)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            RETURNING ${CHANGE_PACKAGE_COLUMN_LIST}`
         )
         .get(
@@ -72,6 +75,7 @@ export class ChangePackageStore extends OrchestrationStore {
           input.checks_json,
           input.rollback_plan,
           input.worktree,
+          input.repository_id,
           input.proposed_by,
           input.proposer_pane_key
         )
@@ -95,6 +99,33 @@ export class ChangePackageStore extends OrchestrationStore {
     }
   }
 
+  /** One code belongs to one repository, and versions advance in small steps: otherwise another
+   *  project could supersede every version a code will ever have. */
+  private refuseForeignCode(input: NewChangePackage): void {
+    const row = this.db
+      .prepare(
+        `SELECT COALESCE(MAX(version), 0) AS latest, COALESCE(SUM(repository_id <> ?), 0) AS others
+         FROM change_packages WHERE code = ?`
+      )
+      .get(input.repository_id, input.code)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: one row of two INTEGER aggregates.
+    const { latest, others } = row as { latest: number; others: number }
+    if (others > 0) {
+      throw new OrchestrationError(
+        'codigo_de_outro_repositorio',
+        `Code ${input.code} belongs to another repository. Use another code.`,
+        { code: input.code }
+      )
+    }
+    if (input.version > latest + MAX_PACKAGE_VERSION_STEP) {
+      throw new OrchestrationError(
+        'versao_fora_do_intervalo',
+        `--version of ${input.code} must be at most ${latest + MAX_PACKAGE_VERSION_STEP}.`,
+        { code: input.code, latest }
+      )
+    }
+  }
+
   getPackage(id: string): ChangePackageRow | undefined {
     const row = this.db
       .prepare(`SELECT ${CHANGE_PACKAGE_COLUMN_LIST} FROM change_packages WHERE id = ?`)
@@ -103,9 +134,11 @@ export class ChangePackageStore extends OrchestrationStore {
     return row as ChangePackageRow | undefined
   }
 
-  hasPackageWithHash(contentSha256: string): boolean {
+  hasRunPackageWithHash(runId: string, contentSha256: string): boolean {
     return Boolean(
-      this.db.prepare('SELECT 1 FROM change_packages WHERE content_sha256 = ?').get(contentSha256)
+      this.db
+        .prepare('SELECT 1 FROM change_packages WHERE content_sha256 = ? AND run_id = ?')
+        .get(contentSha256, runId)
     )
   }
 

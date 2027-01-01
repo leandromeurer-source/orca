@@ -53,6 +53,14 @@ export function offlineGitEnv(
   return next
 }
 
+/** For reads that judge content: history as written, without `git replace` or a grafts file.
+ * Git for Windows maps /dev/null as well. */
+export const UNREWRITTEN_GIT_ENV = { GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: '/dev/null' }
+
+export function unrewrittenGitEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return { ...env, ...UNREWRITTEN_GIT_ENV }
+}
+
 /** Checkpoint commits carry an explicit identity; the value must win over a same-valued host env. */
 export const CHECKPOINT_IDENTITY_GIT_ENV = {
   GIT_AUTHOR_NAME: 'Orca',

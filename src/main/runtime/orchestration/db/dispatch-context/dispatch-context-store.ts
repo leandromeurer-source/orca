@@ -60,6 +60,19 @@ export class DispatchStore extends OrchestrationStore {
     return rows as DispatchContextRow[]
   }
 
+  /** Attempts made before `createdAt`, each with the worktree Orca placed it in, if any. */
+  listDispatchesBefore(createdAt: string): (DispatchContextRow & { worktree_id: string | null })[] {
+    const rows = this.db
+      .prepare(
+        `SELECT ${DISPATCH_CONTEXT_COLUMN_LIST}, (SELECT w.worktree_id FROM worker_dispatches w
+           WHERE w.dispatch_id = dispatch_contexts.id) AS worktree_id
+         FROM dispatch_contexts WHERE created_at < ?`
+      )
+      .all(createdAt)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every DispatchContextRow column plus the one named worktree_id.
+    return rows as (DispatchContextRow & { worktree_id: string | null })[]
+  }
+
   createDispatchContext(params: {
     taskId: string
     assigneeHandle: string

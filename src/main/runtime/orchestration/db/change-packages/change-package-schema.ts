@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS change_packages (
   tier              INTEGER CHECK(tier IN (1, 2)),
   tier_reasons_json TEXT,
   worktree          TEXT NOT NULL,
+  repository_id     TEXT NOT NULL,
   proposed_by       TEXT NOT NULL,
   proposer_pane_key TEXT,
   created_at        TEXT NOT NULL DEFAULT (datetime('now')),
@@ -24,6 +25,8 @@ CREATE TABLE IF NOT EXISTS change_packages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_change_packages_run ON change_packages(run_id, task_id);
+CREATE INDEX IF NOT EXISTS idx_change_packages_hash ON change_packages(content_sha256);
+CREATE INDEX IF NOT EXISTS idx_check_runs_commit ON check_runs(commit_sha);
 
 CREATE TABLE IF NOT EXISTS package_evals (
   id             TEXT PRIMARY KEY,

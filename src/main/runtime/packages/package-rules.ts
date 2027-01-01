@@ -6,10 +6,11 @@ import type { OrcaRuntimeService } from '../orca-runtime'
 import type { OrchestrationDb } from '../orchestration/db/orchestration-db'
 import type { ChangePackageRow } from '../orchestration/db/orchestration-records'
 import { OrchestrationError } from '../orchestration/orchestration-error'
-import { isAncestor, mergeBase, packageContentSha256, resolveCommit } from './package-content'
+import { mergeBase, packageContentSha256, resolveCommit } from './package-content'
 
 export type PackageSource = {
   worktree: string
+  repository_id: string
   base_sha: string
   commit_sha: string
   content_sha256: string
@@ -42,25 +43,22 @@ export async function readPackageSource(
   const { workspace, place } = await checkPlace(runtime, input.selector)
   requireTaskWorktree(runtime, input.taskId, workspace)
   const commit = await resolveCommit(place, 'HEAD')
-  const baseRef = workspace.repo ? await baseBranchRef(workspace.repo, place) : null
-  // Without a base branch nothing says where the branch starts, so any --base could hide commits.
-  if (!baseRef) {
+  const repo = workspace.repo
+  const baseRef = repo ? await baseBranchRef(repo, place) : null
+  // Without a base branch nothing says where the branch starts, so the diff could hide commits.
+  if (!repo || !baseRef) {
     throw new OrchestrationError(
       'base_desconhecida',
       'A package needs a repository with a known base branch. Set its base ref and retry.'
     )
   }
-  const forkPoint = await mergeBase(place, baseRef, commit)
-  let base = forkPoint
-  if (input.base !== undefined) {
-    base = await resolveCommit(place, input.base)
-    // A later base would leave part of the branch outside the hash that gets approved.
-    if (!(await isAncestor(place, base, forkPoint))) {
-      throw new OrchestrationError(
-        'base_invalida',
-        `--base would leave commits of this branch out of the package; it must be ${forkPoint} or older.`
-      )
-    }
+  const base = await mergeBase(place, baseRef, commit)
+  // A later base leaves commits out; an earlier one hides what the branch undoes of the base.
+  if (input.base !== undefined && (await resolveCommit(place, input.base)) !== base) {
+    throw new OrchestrationError(
+      'base_invalida',
+      `--base must be where this branch leaves ${baseRef}: ${base}.`
+    )
   }
   const content = await packageContentSha256(place, base, commit)
   const declared = await declaredChecksAt(place, commit)
@@ -81,6 +79,7 @@ export async function readPackageSource(
   }
   return {
     worktree: workspace.id,
+    repository_id: repo.id,
     base_sha: base,
     commit_sha: commit,
     content_sha256: content,
@@ -105,10 +104,10 @@ export async function requirePassEvidence(
       `Package ${pkg.id} was made against ${packaged}, and the base branch is now ${baseRef ?? 'unknown'}.`
     )
   }
-  if (!(await isAncestor(place, pkg.base_sha, await mergeBase(place, baseRef, pkg.commit_sha)))) {
+  if (pkg.base_sha !== (await mergeBase(place, baseRef, pkg.commit_sha))) {
     throw new OrchestrationError(
       'base_invalida',
-      `Package ${pkg.id} leaves commits of its branch out. Create a new version from the base branch.`
+      `Package ${pkg.id} no longer starts where its branch leaves ${baseRef}. Create a new version.`
     )
   }
   const required = await declaredChecksAt(place, baseRef)

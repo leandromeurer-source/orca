@@ -15,7 +15,11 @@ import type {
   DecisionGateRow,
   GateStatus
 } from '../../../../orchestration/db/orchestration-records'
-import { packagedContentSha256, requireMergeablePackage } from '../../../../packages/package-rules'
+import {
+  packagedContentSha256,
+  requireMergeablePackage,
+  requirePassEvidence
+} from '../../../../packages/package-rules'
 import { Coordinator } from '../../../../orchestration/coordinator/coordinator'
 import {
   GateConsumeParams,
@@ -183,9 +187,13 @@ export const ORCHESTRATION_GATE_METHODS = [
         })
         return receipt ?? { gate: withSituation(gate) }
       }
-      // With a package, this host checks what is about to be merged; the caller's word is not taken.
+      // `--commit` is the caller's word for what will be merged; it must be the packaged commit, and
+      // the hash spent is then the stored one.
       return pkg
-        ? packagedContentSha256(runtime, pkg, params.commit).then((sha256) => {
+        ? packagedContentSha256(runtime, pkg, params.commit).then(async (sha256) => {
+            requireMergeablePackage(db, pkg)
+            // A red or dirty run recorded after the PASS withdraws what it stood on.
+            await requirePassEvidence(runtime, pkg)
             // Read in the same turn as the consume: a newer version cannot slip between them.
             requireMergeablePackage(db, pkg)
             return consume(sha256)

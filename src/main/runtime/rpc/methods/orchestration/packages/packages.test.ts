@@ -7,6 +7,7 @@ import type { ChangePackageView, PackageEvalView } from '#shared/orchestration/c
 import { readDeclaredChecks, runRepositoryChecks } from '../../../../checks/repository-checks'
 import { packageContentSha256 } from '../../../../packages/package-content'
 import { createOrchestrationRpcHarness, type OrchestrationRpcState } from '../rpc-test-harness'
+import { createRootDispatch } from '../../../../orchestration/db/root-dispatch-test-fixture'
 
 const CHECKS = `checks:
   - id: gate
@@ -56,6 +57,7 @@ describe('delivery packages', () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only taskFolderRoot is read.
     vi.spyOn(state.runtime, 'showManagedTerminalWorkspace').mockResolvedValue({} as never)
     vi.spyOn(state.runtime.parts.catalog, 'getLocalGitExecutionOptionArgs').mockReturnValue([])
+    vi.spyOn(state.runtime, 'getTerminalWorktreeIdForHandle').mockReturnValue('repo-id::elsewhere')
   })
 
   afterEach(() => {
@@ -249,13 +251,222 @@ describe('delivery packages', () => {
     const head = commit({ 'readme.txt': 'b\n' })
     const task = dispatchedTask('term_worker')
     await expect(createPackage(task, 1, { base: hidden })).rejects.toEqual(refusal('base_invalida'))
-    // Pretend the base branch already holds the hidden commit.
+    // Pretend the base branch already holds the hidden commit, by replace refs and by grafts.
+    const base = git('rev-parse', 'base')
     git('replace', '--graft', 'base', hidden)
     git('replace', '--graft', hidden)
-    await expect(createPackage(task)).resolves.toMatchObject({
-      baseSha: git('rev-parse', 'base'),
-      commitSha: head
+    await expect(createPackage(task)).resolves.toMatchObject({ baseSha: base, commitSha: head })
+    writeFileSync(join(repo, '.git', 'info', 'grafts'), `${base} ${hidden}\n`)
+    await expect(createPackage(task, 2)).resolves.toMatchObject({ baseSha: base })
+  })
+
+  it('refuses an older --base, which would hide that the branch undoes a fix of the base', async () => {
+    commit({ 'fix.txt': 'vulnerable\n' })
+    const before = git('rev-parse', 'HEAD')
+    commit({ 'fix.txt': 'fixed\n' })
+    git('branch', 'base')
+    git('checkout', '-qb', 'work')
+    commit({ 'fix.txt': 'vulnerable\n', 'readme.txt': 'b\n' })
+    const task = dispatchedTask('term_worker')
+    await expect(createPackage(task, 1, { base: before })).rejects.toEqual(refusal('base_invalida'))
+    await expect(createPackage(task, 1, { base: 'base' })).resolves.toMatchObject({
+      baseSha: git('rev-parse', 'base')
     })
+  })
+
+  it('does not record a green run for a commit that git replace stood another tree in for', async () => {
+    branchFrom(PASSING)
+    const bad = commit({ 'gate.js': 'process.exit(1)' })
+    const good = commit({ 'gate.js': 'process.exit(0) // good' })
+    git('reset', '-q', '--hard', bad)
+    git('replace', bad, good)
+    git('reset', '-q', '--hard')
+    await recordChecks()
+    const pkg = await createPackage(dispatchedTask('term_worker'))
+    expect(pkg.commitSha).toBe(bad)
+    dispatchedTask('term_reviewer')
+    await expect(evaluate(pkg, 'term_reviewer')).rejects.toEqual(refusal('checks_pendentes'))
+  })
+
+  it('refuses a finished author who evaluates under the name of another worker', async () => {
+    branchFrom({ 'readme.txt': 'a\n' })
+    commit({ 'readme.txt': 'b\n' })
+    const pkg = await createPackage(dispatchedTask('term_worker'))
+    dispatchedTask('term_reviewer')
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the attested handle is read.
+    vi.spyOn(state.runtime, 'verifyOrchestrationCompatibilityCaller').mockReturnValue({
+      terminalHandle: 'term_worker'
+    } as never)
+    state.ctx = {
+      ...state.ctx,
+      orchestrationCompatibilityEvidence: { terminalHandle: 'term_worker' }
+    }
+    await expect(evaluate(pkg, 'term_reviewer')).rejects.toEqual(refusal('consumer_fenced'))
+  })
+
+  it('lets a reviewer whose handle a restart reissued evaluate under the old one', async () => {
+    branchFrom({ 'readme.txt': 'a\n' })
+    commit({ 'readme.txt': 'b\n' })
+    const pkg = await createPackage(dispatchedTask('term_worker'))
+    const pane = 'tab_reviewer:11111111-1111-4111-8111-111111111111'
+    const incarnation = 'wt::/repo/reviewer@@restored1:inc'
+    const hostScope = JSON.stringify({ kind: 'local', hostId: 'local' })
+    const review = state.db.tasks.createTask({ spec: 'review' })
+    const dispatch = createRootDispatch(
+      state.db,
+      review.id,
+      'term_before',
+      pane,
+      undefined,
+      incarnation
+    )
+    state.db.db
+      .prepare('UPDATE dispatch_contexts SET host_scope = ? WHERE id = ?')
+      .run(hostScope, dispatch.id)
+    const records = state.runtime.parts.records
+    vi.mocked(records.getTerminalPaneKey).mockImplementation((handle) =>
+      handle === 'term_coord' ? harness.coordinatorPaneKey : handle === 'term_after' ? pane : null
+    )
+    vi.mocked(records.getTerminalProcessIncarnation).mockImplementation((handle) =>
+      handle === 'term_after' ? incarnation : null
+    )
+    vi.spyOn(records, 'getTerminalHandleForPaneKey').mockReturnValue('term_after')
+    vi.spyOn(records, 'resolveTerminalHandleByProcessIncarnation').mockReturnValue('term_after')
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the attested handle is read.
+    vi.spyOn(state.runtime, 'verifyOrchestrationCompatibilityCaller').mockReturnValue({
+      terminalHandle: 'term_after'
+    } as never)
+    state.ctx = {
+      ...state.ctx,
+      orchestrationCompatibilityEvidence: { terminalHandle: 'term_before', paneKey: pane }
+    }
+    await expect(evaluate(pkg, 'term_before')).resolves.toMatchObject({
+      eval: { reviewer: 'term_before' }
+    })
+  })
+
+  it('refuses whoever worked in the package worktree on another task before it was packaged', async () => {
+    branchFrom({ 'readme.txt': 'a\n' })
+    commit({ 'readme.txt': 'b\n' })
+    dispatchedTask('term_helper')
+    state.db.db.exec("UPDATE dispatch_contexts SET created_at = datetime('now', '-1 hour')")
+    vi.mocked(state.runtime.getTerminalWorktreeIdForHandle).mockReturnValue('repo-id::work')
+    const pkg = await createPackage(dispatchedTask('term_worker'))
+    await expect(evaluate(pkg, 'term_helper')).rejects.toEqual(refusal('revisor_nao_independente'))
+    vi.mocked(state.runtime.getTerminalWorktreeIdForHandle).mockReturnValue('repo-id::elsewhere')
+    await expect(evaluate(pkg, 'term_helper')).resolves.toMatchObject({
+      eval: { result: 'PASS' }
+    })
+  })
+
+  it('answers a missing package and one the caller cannot see alike', async () => {
+    branchFrom({ 'readme.txt': 'a\n' })
+    commit({ 'readme.txt': 'b\n' })
+    const pkg = await createPackage(dispatchedTask('term_worker'))
+    for (const id of [pkg.id, 'pkg_missing']) {
+      await expect(call('packageShow', { package: id, from: 'term_stranger' })).rejects.toEqual(
+        refusal('pacote_nao_encontrado')
+      )
+    }
+  })
+
+  it('keeps a code with its repository and its versions close together', async () => {
+    branchFrom({ 'readme.txt': 'a\n' })
+    commit({ 'readme.txt': 'b\n' })
+    const task = dispatchedTask('term_worker')
+    await expect(createPackage(task, 11)).rejects.toEqual(refusal('versao_fora_do_intervalo'))
+    await createPackage(task, 10)
+    await expect(createPackage(task, 21)).rejects.toEqual(refusal('versao_fora_do_intervalo'))
+    const other = { id: 'other-id', path: repo, worktreeBaseRef: 'base' }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the package rules read only these members.
+    vi.mocked(state.runtime.showTerminalWorkspaceLaunchScope).mockResolvedValue({
+      id: 'other-id::work',
+      path: repo,
+      connectionId: null,
+      folderWorkspace: null,
+      repo: other
+    } as never)
+    await expect(createPackage(task, 11)).rejects.toEqual(refusal('codigo_de_outro_repositorio'))
+  })
+
+  async function approvedGate(taskId: string, pkg: ChangePackageView): Promise<string> {
+    const { gate } = await call<{ gate: { id: string } }>('gateCreate', {
+      task: taskId,
+      question: 'Merge?',
+      subject: pkg.contentSha256,
+      subjectKind: 'package',
+      subjectRef: pkg.id,
+      approvalOption: 'yes'
+    })
+    await call('gateResolve', { id: gate.id, resolution: 'yes' })
+    return gate.id
+  }
+
+  it('never spends the approval of one package on another with the same hash', async () => {
+    branchFrom({ 'readme.txt': 'a\n' })
+    commit({ 'readme.txt': 'b\n' })
+    const task = state.db.tasks.createTask({ spec: 'merge it' })
+    const first = await createPackage(task.id)
+    const gate = await approvedGate(task.id, first)
+    // Same commit and hash, another rollback plan.
+    const second = await createPackage(task.id, 2, { rollbackPlan: 'none' })
+    dispatchedTask('term_reviewer')
+    await evaluate(second, 'term_reviewer')
+    await expect(call('gateConsume', { id: gate, package: second.id })).rejects.toEqual(
+      refusal('gate_de_outro_pacote')
+    )
+  })
+
+  it('does not let a gate that names no package stand in for one', async () => {
+    branchFrom({ 'readme.txt': 'a\n' })
+    commit({ 'readme.txt': 'b\n' })
+    const task = state.db.tasks.createTask({ spec: 'merge it' })
+    const probe = await createPackage(task.id)
+    const gate = (code: string, extra: Record<string, unknown>) =>
+      call<{ gate: { id: string } }>('gateCreate', {
+        task: task.id,
+        question: code,
+        subject: probe.contentSha256,
+        approvalOption: 'yes',
+        ...extra
+      })
+    await expect(gate('no kind', {})).rejects.toEqual(refusal('invalid_argument'))
+    await expect(
+      gate('wrong ref', { subjectKind: 'package', subjectRef: 'pkg_other' })
+    ).rejects.toEqual(refusal('invalid_argument'))
+
+    // A gate opened before the package existed carries no kind.
+    const early = state.db.decisionGates.createGate({
+      taskId: task.id,
+      question: 'Early?',
+      approval: {
+        sha256: probe.contentSha256,
+        kind: 'other',
+        ref: null,
+        option: 'yes',
+        expiresMinutes: 0
+      }
+    })
+    await call('gateResolve', { id: early.id, resolution: 'yes' })
+    await expect(
+      call('gateConsume', { id: early.id, subject: probe.contentSha256 })
+    ).rejects.toEqual(refusal('invalid_argument'))
+  })
+
+  it('withdraws the PASS when a later run of the commit is not clean', async () => {
+    branchFrom(PASSING)
+    commit({ 'totals.txt': '10\n' })
+    await recordChecks()
+    const task = state.db.tasks.createTask({ spec: 'merge it' })
+    const pkg = await createPackage(task.id)
+    dispatchedTask('term_reviewer')
+    await evaluate(pkg, 'term_reviewer')
+    const gate = await approvedGate(task.id, pkg)
+    writeFileSync(join(repo, 'totals.txt'), 'uncommitted\n')
+    await recordChecks()
+    await expect(call('gateConsume', { id: gate, package: pkg.id })).rejects.toEqual(
+      refusal('checks_pendentes')
+    )
   })
 
   it('gives one content one hash, whatever the local diff settings', async () => {

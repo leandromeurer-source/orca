@@ -383,6 +383,7 @@ export type ChangePackageRow = {
   tier_reasons_json: string | null
   /** Workspace id whose repository holds both commits. */
   worktree: string
+  repository_id: string
   proposed_by: string
   proposer_pane_key: string | null
   created_at: string

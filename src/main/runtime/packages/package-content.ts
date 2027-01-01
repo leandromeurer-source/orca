@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { gitExecFileAsyncBuffer } from '../../git/command-runner/git-exec-file-buffer'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
+import { unrewrittenGitEnv } from '../../git/command-runner/git-environment/git-process-env'
 import { OrchestrationError } from '../orchestration/orchestration-error'
 import type { CheckPlace } from '../checks/run-check-command'
 
@@ -8,7 +9,6 @@ const MAX_DIFF_BYTES = 64 * 1024 * 1024
 
 // Every setting that can change the bytes of a diff is pinned, so one content has one hash.
 const CANONICAL_DIFF_ARGS = [
-  '--no-replace-objects',
   '-c',
   'core.quotePath=true',
   '-c',
@@ -44,8 +44,17 @@ function normalizeDiff(diff: Buffer): Buffer {
   return Buffer.from(text, 'latin1')
 }
 
-function gitPlace(place: CheckPlace): { cwd: string; wslDistro?: string } {
-  return { cwd: place.cwd, wslDistro: place.runtimeTarget?.wslDistro ?? undefined }
+/** A local `git replace` or grafts file must not change what a commit or its history is. */
+function gitPlace(place: CheckPlace): {
+  cwd: string
+  wslDistro?: string
+  env: NodeJS.ProcessEnv
+} {
+  return {
+    cwd: place.cwd,
+    wslDistro: place.runtimeTarget?.wslDistro ?? undefined,
+    env: unrewrittenGitEnv()
+  }
 }
 
 /** SHA-256 (lowercase hex) of the canonical diff between two commits; refused when empty. */
@@ -55,11 +64,11 @@ export async function packageContentSha256(
   commitSha: string
 ): Promise<string> {
   // GIT_DIFF_OPTS overrides --unified, so it must not reach this diff.
-  const env = { ...process.env }
-  delete env.GIT_DIFF_OPTS
+  const git = gitPlace(place)
+  delete git.env.GIT_DIFF_OPTS
   const { stdout } = await gitExecFileAsyncBuffer(
     [...CANONICAL_DIFF_ARGS, baseSha, commitSha, '--'],
-    { ...gitPlace(place), env, maxBuffer: MAX_DIFF_BYTES }
+    { ...git, maxBuffer: MAX_DIFF_BYTES }
   )
   if (stdout.length === 0) {
     throw new OrchestrationError(
@@ -77,8 +86,7 @@ export async function resolveCommit(place: CheckPlace, ref: string): Promise<str
       throw new Error('not a ref')
     }
     const { stdout } = await gitExecFileAsync(
-      // A local `git replace` must not change what a commit or its history is.
-      ['--no-replace-objects', 'rev-parse', '--verify', `${ref}^{commit}`],
+      ['rev-parse', '--verify', `${ref}^{commit}`],
       gitPlace(place)
     )
     return String(stdout).trim()
@@ -92,20 +100,9 @@ export async function resolveCommit(place: CheckPlace, ref: string): Promise<str
 
 export async function mergeBase(place: CheckPlace, first: string, second: string): Promise<string> {
   try {
-    const { stdout } = await gitExecFileAsync(
-      ['--no-replace-objects', 'merge-base', first, second],
-      gitPlace(place)
-    )
+    const { stdout } = await gitExecFileAsync(['merge-base', first, second], gitPlace(place))
     return String(stdout).trim()
   } catch {
     throw new OrchestrationError('base_invalida', `${first} and ${second} share no history.`)
   }
-}
-
-export async function isAncestor(
-  place: CheckPlace,
-  ancestor: string,
-  descendant: string
-): Promise<boolean> {
-  return (await mergeBase(place, ancestor, descendant)) === ancestor
 }
