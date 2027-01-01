@@ -4620,7 +4620,11 @@
       "loading": "Lendo o inventário…",
       "failed": "Não foi possível ler o inventário. Confira se o computador está conectado e atualizado.",
       "retry": "Tentar de novo",
-      "hubDesc": "Quem usa qual acesso, e o que está perto de vencer"
+      "hubDesc": "Quem usa qual acesso, e o que está perto de vencer",
+      "keywordSecret": "segredo",
+      "keywordConnector": "conector",
+      "keywordToken": "token",
+      "keywordExpires": "vencimento"
     }
   },
   "auto": {

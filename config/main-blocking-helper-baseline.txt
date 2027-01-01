@@ -1078,6 +1078,7 @@
 1 src/main/runtime/orchestration/crew/presentation-dispatch-index.ts
 4 src/main/runtime/orchestration/crew/runtime-agent-orchestration-projection.ts
 1 src/main/runtime/orchestration/crew/runtime-crew-read-model.ts
+2 src/main/runtime/orchestration/db/access-items/access-item-store.ts # one access row written in one short transaction
 2 src/main/runtime/orchestration/db/bot-groups/bot-group-messages-db.ts
 1 src/main/runtime/orchestration/db/bot-groups/bot-group-peer-mail-db.ts
 4 src/main/runtime/orchestration/db/bot-groups/bot-group-reply-intents-db.ts
@@ -1170,7 +1171,7 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v58.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v59.ts # one-shot schema migration on database open
 2 src/main/runtime/orchestration/db/schema/migrate-v62.ts # one-shot schema migration on database open
-33 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
+34 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
 10 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
 16 src/main/runtime/orchestration/db/schema/schema-column-probes.ts
 1 src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts

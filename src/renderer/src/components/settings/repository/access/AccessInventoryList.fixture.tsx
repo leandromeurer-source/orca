@@ -1,4 +1,4 @@
-import type { AccessItemView } from '../../../../../../shared/access/access-item'
+import type { AccessItemView } from '#shared/access/access-item'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { AccessInventoryList } from './AccessInventoryList'
 

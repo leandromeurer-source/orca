@@ -75,6 +75,7 @@
 6 src/main/runtime/orchestration/crew/orchestration-projection-facts.ts
 5 src/main/runtime/orchestration/crew/orchestration-projection-invalidations.ts
 4 src/main/runtime/orchestration/crew/presentation-dispatch-index.ts
+12 src/main/runtime/orchestration/db/access-items/access-item-store.ts # access inventory: single-row writes and one small per-host list, one per access command
 10 src/main/runtime/orchestration/db/attempt-observation-store.ts
 38 src/main/runtime/orchestration/db/bot-groups/bot-group-messages-db.ts
 16 src/main/runtime/orchestration/db/bot-groups/bot-group-peer-mail-db.ts
@@ -228,6 +229,7 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v60.ts # one-shot schema migration on database open
 1 src/main/runtime/orchestration/db/schema/migrate-v61.ts # one-shot schema migration on database open
 1 src/main/runtime/orchestration/db/schema/migrate-v62.ts # one-shot schema migration on database open
+1 src/main/runtime/orchestration/db/schema/migrate-v63.ts # one-shot schema migration on database open
 9 src/main/runtime/orchestration/db/schema/migrate.ts
 15 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
 19 src/main/runtime/orchestration/db/schema/schema-column-probes.ts

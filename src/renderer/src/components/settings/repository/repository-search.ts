@@ -175,7 +175,16 @@ function getRepositorySearchParts(
           'settings.accessInventory.hubDesc',
           'Who uses which access, and what is about to expire'
         ),
-        keywords: [repo.displayName, 'secret', 'connector', 'token', 'expires']
+        keywords: searchKeywords(
+          [
+            repo.displayName,
+            ['settings.accessInventory.keywordSecret', 'secret'],
+            ['settings.accessInventory.keywordConnector', 'connector'],
+            ['settings.accessInventory.keywordToken', 'token'],
+            ['settings.accessInventory.keywordExpires', 'expires']
+          ],
+          t
+        )
       }
     ] satisfies SettingsSearchEntry[],
     hooks: getRepositoryGitHooksSearchEntries(repo, t)

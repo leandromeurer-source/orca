@@ -3617,7 +3617,11 @@
       "loading": "Reading the inventory…",
       "failed": "Couldn’t read the inventory. Check that the host is online and up to date.",
       "retry": "Retry",
-      "hubDesc": "Who uses which access, and what is about to expire"
+      "hubDesc": "Who uses which access, and what is about to expire",
+      "keywordSecret": "secret",
+      "keywordConnector": "connector",
+      "keywordToken": "token",
+      "keywordExpires": "expires"
     }
   },
   "menu": {

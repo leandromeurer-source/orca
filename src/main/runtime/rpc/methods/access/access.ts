@@ -1,3 +1,4 @@
+import { getRepoRoutingConnectionId } from '#shared/execution-host/execution-host'
 import type { AccessItemView, AccessListResult } from '#shared/access/access-item'
 import {
   AccessAddParams,
@@ -16,9 +17,13 @@ import type { OrcaRuntimeService } from '../../../orca-runtime'
 
 function remotePaths(runtime: OrcaRuntimeService): Set<string> {
   const repos = runtime.listVisibleRepos()
-  const local = new Set(repos.filter((repo) => !repo.connectionId).map((repo) => repo.path))
+  const local = new Set(
+    repos.filter((repo) => !getRepoRoutingConnectionId(repo)).map((repo) => repo.path)
+  )
   return new Set(
-    repos.filter((repo) => repo.connectionId && !local.has(repo.path)).map((repo) => repo.path)
+    repos
+      .filter((repo) => getRepoRoutingConnectionId(repo) && !local.has(repo.path))
+      .map((repo) => repo.path)
   )
 }
 
@@ -31,7 +36,7 @@ function projectPaths(
   if (named !== undefined) {
     return Promise.resolve([named])
   }
-  const local = runtime.listVisibleRepos().filter((repo) => !repo.connectionId)
+  const local = runtime.listVisibleRepos().filter((repo) => !getRepoRoutingConnectionId(repo))
   return Promise.all(local.map((repo) => accessProjectPath(repo.path))).then((paths) => [
     ...new Set([...inventoried, ...paths])
   ])

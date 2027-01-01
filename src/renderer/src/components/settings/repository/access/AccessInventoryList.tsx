@@ -1,10 +1,6 @@
 import { Badge } from '@/components/ui/badge'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
-import type {
-  AccessAttention,
-  AccessItemView,
-  AccessListResult
-} from '../../../../../../shared/access/access-item'
+import type { AccessAttention, AccessItemView, AccessListResult } from '#shared/access/access-item'
 import { SettingsGroup, SettingsGroupScrollRows } from '../../section-layout/SettingsGroup'
 
 function attentionLabel(attention: AccessAttention, t: Translate): string {
