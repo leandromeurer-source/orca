@@ -7,7 +7,7 @@ import type {
 import { isSelfCreatedDispatch } from '../../../../orchestration/db/dispatch-creator-evaluation'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { taskNotFoundError } from '../../../../orchestration/coordinator/dispatch/task-dispatch-refusal'
-import { requireGateBinding, requireRunPackage } from '../packages/package-access'
+import { requireGateBinding, requireRunPackage } from '../packages/package-gate-binding'
 import { resolveRunScope } from '../runs/run-scope'
 import { parseOrchestrationTaskDepsFlag } from '../../../../orchestration/coordinator/dispatch/task-deps-flag'
 import { assertWorkerCanReport } from '../../../../orchestration/workers/reports/worker-report-admission'

@@ -11,7 +11,6 @@ import { isSelfCreatedDispatch } from '../../../../orchestration/db/dispatch-cre
 import type {
   ChangePackageRow,
   DispatchContextRow,
-  RunRow,
   TaskRow
 } from '../../../../orchestration/db/orchestration-records'
 import { isEquivalentPaneKey } from '../../../../orchestration/db/pane-key-match'
@@ -20,8 +19,8 @@ import { OrchestrationError } from '../../../../orchestration/orchestration-erro
 import { resolveWorkerReporterIdentity } from '../../../../orchestration/workers/reports/reminted-worker-reporter'
 import { assertLifecycleCallerIsNotAnotherParty } from '../messaging/lifecycle-caller-fence'
 import type { OrchestrationAccessRuleInput } from '../access/orchestration-method-access'
-import type { GateApproval } from '../../../../orchestration/db/decision-gates/decision-gate-approval'
 import { coordinatedRunAccess } from '../access/run-access-rules'
+import { packageNotFound } from './package-gate-binding'
 import { assertCallerHandleMatchesEvidence } from '../runs/run-scope'
 
 const PACKAGE_CODE_RE = /^[A-Za-z0-9._-]{1,64}$/
@@ -229,10 +228,6 @@ export function packageCreateAccess(
   return { task, caller, kind }
 }
 
-function packageNotFound(id: string): OrchestrationError {
-  return new OrchestrationError('pacote_nao_encontrado', `Package not found: ${id}`)
-}
-
 /** A missing package and another Run's package are refused alike, so neither can be probed. */
 function readablePackage(input: RunInput, id: string) {
   // Checked first, so the identity refusal says nothing about the package.
@@ -260,37 +255,4 @@ export function packageEvalAccess(
   const { pkg, caller } = readablePackage(input, input.params.package)
   requireIndependentReviewer(input, pkg, caller)
   return { pkg, caller }
-}
-
-/** A gate consumed for a package must belong to the package's Run. */
-export function requireRunPackage(input: RunInput, run: RunRow, id: string): ChangePackageRow {
-  const pkg = input.ctx.runtime.getOrchestrationDb().changePackages.getPackage(id)
-  if (!pkg || pkg.run_id !== run.id) {
-    throw packageNotFound(id)
-  }
-  return pkg
-}
-
-/** A gate approves a package only by naming it: the id is what is spent, never a bare hash. */
-export function requireGateBinding(input: RunInput, task: TaskRow, approval: GateApproval): void {
-  const packages = input.ctx.runtime.getOrchestrationDb().changePackages
-  if (approval.kind === 'package') {
-    const pkg = approval.ref ? packages.getPackage(approval.ref) : undefined
-    if (
-      !pkg ||
-      pkg.run_id !== task.run_id ||
-      pkg.task_id !== task.id ||
-      pkg.content_sha256 !== approval.sha256
-    ) {
-      throw new OrchestrationError(
-        'invalid_argument',
-        '--subject-kind package needs --subject-ref naming a package of this task, and --subject equal to its hash.'
-      )
-    }
-  } else if (packages.hasRunPackageWithHash(task.run_id, approval.sha256)) {
-    throw new OrchestrationError(
-      'invalid_argument',
-      '--subject is the hash of a package: use --subject-kind package --subject-ref <packageId>.'
-    )
-  }
 }
