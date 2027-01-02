@@ -74,6 +74,7 @@
 6 src/main/runtime/orchestration/crew/orchestration-projection-facts.ts
 5 src/main/runtime/orchestration/crew/orchestration-projection-invalidations.ts
 4 src/main/runtime/orchestration/crew/presentation-dispatch-index.ts
+12 src/main/runtime/orchestration/db/access-items/access-item-store.ts # access inventory: single-row writes and one small per-host list, one per access command
 10 src/main/runtime/orchestration/db/attempt-observation-store.ts
 38 src/main/runtime/orchestration/db/bot-groups/bot-group-messages-db.ts
 16 src/main/runtime/orchestration/db/bot-groups/bot-group-peer-mail-db.ts
@@ -88,14 +89,16 @@
 18 src/main/runtime/orchestration/db/bot-requests/bot-request-store.ts
 2 src/main/runtime/orchestration/db/bot-requests/bot-run-resend-store.ts
 18 src/main/runtime/orchestration/db/cache-revisions/orchestration-cache-revisions.ts # one-time install and scoped cache reads, with the moved TEMP debt query needed separately only on fallback
+18 src/main/runtime/orchestration/db/change-packages/change-package-store.ts # delivery packages: single-row writes and one Run-scoped list, one per package command
+8 src/main/runtime/orchestration/db/check-runs/check-run-store.ts # one-row check run read and write, one per checks or package command
 2 src/main/runtime/orchestration/db/connector-workers/connector-worker-candidates.ts
 14 src/main/runtime/orchestration/db/coordinator-runs/coordinator-run-store.ts
-32 src/main/runtime/orchestration/db/decision-gates/decision-gate-store.ts
+36 src/main/runtime/orchestration/db/decision-gates/decision-gate-store.ts # approval gates: single-row consume and expired-gate retirement, one per gate command
 2 src/main/runtime/orchestration/db/dispatch-context/attempt-task-settlement.ts
 20 src/main/runtime/orchestration/db/dispatch-context/batch-worker-lineage.ts
 6 src/main/runtime/orchestration/db/dispatch-context/dispatch-brief.ts
 14 src/main/runtime/orchestration/db/dispatch-context/dispatch-completion.ts
-22 src/main/runtime/orchestration/db/dispatch-context/dispatch-context-store.ts
+26 src/main/runtime/orchestration/db/dispatch-context/dispatch-context-store.ts # per package evaluation: one indexed read of the task dispatches and one of those made before it
 2 src/main/runtime/orchestration/db/dispatch-context/dispatch-links-by-id.ts
 12 src/main/runtime/orchestration/db/dispatch-context/dispatch-lookup.ts
 4 src/main/runtime/orchestration/db/dispatch-context/dispatch-presentation.ts
@@ -108,6 +111,8 @@
 14 src/main/runtime/orchestration/db/dispatch-context/worker-report-settlement.ts
 4 src/main/runtime/orchestration/db/dispatch-depth.ts
 6 src/main/runtime/orchestration/db/dispatch-row-writer.ts
+5 src/main/runtime/orchestration/db/event-trail/event-trail-schema.ts # event trail: schema install on database open, and the one-row gate delete permit of reset and retention
+6 src/main/runtime/orchestration/db/event-trail/event-trail-store.ts # per trail command: one bounded Run-indexed page, plus indexed lookups of the cursor and of a removed Run
 1 src/main/runtime/orchestration/db/federation/federated-stub-home-run-backfill.ts
 9 src/main/runtime/orchestration/db/federation/federation-relay-ack.ts
 3 src/main/runtime/orchestration/db/federation/paired-server-access-migration.ts # one-shot carryover of paired_server_allowances to paired_server_access at orchestration DB open; later opens exit after one primary-key lookup
@@ -219,6 +224,11 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v55.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v56.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v58.ts
+1 src/main/runtime/orchestration/db/schema/migrate-v59.ts # one-shot schema migration on database open
+1 src/main/runtime/orchestration/db/schema/migrate-v60.ts # one-shot schema migration on database open
+1 src/main/runtime/orchestration/db/schema/migrate-v61.ts # one-shot schema migration on database open
+1 src/main/runtime/orchestration/db/schema/migrate-v62.ts # one-shot schema migration on database open
+1 src/main/runtime/orchestration/db/schema/migrate-v63.ts # one-shot schema migration on database open
 9 src/main/runtime/orchestration/db/schema/migrate.ts
 15 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
 19 src/main/runtime/orchestration/db/schema/schema-column-probes.ts

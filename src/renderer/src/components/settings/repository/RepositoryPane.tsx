@@ -18,6 +18,7 @@ import { useShallow } from '@/store/shallow'
 import { getRepoHostIdentity } from '#shared/repository/repo-host-identity'
 import { RepositoryHooksSection } from './hooks/RepositoryHooksSection'
 import { RepositoryMcpSection } from './mcp/RepositoryMcpSection'
+import { RepositoryAccessSection } from './access/RepositoryAccessSection'
 import { WorktreeSymlinksSection } from './worktrees/WorktreeSymlinksSection'
 import { SparsePresetSettingsSection } from './worktrees/SparsePresetSettingsSection'
 import { RepositorySourceControlAiSection } from './source-control/RepositorySourceControlAiSection'
@@ -169,6 +170,7 @@ export function RepositoryPane({
     sparsePresets: sparsePresetEntries,
     hooks: hooksEntries,
     mcp: mcpEntries,
+    access: accessEntries,
     sharedPaths: symlinkEntries,
     sourceControlAi: sourceControlAiEntries,
     projectRuntime: projectRuntimeEntries,
@@ -289,6 +291,9 @@ export function RepositoryPane({
     ) : null,
     forceFullPaneForRepoMatch || matchesSettingsSearch(searchQuery, mcpEntries) ? (
       <RepositoryMcpSection key={`mcp-configs:${selectedHostId}:${repo.id}`} repo={repo} />
+    ) : null,
+    forceFullPaneForRepoMatch || matchesSettingsSearch(searchQuery, accessEntries) ? (
+      <RepositoryAccessSection key={`access:${selectedHostId}:${repo.id}`} repo={repo} />
     ) : null,
     forceFullPaneForRepoMatch || matchesSettingsSearch(searchQuery, [sidebarVisibilityEntry]) ? (
       <RepositorySidebarVisibilitySection

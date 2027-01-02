@@ -95,6 +95,12 @@ import {
 } from '../remote-runtime/relay/mobile-relay-credential-contract'
 import { MobileRelayHostWorktreesParamsSchema } from '../remote-runtime/relay/mobile-relay-hosts-contract'
 import {
+  AccessAddParams,
+  AccessDueParams,
+  AccessListParams,
+  AccessRevokeParams
+} from './access/access-params'
+import {
   AccountsUnsubscribeParams,
   AddClaudeFromConfigDirParams,
   AddCodexFromHomeParams,
@@ -436,6 +442,7 @@ import {
   ScreencastUnsubscribe
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
+import { ChecksRunParams, ChecksShowParams } from './checks/checks-params'
 import {
   ClaimLegacyJournalRetirementParams,
   ClientEventsSubscribeParams,
@@ -837,12 +844,19 @@ import {
 } from './orchestration/orchestration-federation-relay-params'
 import { FederationAttachStartParams } from './orchestration/orchestration-federation-start-params'
 import {
+  GateConsumeParams,
   GateCreateParams,
   GateListParams,
   GateResolveParams,
   RunParams,
   RunStopParams
 } from './orchestration/orchestration-gates-params'
+import {
+  PackageCreateParams,
+  PackageEvalParams,
+  PackageListParams,
+  PackageShowParams
+} from './orchestration/orchestration-package-params'
 import {
   AskParams,
   BriefParams,
@@ -872,6 +886,7 @@ import {
   RunShowParams,
   RunUseParams
 } from './orchestration/orchestration-runs-params'
+import { TrailParams } from './orchestration/orchestration-trail-params'
 import {
   WorkerDispatchParams,
   WorkerReadParams
@@ -1338,6 +1353,10 @@ import { NetworkPortForwardAttachParams } from '../workspace/ports/port-forward-
 // matches the dispatcher. Clients must import it for types only — parsing a params
 // schema client-side runs the coercing transforms and rewrites the wire bytes.
 export const RPC_PARAMS_BY_METHOD = {
+  'access.add': AccessAddParams,
+  'access.due': AccessDueParams,
+  'access.list': AccessListParams,
+  'access.revoke': AccessRevokeParams,
   'accounts.addClaudeFromConfigDir': AddClaudeFromConfigDirParams,
   'accounts.addCodexFromHome': AddCodexFromHomeParams,
   'accounts.addDataFromHome': AddDataAccountParams,
@@ -1873,6 +1892,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'browser.viewport': Viewport,
   'browser.wait': Wait,
   'browser.zoom': PageZoom,
+  'checks.run': ChecksRunParams,
+  'checks.show': ChecksShowParams,
   'clientWrite.answer': ClientWriteAnswer,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,
@@ -2365,10 +2386,15 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.federationRetain': FederationDispatchParams,
   'orchestration.federationShow': FederationDispatchParams,
   'orchestration.federationStop': FederationDispatchParams,
+  'orchestration.gateConsume': GateConsumeParams,
   'orchestration.gateCreate': GateCreateParams,
   'orchestration.gateList': GateListParams,
   'orchestration.gateResolve': GateResolveParams,
   'orchestration.inbox': InboxParams,
+  'orchestration.packageCreate': PackageCreateParams,
+  'orchestration.packageEval': PackageEvalParams,
+  'orchestration.packageList': PackageListParams,
+  'orchestration.packageShow': PackageShowParams,
   'orchestration.partyLocation': PartyLocationParams,
   'orchestration.partyOpen': PartyLocationParams,
   'orchestration.peerMailAck': PeerMailAckParams,
@@ -2391,6 +2417,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.sessionWorkers': SessionWorkersParams,
   'orchestration.taskCreate': TaskCreateParams,
   'orchestration.taskList': TaskListParams,
+  'orchestration.trail': TrailParams,
   'orchestration.workerAbandon': WorkerDispatchParams,
   'orchestration.workerApprovalsSubscribe': WorkerApprovalsSubscribeParams,
   'orchestration.workerApprovalsUnsubscribe': WorkerApprovalsUnsubscribeParams,

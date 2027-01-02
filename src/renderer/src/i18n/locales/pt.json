@@ -4721,6 +4721,29 @@
       "newChatsStartIn": "Novos chats começam em",
       "newChatsStartInDescription": "Último espaço de trabalho abre onde você estava. Novo espaço de trabalho sempre começa com sua própria cópia.",
       "lastWorkspace": "Último espaço de trabalho"
+    },
+    "accessInventory": {
+      "expired": "Vencido",
+      "expiring": "Vence em breve",
+      "reviewOverdue": "Revisão atrasada",
+      "reviewDue": "Revisar em breve",
+      "noReview": "Sem data de revisão",
+      "revoked": "Revogado",
+      "details": "Responsável: {{owner}} · Vence: {{expires}} · Revisão: {{review}}",
+      "title": "Inventário de acessos",
+      "description": "Só nomes e metadados, nunca valores. Esta lista não libera nem bloqueia acesso. Edite com orca access.",
+      "empty": "Nenhum acesso registrado neste projeto.",
+      "undeclared": "Fora do inventário",
+      "declaredIn": "Declarado no orca.yaml",
+      "unchecked": "Não foi possível conferir os nomes de segredo declarados no orca.yaml.",
+      "loading": "Lendo o inventário…",
+      "failed": "Não foi possível ler o inventário. Confira se o computador está conectado e atualizado.",
+      "retry": "Tentar de novo",
+      "hubDesc": "Quem usa qual acesso, e o que está perto de vencer",
+      "keywordSecret": "segredo",
+      "keywordConnector": "conector",
+      "keywordToken": "token",
+      "keywordExpires": "vencimento"
     }
   },
   "auto": {
@@ -29602,6 +29625,11 @@
       "alwaysTrust": "Sempre confiar",
       "alwaysTrustScope": "Sempre confiar executa as alterações futuras do <code>orca.yaml</code> em <repo/> sem perguntar."
     },
+    "checksTrust": {
+      "title": "Confiar nos comandos do orca.yaml de {{repo}}?",
+      "body": "Eles incluem as verificações que <code>orca checks run</code> executa. Só confie se você confia em <repo/>.",
+      "heading": "Comandos"
+    },
     "delete": {
       "loss": {
         "changes_one": "{{count}} alteração não commitada",
@@ -32235,6 +32263,17 @@
       "title": "Atividade",
       "waitsOnBackground": "Aguardando a tarefa em segundo plano",
       "completed": "Concluído",
+      "last24Hours": "Últimas 24 horas",
+      "dailyRunning_other": "{{count}} em andamento",
+      "dailyRunning_many": "{{count}} em andamento",
+      "dailyRunning_one": "{{count}} em andamento",
+      "dailyDone_other": "{{count}}{{plus}} concluídos",
+      "dailyDone_many": "{{count}}{{plus}} concluídos",
+      "dailyDone_one": "{{count}}{{plus}} concluído",
+      "dailyFailed_other": "{{count}}{{plus}} com erro",
+      "dailyFailed_many": "{{count}}{{plus}} com erro",
+      "dailyFailed_one": "{{count}}{{plus}} com erro",
+      "dailyEmpty": "Nada finalizado nas últimas 24 horas.",
       "worker": "Worker",
       "thread": "Thread do {{source}}",
       "workers": "Workers",

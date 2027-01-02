@@ -1,3 +1,7 @@
+import type { AccessKind, AccessLevel, AccessStatus } from '#shared/access/access-item'
+import type { TrailAction, TrailEntity } from '#shared/orchestration/event-trail'
+import type { GateSubjectKind } from '#shared/orchestration/decision-gate-approval'
+import type { PackageEvalResult, PackageKind } from '#shared/orchestration/change-package'
 import type { TerminalExitCause } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import type { OrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
 import type { WorkerDispatchState } from './worker-dispatch/worker-dispatch-state'
@@ -353,4 +357,94 @@ export type DecisionGateRow = {
   resolution: string | null
   created_at: string
   resolved_at: string | null
+  /** The subject and approval columns are all null on a common gate. */
+  subject_kind: GateSubjectKind | null
+  subject_sha256: string | null
+  subject_ref: string | null
+  approval_option: string | null
+  expires_at: string | null
+  consumed_at: string | null
+  consumed_by: string | null
+}
+
+export type AccessItemRow = {
+  id: string
+  project_path: string
+  alias: string
+  kind: AccessKind
+  purpose: string
+  access_level: AccessLevel
+  owner: string
+  status: AccessStatus
+  expires_on: string | null
+  review_on: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type ChangePackageRow = {
+  id: string
+  run_id: string
+  task_id: string
+  code: string
+  version: number
+  kind: PackageKind
+  title: string
+  base_sha: string
+  commit_sha: string
+  content_sha256: string
+  checks_json: string
+  rollback_plan: string
+  /** Null on packages made before risk tiers existed. */
+  tier: 1 | 2 | null
+  tier_reasons_json: string | null
+  /** Workspace id whose repository holds both commits. */
+  worktree: string
+  repository_id: string
+  proposed_by: string
+  proposer_pane_key: string | null
+  created_at: string
+}
+
+export type PackageEvalRow = {
+  id: string
+  package_id: string
+  package_sha256: string
+  reviewer: string
+  result: PackageEvalResult
+  notes: string
+  /** The check run a PASS stood on; null on FAIL or when no checks are declared. */
+  check_run_id: string | null
+  created_at: string
+}
+
+export type CheckRunRow = {
+  id: string
+  /** The task's Run; null when the checks ran without a task. */
+  run_id: string | null
+  task_id: string | null
+  worktree: string
+  /** Null in a folder that is not a Git checkout. */
+  commit_sha: string | null
+  /** 1 when uncommitted changes or a moved HEAD mean the result does not cover commit_sha alone. */
+  worktree_dirty: number
+  checks_sha256: string
+  status: 'PASS' | 'FAIL'
+  results_json: string
+  created_at: string
+  created_by: string
+}
+
+export type OrchestrationEventRow = {
+  id: number
+  occurred_at: string
+  run_id: string | null
+  task_id: string | null
+  actor: string | null
+  entity: TrailEntity
+  entity_id: string
+  action: TrailAction
+  before_json: string | null
+  after_json: string
+  request_id: string | null
 }

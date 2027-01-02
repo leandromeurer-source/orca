@@ -65,6 +65,9 @@ export function repositoryHookPolicyView({
     hasSharedSetupTrust,
     hasSharedArchiveScript,
     hasSharedScript,
+    hasSharedChecks: Boolean(yamlHooks?.checks?.length),
+    // Checks alone are reviewed as the setup kind; there is no archive content to show for them.
+    approvesSetup: hasSharedSetupTrust || !hasSharedArchiveScript,
     commandSourcePolicy,
     localCommandSourceNotice: getLocalCommandSourcePolicyNotice(
       {

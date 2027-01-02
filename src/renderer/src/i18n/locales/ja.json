@@ -28976,6 +28976,11 @@
       "alwaysTrust": "常に信頼",
       "alwaysTrustScope": "「常に信頼」を選ぶと、今後 <repo/> の <code>orca.yaml</code> が変更されても確認せずに実行します。"
     },
+    "checksTrust": {
+      "title": "{{repo}} の orca.yaml コマンドを信頼しますか？",
+      "body": "<code>orca checks run</code> が実行するチェックも含まれます。<repo/> を信頼する場合にのみ許可してください。",
+      "heading": "コマンド"
+    },
     "nestedRemoval": {
       "refreshFailed": "ワークスペースリストを更新できませんでした",
       "pairedRefreshFailed": "このホストのワークスペース一覧を更新できませんでした",

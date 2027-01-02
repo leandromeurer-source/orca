@@ -1,3 +1,4 @@
+import type { GateSituation } from '../../orchestration/decision-gate-approval'
 import type { DisplacedCoordinator } from '../../orchestration/displaced-coordinator'
 import type { OrchestrationAskResult } from '../../orchestration/mailbox/orchestration-ask-result'
 import type {
@@ -27,7 +28,19 @@ import type {
 type RunSummary = { id: string; objective: string }
 type BoundRun = RunSummary & { consumer_generation: number }
 type DispatchSummary = { id: string; task_id: string; status: string }
-type GateSummary = { id: string; task_id: string; status: string }
+/** The approval columns are absent on a common gate and on older hosts. */
+export type GateSummary = {
+  id: string
+  task_id: string
+  status: string
+  situation?: GateSituation
+  subject_kind?: string | null
+  subject_sha256?: string | null
+  subject_ref?: string | null
+  expires_at?: string | null
+  consumed_at?: string | null
+  consumed_by?: string | null
+}
 
 type OrchestrationTask = {
   id: string
@@ -69,6 +82,7 @@ export type OrchestrationRpcResults = {
     dispatch: (DispatchSummary & { assignee_handle?: string | null }) | null
     preamble?: string
   }
+  'orchestration.gateConsume': { gate: GateSummary }
   'orchestration.gateCreate': { gate: GateSummary }
   'orchestration.gateList': {
     gates: (GateSummary & { question: string; options?: string })[]

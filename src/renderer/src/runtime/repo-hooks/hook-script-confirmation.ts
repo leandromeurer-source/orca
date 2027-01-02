@@ -34,7 +34,13 @@ export {
 } from './hook-trust-prompt-queue'
 
 export type HookTrustContext = 'workspace' | 'vm' | 'automation'
-export type SkippedSetupReview = 'created-branch' | 'automation' | 'deleted-archive' | 'settings'
+export type SkippedSetupReview =
+  | 'created-branch'
+  | 'automation'
+  | 'deleted-archive'
+  | 'settings'
+  /** The settings review of an orca.yaml that also declares `checks`. */
+  | 'settings-checks'
 
 function usesVersionedHookTrust(
   state: Pick<AppState, 'repos'>,
@@ -181,8 +187,9 @@ export async function confirmScriptContent(
   }
 
   const trustRepos = [...reposForPairedHookTrustHost(state.repos, resolvedHostId)]
+  const fromSettings = skippedSetupReview === 'settings' || skippedSetupReview === 'settings-checks'
   const alreadyTrusted =
-    skippedSetupReview === 'settings' || pairedHost
+    fromSettings || pairedHost
       ? canUseRepoWideTrust(trustedOrcaHooks, trustRepos, repoId)
       : isDesktopHookRepoTrusted(
           { ...state, repos: trustRepos, trustedOrcaHooks },
@@ -213,7 +220,7 @@ export async function confirmScriptContent(
   // Setup includes command tabs and must match the content the host will run.
   if (
     !scriptContent ||
-    (skippedSetupReview !== 'settings' &&
+    (!fromSettings &&
       !(scriptKind === 'setup' && skippedSetupReview === 'automation') &&
       existingHashes.includes(contentHash))
   ) {

@@ -1013,6 +1013,8 @@
 2 src/main/runtime/agent-session/records/agent-session-store-transactions.ts
 2 src/main/runtime/agent-session/runtime-bots-part.ts
 1 src/main/runtime/agent-session/status/follow-agent-changes.ts
+1 src/main/runtime/browser/commands/browser-profiles.ts
+2 src/main/runtime/checks/run-check-command.ts # WSL launch lookup, once per check, the same helpers the archive hook uses
 1 src/main/runtime/client/settings/runtime-client-settings-hook-reconcile.ts # existing isWslHostOrcadProcess check moved here from runtime-client-settings.ts
 1 src/main/runtime/client/settings/runtime-client-settings.ts
 3 src/main/runtime/construction/desktop-workspace-services.ts
@@ -1053,15 +1055,17 @@
 1 src/main/runtime/orchestration/crew/presentation-dispatch-index.ts
 4 src/main/runtime/orchestration/crew/runtime-agent-orchestration-projection.ts
 1 src/main/runtime/orchestration/crew/runtime-crew-read-model.ts
+2 src/main/runtime/orchestration/db/access-items/access-item-store.ts # one access row written in one short transaction
 2 src/main/runtime/orchestration/db/bot-groups/bot-group-messages-db.ts
 1 src/main/runtime/orchestration/db/bot-groups/bot-group-peer-mail-db.ts
 4 src/main/runtime/orchestration/db/bot-groups/bot-group-reply-intents-db.ts
 11 src/main/runtime/orchestration/db/bot-groups/bot-group-store-db.ts
 1 src/main/runtime/orchestration/db/bot-requests/bot-request-outcomes.ts
 17 src/main/runtime/orchestration/db/cache-revisions/orchestration-cache-revisions.ts # one-time install and scoped cache reads, with the moved TEMP debt query needed separately only on fallback
+2 src/main/runtime/orchestration/db/change-packages/change-package-store.ts # package row and its mutation receipt commit in one short transaction
 5 src/main/runtime/orchestration/db/connector-workers/connector-worker-candidates.ts
 1 src/main/runtime/orchestration/db/database-file-permissions.ts
-2 src/main/runtime/orchestration/db/decision-gates/decision-gate-store.ts
+3 src/main/runtime/orchestration/db/decision-gates/decision-gate-store.ts # consume and its mutation receipt commit in one short transaction
 11 src/main/runtime/orchestration/db/dispatch-context/attempt-task-settlement.ts
 17 src/main/runtime/orchestration/db/dispatch-context/dispatch-completion.ts
 5 src/main/runtime/orchestration/db/dispatch-context/dispatch-context-store.ts
@@ -1083,7 +1087,7 @@
 3 src/main/runtime/orchestration/db/maintenance/settled-run-retention.ts
 1 src/main/runtime/orchestration/db/maintenance/settled-run-retirement-holds.ts
 4 src/main/runtime/orchestration/db/maintenance/settled-run-retirement-scan.ts
-17 src/main/runtime/orchestration/db/maintenance/settled-run-retirement.ts
+19 src/main/runtime/orchestration/db/maintenance/settled-run-retirement.ts
 6 src/main/runtime/orchestration/db/messages/dispatch-outbound-coordinator-report.ts
 6 src/main/runtime/orchestration/db/messages/dispatch-read-mail.ts
 1 src/main/runtime/orchestration/db/messages/helper-mailbox-hand-back.ts
@@ -1142,7 +1146,9 @@
 1 src/main/runtime/orchestration/db/schema/migrate-v55.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v56.ts
 1 src/main/runtime/orchestration/db/schema/migrate-v58.ts
-29 src/main/runtime/orchestration/db/schema/migrate.ts
+1 src/main/runtime/orchestration/db/schema/migrate-v59.ts # one-shot schema migration on database open
+2 src/main/runtime/orchestration/db/schema/migrate-v62.ts # one-shot schema migration on database open
+34 src/main/runtime/orchestration/db/schema/migrate.ts # one-shot schema migration on database open
 10 src/main/runtime/orchestration/db/schema/orchestration-schema-version-skew.ts
 16 src/main/runtime/orchestration/db/schema/schema-column-probes.ts
 1 src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts
@@ -1347,7 +1353,7 @@
 6 src/main/runtime/rpc/methods/orchestration/federation/peer-mail-methods.ts
 2 src/main/runtime/rpc/methods/orchestration/federation/peer-mail-return-method.ts
 3 src/main/runtime/rpc/methods/orchestration/federation/peer-run-methods.ts
-5 src/main/runtime/rpc/methods/orchestration/gates/gates.ts
+6 src/main/runtime/rpc/methods/orchestration/gates/gates.ts # defineOrchestrationMethod for gate-consume, run once at registration
 2 src/main/runtime/rpc/methods/orchestration/messaging/agent-question-notices.ts
 4 src/main/runtime/rpc/methods/orchestration/messaging/ask-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/bot-handoff-end.ts
@@ -1395,11 +1401,13 @@
 1 src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up-item.ts
 5 src/main/runtime/rpc/methods/orchestration/messaging/worker-follow-up.ts
 2 src/main/runtime/rpc/methods/orchestration/messaging/worker-status-note.ts
+4 src/main/runtime/rpc/methods/orchestration/packages/packages.ts # defineOrchestrationMethod for the four package methods, run once at registration
 1 src/main/runtime/rpc/methods/orchestration/runs/dispatch-brief-method.ts
 4 src/main/runtime/rpc/methods/orchestration/runs/dispatch-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/runs/mutation-request-show.ts
 4 src/main/runtime/rpc/methods/orchestration/runs/reset-methods.ts
 6 src/main/runtime/rpc/methods/orchestration/runs/runs.ts
+1 src/main/runtime/rpc/methods/orchestration/trail/trail.ts # defineOrchestrationMethod, run once at registration
 13 src/main/runtime/rpc/methods/orchestration/worker-dock-methods.ts
 1 src/main/runtime/rpc/methods/orchestration/worker/fleet/worker-list-projection.ts
 2 src/main/runtime/rpc/methods/orchestration/worker/follow-up/worker-follow-up-choice.ts

@@ -28990,6 +28990,11 @@
       "alwaysTrust": "항상 신뢰",
       "alwaysTrustScope": "항상 신뢰하면 <repo/>의 이후 <code>orca.yaml</code> 변경을 묻지 않고 실행합니다."
     },
+    "checksTrust": {
+      "title": "{{repo}}의 orca.yaml 명령을 신뢰할까요?",
+      "body": "<code>orca checks run</code>이 실행하는 검사가 포함됩니다. <repo/>을(를) 신뢰하는 경우에만 허용하세요.",
+      "heading": "명령"
+    },
     "nestedRemoval": {
       "refreshFailed": "워크스페이스 목록을 새로고침하지 못했습니다",
       "pairedRefreshFailed": "이 호스트의 워크스페이스 목록을 새로고침할 수 없습니다",

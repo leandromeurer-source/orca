@@ -11,6 +11,8 @@ import { ORCHESTRATION_MESSAGE_METHODS } from './messaging/message-methods'
 import { ORCHESTRATION_DISPATCH_METHODS } from './runs/dispatch-methods'
 import { ORCHESTRATION_ASK_METHODS } from './messaging/ask-methods'
 import { ORCHESTRATION_GATE_METHODS } from './gates/gates'
+import { ORCHESTRATION_PACKAGE_METHODS } from './packages/packages'
+import { ORCHESTRATION_TRAIL_METHODS } from './trail/trail'
 import { ORCHESTRATION_RESET_METHODS } from './runs/reset-methods'
 import { ORCHESTRATION_CALLER_METHODS } from './caller-show'
 import type { OrchestrationMethodAccessDeclaration } from './access/orchestration-method-access'
@@ -29,6 +31,8 @@ export const ORCHESTRATION_METHODS = requiringOrcadFeature('orchestration', [
   ...ORCHESTRATION_DISPATCH_METHODS,
   ...ORCHESTRATION_ASK_METHODS,
   ...ORCHESTRATION_GATE_METHODS,
+  ...ORCHESTRATION_PACKAGE_METHODS,
+  ...ORCHESTRATION_TRAIL_METHODS,
   ...ORCHESTRATION_RESET_METHODS,
   ...ORCHESTRATION_CALLER_METHODS
 ] satisfies readonly { readonly orchestrationAccess: OrchestrationMethodAccessDeclaration }[])

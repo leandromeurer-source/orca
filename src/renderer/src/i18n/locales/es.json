@@ -29666,6 +29666,11 @@
       "alwaysTrust": "Confiar siempre",
       "alwaysTrustScope": "Confiar siempre ejecuta los cambios futuros de <code>orca.yaml</code> en <repo/> sin preguntar."
     },
+    "checksTrust": {
+      "title": "¿Confiar en los comandos de orca.yaml de {{repo}}?",
+      "body": "Incluyen las comprobaciones que ejecuta <code>orca checks run</code>. Confía solo si confías en <repo/>.",
+      "heading": "Comandos"
+    },
     "delete": {
       "loss": {
         "changes_one": "{{count}} cambio sin confirmar",

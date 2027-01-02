@@ -58,6 +58,10 @@ export function classifyRuntimeLongPoll(request: RpcRequest): RuntimeLongPollCla
   if (request.method === 'browser.clientHost.attach') {
     return 'wait'
   }
+  // Checks run for up to their declared timeouts; a disconnect stops them.
+  if (request.method === 'checks.run') {
+    return 'wait'
+  }
   if (request.method === 'terminal.wait') {
     return 'wait'
   }

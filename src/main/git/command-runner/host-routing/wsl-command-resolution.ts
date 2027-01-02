@@ -30,7 +30,8 @@ import { noteWslDistroLaunched } from '../../../wsl/discovery/wsl-background-dis
 import {
   CHECKPOINT_IDENTITY_GIT_ENV,
   OFFLINE_GIT_ENV,
-  PATHSPEC_MODE_RESET_GIT_ENV
+  PATHSPEC_MODE_RESET_GIT_ENV,
+  UNREWRITTEN_GIT_ENV
 } from '../git-environment/git-process-env'
 import { wslGitObjectStorePrefix } from './wsl-command-env-prefix'
 
@@ -45,10 +46,14 @@ export const WSL_DIRECT_GIT_FORWARDED_ENV: readonly string[] = [
   ...WSL_GIT_ZERO_RESET_ENV_KEYS,
   'GIT_INDEX_FILE',
   ...Object.keys(CHECKPOINT_IDENTITY_GIT_ENV),
-  ...Object.keys(OFFLINE_GIT_ENV)
+  ...Object.keys(OFFLINE_GIT_ENV),
+  ...Object.keys(UNREWRITTEN_GIT_ENV)
 ]
 
-const OFFLINE_GIT_ENV_VALUES: Readonly<Record<string, string>> = OFFLINE_GIT_ENV
+const PINNED_GIT_ENV_VALUES: Readonly<Record<string, string>> = {
+  ...OFFLINE_GIT_ENV,
+  ...UNREWRITTEN_GIT_ENV
+}
 
 function wslGitForwardedEnvValue(key: string, env: NodeJS.ProcessEnv | undefined): string | null {
   const value = env?.[key]
@@ -59,7 +64,7 @@ function wslGitForwardedEnvValue(key: string, env: NodeJS.ProcessEnv | undefined
     value !== process.env[key] ||
     // Forward explicit `'0'` resets even when the host matches so WSL guest profiles cannot override them.
     (value === '0' && WSL_GIT_ZERO_RESET_ENV_KEY_SET.has(key)) ||
-    (Object.hasOwn(OFFLINE_GIT_ENV_VALUES, key) && value === OFFLINE_GIT_ENV_VALUES[key])
+    (Object.hasOwn(PINNED_GIT_ENV_VALUES, key) && value === PINNED_GIT_ENV_VALUES[key])
   ) {
     return value
   }

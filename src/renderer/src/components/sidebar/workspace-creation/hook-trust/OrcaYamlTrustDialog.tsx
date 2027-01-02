@@ -22,6 +22,7 @@ import {
   getCreatedBranchCopy,
   getAutomationReviewCopy,
   getDeletedArchiveApproveCopy,
+  getChecksReviewCopy,
   getTitle,
   getDescription,
   getScriptHeading
@@ -75,11 +76,14 @@ const OrcaYamlTrustDialog = React.memo(function OrcaYamlTrustDialog() {
         ? getAutomationReviewCopy(t)
         : modalData.skippedSetupReview === 'deleted-archive'
           ? getDeletedArchiveApproveCopy(repoName, t)
-          : null
+          : modalData.skippedSetupReview === 'settings-checks'
+            ? getChecksReviewCopy(repoName, t)
+            : null
   const hideRunOnce =
     automation ||
     modalData.skippedSetupReview === 'deleted-archive' ||
-    modalData.skippedSetupReview === 'settings'
+    modalData.skippedSetupReview === 'settings' ||
+    modalData.skippedSetupReview === 'settings-checks'
   const onResolve = typeof modalData.onResolve === 'function' ? modalData.onResolve : null
 
   const resolveAndClose = useCallback(

@@ -168,6 +168,25 @@ function getRepositorySearchParts(
     removeProject,
     sourceControlAi: isFolder ? undefined : getRepositoryGitAuthorSearchEntries(repo, t),
     mcp: getRepositoryMcpConfigSearchEntries(repo, t),
+    access: [
+      {
+        title: t('settings.accessInventory.title', 'Access inventory'),
+        description: t(
+          'settings.accessInventory.hubDesc',
+          'Who uses which access, and what is about to expire'
+        ),
+        keywords: searchKeywords(
+          [
+            repo.displayName,
+            ['settings.accessInventory.keywordSecret', 'secret'],
+            ['settings.accessInventory.keywordConnector', 'connector'],
+            ['settings.accessInventory.keywordToken', 'token'],
+            ['settings.accessInventory.keywordExpires', 'expires']
+          ],
+          t
+        )
+      }
+    ] satisfies SettingsSearchEntry[],
     hooks: getRepositoryGitHooksSearchEntries(repo, t)
   }
 }
@@ -202,6 +221,7 @@ export function getRepositoryPaneSearchEntries(
   entries.push(parts.removeProject)
   add('source-control', ...(parts.sourceControlAi ?? []))
   add('mcp', ...(parts.mcp ?? []))
+  add('access', ...parts.access)
   add('hooks', ...(parts.hooks ?? []))
   return entries
 }
@@ -241,6 +261,7 @@ export function getRepositoryPaneSearchMetadata(
     sharedPaths: worktrees?.sharedPaths ?? [],
     sourceControlAi: parts.sourceControlAi ?? [],
     mcp: parts.mcp ?? [],
+    access: parts.access,
     hooks: parts.hooks ?? [],
     // Host setups has no indexed descriptor; keep its existing empty-query admission.
     hostSetups: [] satisfies SettingsSearchEntry[]
