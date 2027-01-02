@@ -1,4 +1,6 @@
+import type { ChangePackageView, PackageEvalView } from '../../orchestration/change-package'
 import type { GateSituation } from '../../orchestration/decision-gate-approval'
+import type { TrailEventView } from '../../orchestration/event-trail'
 import type { DisplacedCoordinator } from '../../orchestration/displaced-coordinator'
 import type { OrchestrationAskResult } from '../../orchestration/mailbox/orchestration-ask-result'
 import type {
@@ -95,6 +97,10 @@ export type OrchestrationRpcResults = {
     count: number
     otherMailboxes?: string[]
   }
+  'orchestration.packageCreate': { package: ChangePackageView }
+  'orchestration.packageEval': { eval: PackageEvalView; repeated: boolean }
+  'orchestration.packageList': { runId: string; packages: ChangePackageView[] }
+  'orchestration.packageShow': { package: ChangePackageView }
   'orchestration.partyLocation': OrchestrationPartyLocationResult
   'orchestration.reply': {
     message: { id: string }
@@ -123,6 +129,12 @@ export type OrchestrationRpcResults = {
     count: number
     runId?: string
     legacyReadOnly?: boolean
+  }
+  'orchestration.trail': {
+    runId: string
+    events: TrailEventView[]
+    count: number
+    nextAfter: number | null
   }
   'orchestration.workerAbandon': { dispatchId: string; state: string; warning: string }
   'orchestration.workerList': WorkerListResult

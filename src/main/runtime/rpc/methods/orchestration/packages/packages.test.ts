@@ -54,8 +54,8 @@ describe('delivery packages', () => {
       ...workspace,
       repo: registered
     } as never)
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only taskFolderRoot is read.
     vi.spyOn(state.runtime.parts.catalog, 'showManagedTerminalWorkspace').mockResolvedValue(
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only taskFolderRoot is read.
       {} as never
     )
     vi.spyOn(state.runtime.parts.catalog, 'getLocalGitExecutionOptionArgs').mockReturnValue([])

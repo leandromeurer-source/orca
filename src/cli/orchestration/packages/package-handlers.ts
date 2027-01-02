@@ -2,9 +2,9 @@ import { readFile, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import {
   MAX_PACKAGE_ROLLBACK_CHARS,
-  type ChangePackageView,
-  type PackageEvalView
+  type ChangePackageView
 } from '#shared/orchestration/change-package'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { errorMessage } from '#shared/errors/error-message'
 import type { CommandHandler } from '../../dispatch/dispatch'
 import { printResult } from '../../output/command-result-output'
@@ -31,24 +31,19 @@ export const ORCHESTRATION_PACKAGE_HANDLERS: Record<string, CommandHandler> = {
     const rollbackPlan = await readRollbackPlan(
       resolve(cwd, getRequiredStringFlag(flags, 'rollback-file'))
     )
-    const result = await callOrchestrationMutation<{ package: ChangePackageView }>(
-      client,
-      flags,
-      'orchestration.packageCreate',
-      {
-        task: getRequiredStringFlag(flags, 'task'),
-        code: getRequiredStringFlag(flags, 'code'),
-        version: getRequiredFiniteNumber(flags, 'version'),
-        title: getRequiredStringFlag(flags, 'title'),
-        kind: getRequiredStringFlag(flags, 'kind'),
-        rollbackPlan,
-        base: getOptionalStringFlagAllowingEmpty(flags, 'base'),
-        worktree: await getOptionalWorktreeSelector(flags, 'worktree', cwd, client),
-        // Only used when the task was never dispatched into a workspace of its own.
-        currentWorktree: await resolveCurrentWorktreeSelector(cwd, client).catch(() => undefined),
-        from: await resolveCoordinatorTerminalHandle(flags, client)
-      }
-    )
+    const result = await callOrchestrationMutation(client, flags, 'orchestration.packageCreate', {
+      task: getRequiredStringFlag(flags, 'task'),
+      code: getRequiredStringFlag(flags, 'code'),
+      version: getRequiredFiniteNumber(flags, 'version'),
+      title: getRequiredStringFlag(flags, 'title'),
+      kind: getRequiredStringFlag(flags, 'kind'),
+      rollbackPlan,
+      base: getOptionalStringFlagAllowingEmpty(flags, 'base'),
+      worktree: await getOptionalWorktreeSelector(flags, 'worktree', cwd, client),
+      // Only used when the task was never dispatched into a workspace of its own.
+      currentWorktree: await resolveCurrentWorktreeSelector(cwd, client).catch(() => undefined),
+      from: await resolveCoordinatorTerminalHandle(flags, client)
+    })
     if (!flags.has('full')) {
       // The hash is whole: gate-create takes it as --subject.
       printOrchestrationResult(result, json, {
@@ -65,7 +60,7 @@ export const ORCHESTRATION_PACKAGE_HANDLERS: Record<string, CommandHandler> = {
   },
 
   'orchestration package-eval': async ({ flags, client, json }) => {
-    const result = await callOrchestrationMutation<{ eval: PackageEvalView; repeated: boolean }>(
+    const result = await callOrchestrationMutation<RpcResultByMethod['orchestration.packageEval']>(
       client,
       flags,
       'orchestration.packageEval',
@@ -100,16 +95,13 @@ export const ORCHESTRATION_PACKAGE_HANDLERS: Record<string, CommandHandler> = {
 
   'orchestration package-list': async ({ flags, client, json }) => {
     const run = getOptionalStringFlag(flags, 'run')
-    const response = await client.call<{ runId: string; packages: ChangePackageView[] }>(
-      'orchestration.packageList',
-      {
-        task: getOptionalStringFlag(flags, 'task'),
-        run,
-        from: run
-          ? runScopedSessionCaller(flags)
-          : await resolveCoordinatorTerminalHandle(flags, client)
-      }
-    )
+    const response = await client.call('orchestration.packageList', {
+      task: getOptionalStringFlag(flags, 'task'),
+      run,
+      from: run
+        ? runScopedSessionCaller(flags)
+        : await resolveCoordinatorTerminalHandle(flags, client)
+    })
     if (!flags.has('full')) {
       printOrchestrationResult(response, json, {
         fields: (value) => ({
@@ -128,13 +120,10 @@ export const ORCHESTRATION_PACKAGE_HANDLERS: Record<string, CommandHandler> = {
   },
 
   'orchestration package-show': async ({ flags, client, json }) => {
-    const response = await client.call<{ package: ChangePackageView }>(
-      'orchestration.packageShow',
-      {
-        package: getRequiredStringFlag(flags, 'package'),
-        from: await resolveCoordinatorTerminalHandle(flags, client)
-      }
-    )
+    const response = await client.call('orchestration.packageShow', {
+      package: getRequiredStringFlag(flags, 'package'),
+      from: await resolveCoordinatorTerminalHandle(flags, client)
+    })
     printResult(response, json, ({ package: pkg }) => formatPackage(pkg))
   }
 }

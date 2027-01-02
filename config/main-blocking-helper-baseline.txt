@@ -1013,8 +1013,7 @@
 2 src/main/runtime/agent-session/records/agent-session-store-transactions.ts
 2 src/main/runtime/agent-session/runtime-bots-part.ts
 1 src/main/runtime/agent-session/status/follow-agent-changes.ts
-1 src/main/runtime/browser/commands/browser-profiles.ts
-2 src/main/runtime/checks/run-check-command.ts # WSL launch lookup, once per check, the same helpers the archive hook uses
+1 src/main/runtime/checks/run-check-command.ts # WSL launch lookup, once per check, the same helpers the archive hook uses
 1 src/main/runtime/client/settings/runtime-client-settings-hook-reconcile.ts # existing isWslHostOrcadProcess check moved here from runtime-client-settings.ts
 1 src/main/runtime/client/settings/runtime-client-settings.ts
 3 src/main/runtime/construction/desktop-workspace-services.ts

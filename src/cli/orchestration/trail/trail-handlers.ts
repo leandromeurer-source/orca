@@ -1,4 +1,5 @@
 import type { TrailEventView } from '#shared/orchestration/event-trail'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { CommandHandler } from '../../dispatch/dispatch'
 import { printResult } from '../../output/command-result-output'
 import { printOrchestrationResult } from '../agent-view'
@@ -12,27 +13,23 @@ import {
   runScopedSessionCaller
 } from '../identity/terminal-identity'
 
-type TrailResult = {
-  runId: string
-  events: TrailEventView[]
-  count: number
-  nextAfter: number | null
-}
-
 export const ORCHESTRATION_TRAIL_HANDLERS: Record<string, CommandHandler> = {
   'orchestration trail': async ({ flags, client, json }) => {
     const run = getOptionalStringFlag(flags, 'run')
-    const response = await client.call<TrailResult>('orchestration.trail', {
-      run,
-      // An empty filter reaches the host, which refuses it.
-      task: getOptionalStringFlagAllowingEmpty(flags, 'task'),
-      entity: getOptionalStringFlagAllowingEmpty(flags, 'entity'),
-      limit: getOptionalPositiveIntegerFlag(flags, 'limit'),
-      after: getOptionalPositiveIntegerFlag(flags, 'after'),
-      from: run
-        ? runScopedSessionCaller(flags)
-        : await resolveCoordinatorTerminalHandle(flags, client)
-    })
+    const response = await client.call<RpcResultByMethod['orchestration.trail']>(
+      'orchestration.trail',
+      {
+        run,
+        // An empty filter reaches the host, which refuses it.
+        task: getOptionalStringFlagAllowingEmpty(flags, 'task'),
+        entity: getOptionalStringFlagAllowingEmpty(flags, 'entity'),
+        limit: getOptionalPositiveIntegerFlag(flags, 'limit'),
+        after: getOptionalPositiveIntegerFlag(flags, 'after'),
+        from: run
+          ? runScopedSessionCaller(flags)
+          : await resolveCoordinatorTerminalHandle(flags, client)
+      }
+    )
     if (!flags.has('full')) {
       printOrchestrationResult(response, json, {
         fields: (value) => ({
