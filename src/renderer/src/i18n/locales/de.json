@@ -29054,6 +29054,11 @@
       "alwaysTrust": "Immer vertrauen",
       "alwaysTrustScope": "Mit „Immer vertrauen“ führt Onça künftige Befehle aus <code>orca.yaml</code> in <repo/> auch nach Änderungen ohne Nachfrage aus."
     },
+    "checksTrust": {
+      "title": "Den orca.yaml-Befehlen von {{repo}} vertrauen?",
+      "body": "Dazu gehören die Prüfungen, die <code>orca checks run</code> ausführt. Vertraue nur, wenn du <repo/> vertraust.",
+      "heading": "Befehle"
+    },
     "delete": {
       "loss": {
         "changes_one": "{{count}} nicht committete Änderung",

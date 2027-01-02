@@ -29005,6 +29005,11 @@
       "alwaysTrust": "始终信任",
       "alwaysTrustScope": "选择“始终信任”后，<repo/> 中今后的 <code>orca.yaml</code> 更改将直接运行，不再询问"
     },
+    "checksTrust": {
+      "title": "要信任 {{repo}} 的 orca.yaml 命令吗？",
+      "body": "其中包括 <code>orca checks run</code> 执行的检查。仅在你信任 <repo/> 时才授予信任。",
+      "heading": "命令"
+    },
     "nestedRemoval": {
       "refreshFailed": "无法刷新工作区列表",
       "pairedRefreshFailed": "无法刷新此主机上的工作区列表",

@@ -4,6 +4,10 @@ import type { RpcMethodCallers } from './rpc-method-callers'
 
 // Why: a call is admitted by name before its lazy method loads, so the declarations are read from here.
 export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = {
+  'access.add': { phone: 'refused', teammate: 'refused' },
+  'access.due': { phone: 'refused', teammate: 'refused' },
+  'access.list': { phone: 'refused', teammate: 'refused' },
+  'access.revoke': { phone: 'refused', teammate: 'refused' },
   'accounts.addClaudeFromConfigDir': { phone: 'refused', teammate: 'refused' },
   'accounts.addCodexFromHome': { phone: 'refused', teammate: 'refused' },
   'accounts.addDataFromHome': { phone: 'refused', teammate: 'refused' },
@@ -1314,6 +1318,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage' }
   },
+  'checks.run': { phone: 'refused', teammate: 'refused' },
+  'checks.show': { phone: 'refused', teammate: 'refused' },
   'clientWrite.answer': { phone: 'execution-host', teammate: 'refused' },
   'clipboard.abortImageUpload': {
     phone: 'execution-host',
@@ -2234,10 +2240,15 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.federationRetain': { phone: 'refused', teammate: 'refused' },
   'orchestration.federationShow': { phone: 'refused', teammate: 'refused' },
   'orchestration.federationStop': { phone: 'refused', teammate: 'refused' },
+  'orchestration.gateConsume': { phone: 'refused', teammate: 'refused' },
   'orchestration.gateCreate': { phone: 'refused', teammate: 'refused' },
   'orchestration.gateList': { phone: 'refused', teammate: 'refused' },
   'orchestration.gateResolve': { phone: 'refused', teammate: 'refused' },
   'orchestration.inbox': { phone: 'refused', teammate: 'refused' },
+  'orchestration.packageCreate': { phone: 'refused', teammate: 'refused' },
+  'orchestration.packageEval': { phone: 'refused', teammate: 'refused' },
+  'orchestration.packageList': { phone: 'refused', teammate: 'refused' },
+  'orchestration.packageShow': { phone: 'refused', teammate: 'refused' },
   'orchestration.partyLocation': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -2280,6 +2291,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.taskCreate': { phone: 'refused', teammate: 'refused' },
   'orchestration.taskList': { phone: 'refused', teammate: 'refused' },
   'orchestration.taskUpdate': { phone: 'refused', teammate: 'refused' },
+  'orchestration.trail': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerAbandon': { phone: 'refused', teammate: 'refused' },
   'orchestration.workerApprovalsSubscribe': {
     phone: 'execution-host',

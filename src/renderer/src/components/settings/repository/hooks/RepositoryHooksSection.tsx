@@ -144,8 +144,10 @@ export function RepositoryHooksSection({
           <OrcaYamlApprovalRow
             repoId={repo.id}
             hostId={selectedHostId}
-            hasSharedScript={hookPolicy.hasSharedScript && !isProjectGroupOwner}
-            hasSharedSetup={hookPolicy.hasSharedSetupTrust}
+            hasSharedScript={
+              (hookPolicy.hasSharedScript || hookPolicy.hasSharedChecks) && !isProjectGroupOwner
+            }
+            hasSharedSetup={hookPolicy.approvesSetup}
             forceVisible={forceVisible}
           />
         ) : null}

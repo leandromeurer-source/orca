@@ -46,6 +46,16 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   AUTH_HANDLER_GROUP,
   {
+    name: 'access',
+    keys: ['access add', 'access list', 'access revoke', 'access due'],
+    load: async () => (await import('../access/access-handlers.js')).ACCESS_HANDLERS
+  },
+  {
+    name: 'checks',
+    keys: ['checks run', 'checks show'],
+    load: async () => (await import('../checks/checks-handlers.js')).CHECKS_HANDLERS
+  },
+  {
     name: 'artifacts',
     keys: [
       'artifacts list',
@@ -156,7 +166,13 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'orchestration request-show',
       'orchestration gate-create',
       'orchestration gate-resolve',
+      'orchestration gate-consume',
       'orchestration gate-list',
+      'orchestration package-create',
+      'orchestration package-eval',
+      'orchestration package-list',
+      'orchestration package-show',
+      'orchestration trail',
       'orchestration reset'
     ],
     load: async () =>

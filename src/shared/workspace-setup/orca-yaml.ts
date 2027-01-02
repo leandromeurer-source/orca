@@ -2,10 +2,13 @@ import type { ORCA_YAML_TOP_LEVEL_KEYS } from './orca-yaml-top-level-keys'
 import { parseDocument } from 'yaml'
 import { isOrcaYamlConversionWithinLimit } from './orca-yaml-merge-expansion'
 import type { OrcaHooks, OrcaVmRecipe, OrcaVmRecipeDiagnostic } from './orca-yaml-hook-types'
+import { normalizeOrcaApproval } from './orca-yaml-approval'
+import { normalizeOrcaChecks } from './orca-yaml-checks'
 import {
   normalizeDefaultTabs,
   normalizeProjectCommands,
-  normalizeSecretDeclarations
+  normalizeSecretDeclarations,
+  secretDeclarationsProblem
 } from './orca-yaml-project-fields'
 import {
   isOrcaYamlFieldWithinLimit,
@@ -189,6 +192,18 @@ export function parseOrcaYaml(content: string): OrcaHooks | null {
   return parseOrcaYamlFile(content) ?? null
 }
 
+function normalizeScripts(value: unknown): OrcaHooks['scripts'] {
+  const record = asPlainRecord(value)
+  const scripts: OrcaHooks['scripts'] = {}
+  for (const name of ['setup', 'initialize', 'refresh', 'archive'] as const) {
+    const script = record ? asTrimmedString(record[name]) : undefined
+    if (script) {
+      scripts[name] = script
+    }
+  }
+  return scripts
+}
+
 // A parse failure can be a partially written file. A valid file without hooks can stay cached.
 export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined {
   if (!isOrcaYamlTextWithinLimit(content)) {
@@ -217,11 +232,7 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
     return null
   }
 
-  const scriptsRecord = asPlainRecord(record.scripts)
-  const setup = scriptsRecord ? asTrimmedString(scriptsRecord.setup) : undefined
-  const initialize = scriptsRecord ? asTrimmedString(scriptsRecord.initialize) : undefined
-  const refresh = scriptsRecord ? asTrimmedString(scriptsRecord.refresh) : undefined
-  const archive = scriptsRecord ? asTrimmedString(scriptsRecord.archive) : undefined
+  const scripts = normalizeScripts(record.scripts)
   const setupAgentStartupPolicy =
     record.setupAgentStartupPolicy === 'start-immediately' ||
     record.setupAgentStartupPolicy === 'wait-for-setup'
@@ -231,6 +242,7 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
   const defaultTabs = normalizeDefaultTabs(record.defaultTabs)
   const commands = normalizeProjectCommands(record.commands)
   const secrets = normalizeSecretDeclarations(record.secrets)
+  const secretsError = secretDeclarationsProblem(record.secrets)
   const environmentRecipeParse = normalizeVmRecipes(record.environmentRecipes)
   const environmentRecipes = environmentRecipeParse.recipes
   const environmentRecipeDiagnostics = environmentRecipeParse.diagnostics
@@ -239,37 +251,37 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
     ? normalizeSharedDirectories(worktreeRecord.sharedDirectories)
     : []
   const worktreeInclude = worktreeRecord ? normalizeSharedDirectories(worktreeRecord.include) : []
+  const checks = normalizeOrcaChecks(record.checks)
+  const approval = normalizeOrcaApproval(record.approval)
 
   if (
-    !setup &&
-    !initialize &&
-    !refresh &&
-    !archive &&
+    Object.keys(scripts).length === 0 &&
     !issueCommand &&
     !setupAgentStartupPolicy &&
     defaultTabs.length === 0 &&
     commands.length === 0 &&
     secrets.length === 0 &&
+    !secretsError &&
     environmentRecipes.length === 0 &&
     environmentRecipeDiagnostics.length === 0 &&
     sharedDirectories.length === 0 &&
-    worktreeInclude.length === 0
+    worktreeInclude.length === 0 &&
+    !checks.checks &&
+    !checks.checksError &&
+    !approval.approval &&
+    !approval.approvalError
   ) {
     return null
   }
 
   return {
-    scripts: {
-      ...(setup ? { setup } : {}),
-      ...(initialize ? { initialize } : {}),
-      ...(refresh ? { refresh } : {}),
-      ...(archive ? { archive } : {})
-    },
+    scripts,
     ...(setupAgentStartupPolicy ? { setupAgentStartupPolicy } : {}),
     ...(issueCommand ? { issueCommand } : {}),
     ...(defaultTabs.length > 0 ? { defaultTabs } : {}),
     ...(commands.length > 0 ? { commands } : {}),
     ...(secrets.length > 0 ? { secrets } : {}),
+    ...(secretsError ? { secretsError } : {}),
     ...(environmentRecipes.length > 0 ? { environmentRecipes } : {}),
     ...(environmentRecipeDiagnostics.length > 0 ? { environmentRecipeDiagnostics } : {}),
     ...(sharedDirectories.length > 0 || worktreeInclude.length > 0
@@ -279,6 +291,8 @@ export function parseOrcaYamlFile(content: string): OrcaHooks | null | undefined
             ...(worktreeInclude.length > 0 ? { include: worktreeInclude } : {})
           }
         }
-      : {})
+      : {}),
+    ...checks,
+    ...approval
   }
 }

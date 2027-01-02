@@ -2,6 +2,7 @@ import type { OrchestrationDb } from '../orchestration-db'
 import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
 import { readRemovedWorkWatermark } from '../reset/removed-orchestration-work-read'
 import { forgetUnownedRemovedWork } from './settled-run-retention'
+import { withGateDeletePermit } from '../event-trail/event-trail-schema'
 import {
   isRetiredRun,
   isRunShellRetired,
@@ -210,7 +211,9 @@ export function* retireSettledRun(
             }
             continue
           }
-          const deleted = db.prepare(page.sql).run(runId, page.rows).changes
+          const remove = () => db.prepare(page.sql).run(runId, page.rows).changes
+          const deleted =
+            page.table === 'decision_gates' ? withGateDeletePermit(db, remove) : remove()
           if (deleted > 0 || page.emptyCheck !== null) {
             index = deleted < page.rows ? index + 1 : index
             break
@@ -253,9 +256,11 @@ export function* retireSettledRun(
           .all(runId)
           .map((row) => String(row.id))
         const watermark = readRemovedWorkWatermark(db)
-        for (const statement of RUN_DELETES) {
-          db.prepare(statement).run(runId)
-        }
+        withGateDeletePermit(db, () => {
+          for (const statement of RUN_DELETES) {
+            db.prepare(statement).run(runId)
+          }
+        })
         forgetUnownedRemovedWork(orchestrationDb, watermark)
         return dispatchIds
       })

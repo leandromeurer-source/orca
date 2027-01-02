@@ -51,6 +51,28 @@ export const DISPATCH_LINKS_CREATED_BY_ANY_SQL = `
     AND (rd.creator_orca_session_id IS NULL OR rd.creator_orca_session_id NOT IN (SELECT value FROM json_each(?1)))`
 
 export class DispatchStore extends OrchestrationStore {
+  /** Every attempt at a task, settled ones included. */
+  listDispatchesForTask(taskId: string): DispatchContextRow[] {
+    const rows = this.db
+      .prepare(`SELECT ${DISPATCH_CONTEXT_COLUMN_LIST} FROM dispatch_contexts WHERE task_id = ?`)
+      .all(taskId)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: DISPATCH_CONTEXT_COLUMN_LIST names every column of DispatchContextRow.
+    return rows as DispatchContextRow[]
+  }
+
+  /** Attempts made before `createdAt`, each with the worktree Orca placed it in, if any. */
+  listDispatchesBefore(createdAt: string): (DispatchContextRow & { worktree_id: string | null })[] {
+    const rows = this.db
+      .prepare(
+        `SELECT ${DISPATCH_CONTEXT_COLUMN_LIST}, (SELECT w.worktree_id FROM worker_dispatches w
+           WHERE w.dispatch_id = dispatch_contexts.id) AS worktree_id
+         FROM dispatch_contexts WHERE created_at < ?`
+      )
+      .all(createdAt)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every DispatchContextRow column plus the one named worktree_id.
+    return rows as (DispatchContextRow & { worktree_id: string | null })[]
+  }
+
   createDispatchContext(params: {
     taskId: string
     assigneeHandle: string

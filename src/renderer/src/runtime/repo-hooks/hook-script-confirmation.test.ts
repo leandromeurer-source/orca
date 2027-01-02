@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { confirmWorkspaceSetupDecision } from '../../lib/workspace/creation/setup/workspace-setup-trust'
 import type { AppState } from '@/store/types'
 import { confirmScriptContent, isDesktopHookRepoTrusted } from './hook-script-confirmation'
+import { reviewOrcaYamlApproval } from './ensure-hooks-confirmed'
 
 function stateWith(kind: 'git' | 'folder', trust: AppState['trustedOrcaHooks']): AppState {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the trust check reads only repos, projectGroups and trustedOrcaHooks.
@@ -153,4 +154,35 @@ it('limits Run once to the displayed setup even with older project approvals', a
     decision: 'run',
     approvedContentHash: 'd1c14b5d0a82d735762af44c27b4d28cccd066c56c44226696e267023cde858c'
   })
+})
+
+it('asks before trusting an orca.yaml that declares only checks', async () => {
+  const openModal = vi.fn((_modal: string, data: { onResolve: (decision: 'skip') => void }) => {
+    data.onResolve('skip')
+  })
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the review reads only these members.
+  const state = { ...stateWith('git', {}), openModal } as unknown as AppState
+  vi.stubGlobal('window', {
+    api: {
+      hooks: {
+        check: async () => ({
+          status: 'ok',
+          hasHooks: true,
+          hooks: { scripts: {}, checks: [{ id: 'lint', run: 'pnpm lint' }] }
+        })
+      }
+    }
+  })
+  try {
+    // With nothing to show, the review would grant a run silently and never offer Always trust.
+    expect(await reviewOrcaYamlApproval(() => state, 'r1', 'setup', 'local')).toMatchObject({
+      decision: 'skip'
+    })
+    expect(openModal.mock.calls[0]?.[1]).toMatchObject({
+      scriptContent: '# check lint\npnpm lint',
+      repoWideTrust: true
+    })
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

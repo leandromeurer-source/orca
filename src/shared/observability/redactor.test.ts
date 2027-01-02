@@ -370,6 +370,12 @@ describe('redactor — URL userinfo', () => {
     ['https://user:pa#ss@host/r', 'https://[redacted]@host/r'],
     ['https://user:pa?ss@host/r', 'https://[redacted]@host/r'],
     ['https://user:pa"ss@host/r', 'https://[redacted]@host/r'],
+    ['postgres://u"x:fake-pw@host/db', 'postgres://[redacted]@host/db'],
+    ['https://u<x>y"z:fake-pw@host/r', 'https://[redacted]@host/r'],
+    [
+      '{"url":"https://orca.dev","to":"a@b.dev"} <a href="https://orca.dev">mailto:me@b.dev</a>',
+      '{"url":"https://orca.dev","to":"a@b.dev"} <a href="https://orca.dev">mailto:me@b.dev</a>'
+    ],
     [
       'GET https://api.example.com?email=alice@example.com {"endpoint":"https://orca.dev","email":"alice@corp.com"} https://docs.example.com#section@v2',
       'GET https://api.example.com?email=alice@example.com {"endpoint":"https://orca.dev","email":"alice@corp.com"} https://docs.example.com#section@v2'

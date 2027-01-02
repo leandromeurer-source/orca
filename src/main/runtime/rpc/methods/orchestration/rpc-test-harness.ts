@@ -98,6 +98,9 @@ export function createOrchestrationRpcHarness() {
       } else if (
         name === 'orchestration.gateCreate' ||
         name === 'orchestration.gateResolve' ||
+        name === 'orchestration.gateConsume' ||
+        name.startsWith('orchestration.package') ||
+        name === 'orchestration.trail' ||
         name === 'orchestration.gateList'
       ) {
         // Omit explicit run to exercise gate lookup from the sender's binding.

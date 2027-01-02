@@ -29675,6 +29675,11 @@
       "alwaysTrust": "Toujours faire confiance",
       "alwaysTrustScope": "« Toujours faire confiance » exécute les futures modifications de <code>orca.yaml</code> dans <repo/> sans demander."
     },
+    "checksTrust": {
+      "title": "Faire confiance aux commandes orca.yaml de {{repo}} ?",
+      "body": "Elles incluent les vérifications qu’exécute <code>orca checks run</code>. N’approuvez que si vous faites confiance à <repo/>.",
+      "heading": "Commandes"
+    },
     "delete": {
       "detachingChildren": "Détachement des enfants…",
       "nestedChildrenCannotBeKept": "Les dossiers des espaces de travail enfants situés dans cet espace de travail doivent en être sortis avant de pouvoir être conservés.",

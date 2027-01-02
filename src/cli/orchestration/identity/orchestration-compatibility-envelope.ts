@@ -102,6 +102,16 @@ export class OrchestrationRequestEvidence {
         compatibilityInvocationId: request.requestId ?? base.compatibilityInvocationId
       }
     }
+    // `--task` is held to the Run's coordinator, so the host attests who is asking.
+    if (method === 'checks.run' && !request.remote) {
+      const own = this.orchestration.orchestrationCompatibilityEvidence
+      // A host-stamped (WSL) shell cannot name a chat of this host.
+      return {
+        orchestrationCompatibilityEvidence: own?.host
+          ? this.remoteRead.orchestrationCompatibilityEvidence
+          : own
+      }
+    }
     // A worker's own terminal or chat names itself, so the terminal it creates closes with it, and
     // so what only the owner may change is never taken for a call from the owner's shell.
     if (NAMES_ANY_CALLER.has(method) && !request.remote) {

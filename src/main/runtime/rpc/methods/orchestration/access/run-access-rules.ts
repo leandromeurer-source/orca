@@ -1,4 +1,5 @@
 import type {
+  ChangePackageRow,
   DispatchContextRow,
   RunRow,
   TaskRow
@@ -6,12 +7,19 @@ import type {
 import { isSelfCreatedDispatch } from '../../../../orchestration/db/dispatch-creator-evaluation'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { taskNotFoundError } from '../../../../orchestration/coordinator/dispatch/task-dispatch-refusal'
+import { requireGateBinding, requireRunPackage } from '../packages/package-gate-binding'
 import { resolveRunScope } from '../runs/run-scope'
 import { parseOrchestrationTaskDepsFlag } from '../../../../orchestration/coordinator/dispatch/task-deps-flag'
 import { assertWorkerCanReport } from '../../../../orchestration/workers/reports/worker-report-admission'
 import { resolveWorkerReporterIdentity } from '../../../../orchestration/workers/reports/reminted-worker-reporter'
 import { assertLifecycleCallerIsNotAnotherParty } from '../messaging/lifecycle-caller-fence'
 import type { OrchestrationAccessRuleInput } from './orchestration-method-access'
+import {
+  gateConsumeRefusal,
+  parseGateApproval,
+  type GateApproval,
+  type GateApprovalInput
+} from '../../../../orchestration/db/decision-gates/decision-gate-approval'
 
 /** The Run a Run-scoped method acts in, under the one Run-binding rule tasks and gates share. */
 export type RunAccess = { run: RunRow }
@@ -50,6 +58,18 @@ export function inspectedRunAccess(
     return { run: explicit }
   }
   return { run: callerRun(input, runId, runId === undefined) }
+}
+
+/** The trail outlives its Run: a removed one is still readable by name. */
+export function trailAccess(input: OrchestrationAccessRuleInput<RunScopedParams>): {
+  runId: string
+} {
+  const db = input.ctx.runtime.getOrchestrationDb()
+  const { run: runId } = input.params
+  if (runId && !db.runs.getRun(runId) && db.eventTrail.hasRun(runId)) {
+    return { runId }
+  }
+  return { runId: inspectedRunAccess(input).run.id }
 }
 
 /** Malformed --deps is refused before the Run is checked, as before. */
@@ -188,9 +208,12 @@ export function dispatchAccess(
 
 /** Malformed --options is refused before the Task and Run are checked, as before. */
 export function gateCreateAccess(
-  input: OrchestrationAccessRuleInput<RunScopedParams & { task: string; options?: string }>
-): RunAccess & { options: string[] | undefined } {
+  input: OrchestrationAccessRuleInput<
+    RunScopedParams & GateApprovalInput & { task: string; options?: string }
+  >
+): RunAccess & { options: string[] | undefined; approval: GateApproval | undefined } {
   const options = input.params.options ? parseGateOptions(input.params.options) : undefined
+  const approval = parseGateApproval(input.params, options)
   const task = input.ctx.runtime.getOrchestrationDb().tasks.getTask(input.params.task)
   if (!task) {
     throw new Error(`Task not found: ${input.params.task}`)
@@ -202,7 +225,10 @@ export function gateCreateAccess(
       runId: run.id
     })
   }
-  return { run, options }
+  if (approval) {
+    requireGateBinding(input, task, approval)
+  }
+  return { run, options, approval }
 }
 
 function parseGateOptions(raw: string): string[] {
@@ -230,4 +256,56 @@ export function gateResolveAccess(
     throw new Error(`Gate not found: ${input.params.id}`)
   }
   return { run }
+}
+
+/** Consuming is held to gate-resolve's rule, refusing with the consume codes. */
+export function gateConsumeAccess(
+  input: OrchestrationAccessRuleInput<
+    RunScopedParams & { id: string; subject?: string; package?: string; commit?: string }
+  >
+): RunAccess & { pkg: ChangePackageRow | undefined } {
+  const { subject, package: packageId, commit } = input.params
+  if ((subject === undefined) === (packageId === undefined)) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      subject === undefined ? 'Missing --subject' : 'Pass --subject or --package, not both.'
+    )
+  }
+  if (commit !== undefined && packageId === undefined) {
+    throw new OrchestrationError('invalid_argument', '--commit requires --package.')
+  }
+  const existing = input.ctx.runtime.getOrchestrationDb().decisionGates.getGate(input.params.id)
+  if (!existing) {
+    throw gateConsumeRefusal(input.params.id, undefined)
+  }
+  const { run } = coordinatedRunAccess(input)
+  if (existing.run_id !== run.id) {
+    throw gateConsumeRefusal(input.params.id, undefined)
+  }
+  const pkg = packageId === undefined ? undefined : requireRunPackage(input, run, packageId)
+  if (pkg) {
+    // The same hash can be another version or task: only the named package was approved.
+    if (
+      existing.subject_kind !== 'package' ||
+      existing.subject_ref !== pkg.id ||
+      existing.task_id !== pkg.task_id
+    ) {
+      throw new OrchestrationError(
+        'gate_de_outro_pacote',
+        `Gate ${existing.id} does not approve package ${pkg.id}. Create a gate for it.`
+      )
+    }
+  } else if (
+    // A package's hash is spent only through the package, or its verdict and commit go unread.
+    existing.subject_sha256 !== null &&
+    input.ctx.runtime
+      .getOrchestrationDb()
+      .changePackages.hasRunPackageWithHash(run.id, existing.subject_sha256)
+  ) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      `Gate ${existing.id} approves a package: consume it with --package.`
+    )
+  }
+  return { run, pkg }
 }

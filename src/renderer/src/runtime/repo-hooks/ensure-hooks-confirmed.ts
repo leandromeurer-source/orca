@@ -3,6 +3,7 @@ import { projectGroupHookTrustKey } from '../../../../shared/workspace-setup/hoo
 import type { AppState } from '@/store/types'
 import type { OrcaHooks } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
 import { reposForPairedHookTrustHost } from './remote-orca-hook-trust'
+import { getChecksReviewContent } from '#shared/workspace-setup/hooks/orca-checks-review-content'
 import { getSetupTrustContent } from '../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
 import { hashOrcaHookScript } from './orca-hook-trust'
 import {
@@ -124,6 +125,7 @@ export function reviewOrcaYamlApproval(
     const group = state.projectGroups.find((entry) => projectGroupHookTrustKey(entry) === repoId)
     let resolvedHostId: ExecutionHostId
     let scriptContent: string
+    let checksContent = ''
     let paired: Awaited<ReturnType<typeof readPairedTrustOrSkip>>
     try {
       resolvedHostId = hookRepoOwnerHostId(state, repoId, hostId, runtimeOwnerEnvironmentId)
@@ -170,6 +172,8 @@ export function reviewOrcaYamlApproval(
         scriptKind === 'setup'
           ? getSetupTrustContent(yamlHooks)
           : (yamlHooks?.scripts?.archive ?? '').trim()
+      // Always trust also lets `orca checks run` execute these, so the settings review shows them.
+      checksContent = review === 'settings' ? getChecksReviewContent(yamlHooks) : ''
     } catch {
       return skipHookApproval('inspection-failed')
     }
@@ -181,11 +185,11 @@ export function reviewOrcaYamlApproval(
           latest,
           repoId,
           scriptKind,
-          scriptContent,
+          [scriptContent, checksContent].filter(Boolean).join('\n\n'),
           resolvedHostId,
           undefined,
           signal,
-          review,
+          checksContent ? 'settings-checks' : review,
           'workspace',
           resolvedHostId,
           paired.trust,
