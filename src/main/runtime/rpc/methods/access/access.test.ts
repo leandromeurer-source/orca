@@ -30,7 +30,10 @@ describe('orca access', () => {
 
   async function call<T>(name: string, params: Record<string, unknown>): Promise<T> {
     const method = ACCESS_METHODS.find((candidate) => candidate.name === `access.${name}`)!
-    const runtime = { getOrchestrationDb: () => db, listVisibleRepos: () => repos }
+    const runtime = {
+      getOrchestrationDb: () => db,
+      parts: { catalog: { listVisibleRepos: () => repos } }
+    }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handlers read only these members.
     return (await method.handler(params as never, { runtime } as never)) as T
   }

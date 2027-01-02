@@ -52,17 +52,26 @@ describe('orca checks run', () => {
   async function run(task?: string, from = 'coord'): Promise<ChecksRunResult> {
     const registered = { id: 'repo-id', path: repo, worktreeBaseRef: baseSetting }
     const runtime = {
-      showTerminalWorkspaceLaunchScope: async () => ({
-        id: `repo-id::${workspacePath}`,
-        path: workspacePath,
-        connectionId: null,
-        repo: registered,
-        folderWorkspace: null
-      }),
-      showManagedTerminalWorkspace: async () => ({ taskFolderRoot }),
-      parts: { catalog: { getLocalGitExecutionOptionArgs: () => [] } },
-      getCommittedTrustedOrcaHooks: () => (trusted ? { 'repo-id': { all: {} } } : {}),
-      listRepos: () => [registered],
+      parts: {
+        catalog: {
+          showTerminalWorkspaceLaunchScope: async () => ({
+            id: `repo-id::${workspacePath}`,
+            path: workspacePath,
+            connectionId: null,
+            repo: registered,
+            folderWorkspace: null
+          }),
+          showManagedTerminalWorkspace: async () => ({ taskFolderRoot }),
+          getLocalGitExecutionOptionArgs: () => [],
+          listRepos: () => [registered]
+        },
+        commands: {
+          getCommittedTrustedOrcaHooks: () => (trusted ? { 'repo-id': { all: {} } } : {})
+        },
+        registry: { getTerminalLivenessVerdict: () => null }
+      },
+      getTerminalHandleForPaneKey: () => undefined,
+      getLiveTerminalPaneKey: (handle: string) => `tab:${handle}`,
       getTerminalPaneKey: (handle: string) => `tab:${handle}`,
       getOrchestrationDb: () => db
     }
